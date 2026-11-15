@@ -1,0 +1,16 @@
+services:
+  ibosol-pro-suite:
+    build: .
+    container_name: ibosol-pro-suite
+    restart: unless-stopped
+    network_mode: "host"
+    environment:
+      - NODE_ENV=production
+      - PORT=3600
+      - HOST=127.0.0.1
+      - MEDIACMS_STREAM_URL=http://127.0.0.1:3100
+      - FAST_CLUSTER_SECRET=FAST_CLUSTER_SECRET_2026_KEY
+      - DEFAULT_STREAM_DNS=dnspro.tv-fast.com
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IboSol & AtiveApp API — Painel de Automação e Testes</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">IBOSOL API</span>
+      <div>
+        <h1>Automação IBO Player + AtiveApp (Regra 7 Dias)</h1>
+        <p>Preenchimento automático (PIN 0000) • Fila Anti-Bloqueio /check-mac • Proteção de Créditos</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <div class="pill safe" id="creditLockPill">🔒 Trava de Créditos: ATIVA</div>
+      <div class="pill" id="balancePill">💰 Saldo AtiveApp: --</div>
+      <div class="pill" id="queuePill">⏳ Fila IBO: 0 na fila</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="alert-banner">
+      <strong>🛡️ Economia Inteligente de Créditos Ativada:</strong>
+      Novos clientes recebem a playlist automaticamente com PIN <code>0000</code> sem gastar créditos da AtiveApp.
+      A licença anual só é paga se, <strong>após os 7 dias de teste grátis</strong>, a conta do usuário continuar ativa!
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-trials">⏳ Controle 7 Dias (Trials & Automação)</button>
+      <button class="tab-btn" data-tab="tab-playlist">📺 Add Playlist Automático (PIN 0000)</button>
+      <button class="tab-btn" data-tab="tab-checkmac">🔍 Fila /check-mac (Anti-Bloqueio)</button>
+      <button class="tab-btn" data-tab="tab-downloads">📥 Downloads & Códigos Downloader</button>
+      <button class="tab-btn" data-tab="tab-ativeapp">⚡ AtiveApp (Histórico, Licença & Webhook)</button>
+      <button class="tab-btn" data-tab="tab-docs">📖 Como Usar em Outros Programas (API Docs)</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ABA 1: CONTROLE 7 DIAS (TRIALS)                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-trials" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Cadastrar Novo Usuário em Teste (Dia 0)</h2>
+          <p class="subtitle">
+            Adiciona a playlist + PIN 0000 no app agora e agenda a verificação de 7 dias (0 créditos gastos hoje).
+          </p>
+          <form id="formRegisterTrial">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Aplicativo (Família IBO)</label>
+                <select id="trialProduct" class="product-select" required></select>
+              </div>
+              <div class="form-group">
+                <label>MAC Address (Obrigatório)</label>
+                <input type="text" id="trialMac" class="mac-input" placeholder="XX:XX:XX:XX:XX:XX" maxlength="17" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Device Key (Opcional)</label>
+                <input type="text" id="trialKey" placeholder="Ex: ABCD-1234" />
+              </div>
+              <div class="form-group">
+                <label>Nome / ID do Cliente no seu Painel</label>
+                <input type="text" id="trialCustomer" placeholder="Ex: João Silva (#1042)" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nome da Playlist</label>
+                <input type="text" id="trialPlaylistName" value="TV FAST" required />
+              </div>
+              <div class="form-group">
+                <label>Código PIN (Padrão: 0000)</label>
+                <input type="text" id="trialPin" value="0000" maxlength="8" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Playlist Host / URL M3U</label>
+              <input type="text" id="trialPlaylistUrl" placeholder="http://seu-dns.com/get.php?username=...&password=...&type=m3u_plus" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Simular Data de Cadastro (Para testar regra de 7 dias)</label>
+                <select id="trialSimAge">
+                  <option value="now">Hoje (Dia 0 — Em teste grátis)</option>
+                  <option value="2days">Há 2 dias (Dia 2 — Ainda em teste)</option>
+                  <option value="8days">Há 8 dias (Dia 8 — Já completou 7 dias!)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Status da Conta do Usuário no seu IPTV</label>
+                <select id="trialAccountActive">
+                  <option value="true">✅ Conta Continua Ativa (Pagou/Assinou)</option>
+                  <option value="false">❌ Conta Inativa (Usou só 1-2 dias e parou)</option>
+                </select>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="trialAutoDetect" />
+              <span>🤖 Auto-Detectar e Corrigir App caso o cliente tenha selecionado o aplicativo errado</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="trialInjectNow" checked />
+              <span>Enviar Playlist + PIN 0000 agora para o site IBO Player</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="trialDryRun" checked />
+              <span>Modo Simulação (Dry-Run) na injeção de playlist (não envia ao site real durante o teste)</span>
+            </label>
+            <div class="btn-group">
+              <button type="submit" class="btn">Registrar no Controle de 7 Dias</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Resultado da Operação</h2>
+          <p class="subtitle">Retorno JSON em tempo real da API</p>
+          <pre class="json-box" id="trialOutput">// Aguardando ação...</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Dispositivos Monitorados (Regra dos 7 Dias)</span>
+          <div class="btn-group" style="margin-top:0">
+            <button class="btn secondary sm" onclick="loadTrials()">🔄 Atualizar Lista</button>
+            <button class="btn warning sm" onclick="processAllEligible(true)">🧪 Simular Ativação dos Elegíveis (Dry-Run)</button>
+          </div>
+        </h2>
+        <p class="subtitle">
+          Se o cliente desistir no 1º ou 2º dia, basta marcar a conta como <strong>Inativa</strong> que a API bloqueia qualquer gasto de crédito na AtiveApp.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente / MAC</th>
+                <th>App</th>
+                <th>Dias de Uso</th>
+                <th>Conta IPTV</th>
+                <th>Status Licença</th>
+                <th>Ações / Testes</th>
+              </tr>
+            </thead>
+            <tbody id="trialsTableBody">
+              <tr><td colspan="6">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 2: ADD PLAYLIST AUTOMÁTICO (PIN 0000)                           -->
+    <!-- =================================================================== -->
+    <section id="tab-playlist" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Adicionar Playlist Direto (/api/add-playlist)</h2>
+          <p class="subtitle">
+            Preenche automaticamente todos os campos de <code>activation.iboplayer.com/add-play-list</code>, incluindo <code>protect_pin=1</code> e <code>pin_code=0000</code>.
+          </p>
+          <form id="formAddPlaylist">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Produto / App</label>
+                <select id="plProduct" class="product-select" required></select>
+              </div>
+              <div class="form-group">
+                <label>MAC Address (Obrigatório)</label>
+                <input type="text" id="plMac" class="mac-input" placeholder="XX:XX:XX:XX:XX:XX" maxlength="17" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Device Key (Opcional)</label>
+                <input type="text" id="plKey" placeholder="Opcional" />
+              </div>
+              <div class="form-group">
+                <label>Nome da Playlist (Obrigatório)</label>
+                <input type="text" id="plName" value="TV FAST" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Playlist Host / URL M3U (Obrigatório)</label>
+              <input type="text" id="plUrl" placeholder="http://servidor.com/get.php?username=..." required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Proteger com PIN</label>
+                <select id="plProtectPin">
+                  <option value="true" selected>Sim (Ativado por padrão)</option>
+                  <option value="false">Não</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Código PIN (Padrão: 0000)</label>
+                <input type="text" id="plPin" value="0000" maxlength="8" required />
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="plAutoDetect" />
+              <span>🤖 Auto-Detectar e Corrigir App caso o usuário tenha informado o aplicativo errado</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="plDryRun" checked />
+              <span>Simulação (Dry-Run): Mostra todos os campos preenchidos sem enviar para o site</span>
+            </label>
+            <div class="btn-group">
+              <button type="submit" class="btn">Enviar Playlist (PIN 0000)</button>
+              <button type="button" class="btn danger" onclick="removePlaylistDirect()">🗑️ Apagar / Sobrescrever Lista</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Resposta JSON (/api/add-playlist)</h2>
+          <pre class="json-box" id="plOutput">// Preencha e envie para testar...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 3: FILA /CHECK-MAC ANTI-BLOQUEIO                                -->
+    <!-- =================================================================== -->
+    <section id="tab-checkmac" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Consultar MAC na Fila (/api/check-mac)</h2>
+          <p class="subtitle">
+            Você pode consultar 1 MAC ou um lote inteiro de uma vez. A fila processa cada consulta respeitando o limite do site para nunca tomar bloqueio!
+          </p>
+          <form id="formCheckMac">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Produto / App Inicial</label>
+                <select id="cmProduct" class="product-select" required></select>
+              </div>
+              <div class="form-group">
+                <label>Escopo de Auto-Detecção (se o app estiver errado)</label>
+                <select id="cmDetectScope">
+                  <option value="popular">⚡ Top 8 Mais Usados (IBO Play, IBO Player, CR7, BOB...)</option>
+                  <option value="cheap">⭐ Apenas Mais Baratos (0.8 Crédito)</option>
+                  <option value="all">🔍 Todos os 25 Aplicativos</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>MAC Address (ou vários separados por vírgula/linha para testar a Fila)</label>
+              <textarea id="cmMacs" rows="3" placeholder="Ex: 0F:16:2A:2E:87:BD&#10;D0:03:DF:22:BC:55"></textarea>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="cmForceRefresh" />
+              <span>Ignorar cache de 5 minutos (Forçar nova consulta no site da IBO)</span>
+            </label>
+            <div class="btn-group">
+              <button type="submit" class="btn">Consultar no App Selecionado</button>
+              <button type="button" class="btn warning" onclick="autoDetectAppFromUi()">🤖 Descobrir Qual é o App Deste MAC</button>
+              <button type="button" class="btn secondary" onclick="refreshQueueStatus()">🔄 Ver Status da Fila</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Resultado /check-mac & Monitor da Fila</h2>
+          <pre class="json-box" id="cmOutput">// Digite um MAC (ex: D0:03:DF:22:BC:55 do seu histórico) para consultar...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 3.5: DOWNLOADS & CÓDIGOS DOWNLOADER (/api/downloads)            -->
+    <!-- =================================================================== -->
+    <section id="tab-downloads" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>📥 Catálogo por Plataforma & Preço (/api/downloads)</span>
+          <div class="btn-group" style="margin-top:0">
+            <button class="btn sm" onclick="filterDownloads('all')">📋 Visão Completa por Plataforma</button>
+            <button class="btn secondary sm" onclick="filterDownloads('0.8')">⭐ Mais Baratos (0.8 Crédito)</button>
+            <button class="btn secondary sm" onclick="filterDownloads('android')">📱 Android / Código Downloader</button>
+            <button class="btn secondary sm" onclick="filterDownloads('windows')">💻 Windows / Mac / Linux</button>
+            <button class="btn secondary sm" onclick="filterDownloads('tv')">📺 Smart TVs (LG / Samsung / Roku / iOS)</button>
+          </div>
+        </h2>
+        <p class="subtitle">
+          Todos os aplicativos de <strong>0.8 crédito</strong> já estão no topo! Abaixo eles estão separados por plataforma (Android com APK/Downloader, Windows/Mac/Linux, Smart TVs LG/Samsung e Roku/iOS).
+          Atalhos diretos da sua API: <code>/baixar/iboplay</code>, <code>/baixar/cr7</code>, <code>/baixar/ibo</code>, <code>/baixar/windows</code>.
+        </p>
+
+        <div id="downloadsPlatformContainer">
+          <p style="color:#94a3b8;">Carregando catálogo separado por plataformas...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 4: ATIVEAPP (HISTÓRICO, VERIFY KEY, WEBHOOK, SEGURANÇA)         -->
+    <!-- =================================================================== -->
+    <section id="tab-ativeapp" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Configurações & Trava de Créditos AtiveApp</h2>
+          <p class="subtitle">Controle total para impedir qualquer consumo acidental de créditos.</p>
+          <div class="form-group">
+            <label>Status da Trava de Segurança (safe_credit_lock)</label>
+            <select id="cfgSafeLock">
+              <option value="true">🔒 ATIVADA — Bloqueia gasto automático sem confirmação explícita</option>
+              <option value="false">🔓 DESATIVADA — Permite ativação direta via API</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Dias de Teste Grátis antes de Ativar</label>
+              <input type="number" id="cfgTrialDays" value="7" min="1" max="30" />
+            </div>
+            <div class="form-group">
+              <label>PIN Padrão Playlist</label>
+              <input type="text" id="cfgDefaultPin" value="0000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Intervalo da Fila IBO (ms)</label>
+              <input type="number" id="cfgQueueInterval" value="7000" min="3000" step="500" />
+            </div>
+            <div class="form-group">
+              <label>Nome Padrão da Playlist</label>
+              <input type="text" id="cfgPlaylistName" value="TV FAST" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn" onclick="saveApiConfig()">💾 Salvar Configurações</button>
+            <button class="btn secondary" onclick="verifyAtiveKey()">🔑 Testar Chave AtiveApp (Grátis)</button>
+            <button class="btn secondary" onclick="loadAtiveHistory()">📜 Carregar Histórico AtiveApp (Grátis)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Simulador de Webhook AtiveApp (/api/webhook/ativeapp)</h2>
+          <p class="subtitle">
+            Teste como nossa API recebe a confirmação de ativação da AtiveApp sem gastar nenhum crédito.
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>MAC Address do Webhook</label>
+              <input type="text" id="whMac" class="mac-input" value="24:FC:E5:0B:03:36" />
+            </div>
+            <div class="form-group">
+              <label>Status Simulado</label>
+              <select id="whStatus">
+                <option value="Ativado">Ativado</option>
+                <option value="Incorreto">Incorreto</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn secondary" onclick="simulateWebhook()">📡 Disparar Webhook de Teste Local</button>
+          </div>
+          <pre class="json-box" id="ativeOutput" style="margin-top:14px">// Clique em "Testar Chave" ou "Carregar Histórico"...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 5: DOCUMENTAÇÃO RÁPIDA PARA OUTROS PROGRAMAS                    -->
+    <!-- =================================================================== -->
+    <section id="tab-docs" class="tab-panel">
+      <div class="card">
+        <h2>Como integrar esta API nos seus outros sistemas (Node, Python, PHP, Typebot, n8n, bots)</h2>
+        <p class="subtitle">
+          Todos os endpoints aceitam e retornam JSON limpo em <code>http://localhost:3456</code> •
+          <a href="/api/openapi.json" target="_blank" style="color:#38bdf8;font-weight:700">📄 Baixar OpenAPI 3.0 Spec (/api/openapi.json)</a> •
+          <a href="/api/stats" target="_blank" style="color:#4ade80;font-weight:700">📊 Ver Telemetria Completa (/api/stats)</a>
+        </p>
+        <pre class="json-box" style="max-height:none; color:#e2e8f0">
+# ==============================================================================
+# 2 APIS SEPARADAS NO MESMO ENDPOINT UNIFICADO: POST /api/cliente
+# ==============================================================================
+
+# ▶ API 1 (CRIAR CLIENTE + TESTE DE 7 DIAS + PLAYLIST PIN 0000 = 0 CRÉDITOS)
+# Endpoint Unificado: POST http://localhost:3456/api/cliente
+# (Também disponível separado em: POST http://localhost:3456/api/api1-criar-teste)
+POST http://localhost:3456/api/cliente
+Content-Type: application/json
+
+{
+  "acao": "criar_teste",
+  "product": "ibo_play",
+  "mac_address": "AA:BB:CC:DD:EE:FF",
+  "playlist_name": "TV FAST",
+  "playlist_url": "http://seu-servidor.com/get.php?username=teste&password=123",
+  "pin_code": "0000",
+  "customer_name": "Cliente 01",
+  "auto_detect_app": true,
+  "inject_playlist_now": true
+}
+
+# ▶ API 2 (ATIVAÇÃO FINAL DO CLIENTE DE 1 ANO NA ATIVEAPP APÓS 7 DIAS)
+# Endpoint Unificado (MESMO ENDPOINT!): POST http://localhost:3456/api/cliente
+# (Também disponível separado em: POST http://localhost:3456/api/api2-ativacao-final)
+POST http://localhost:3456/api/cliente
+Content-Type: application/json
+
+{
+  "acao": "ativacao_final",
+  "mac_address": "AA:BB:CC:DD:EE:FF",
+  "dry_run": false,
+  "confirm_spend": true
+}
+
+# ▶ SE O CLIENTE CANCELAR ANTES DOS 7 DIAS (NO MESMO ENDPOINT!)
+POST http://localhost:3456/api/cliente
+Content-Type: application/json
+
+{
+  "acao": "bloquear",
+  "mac_address": "AA:BB:CC:DD:EE:FF"
+}
+
+# ==============================================================================
+# DEMAIS FLUXOS AUXILIARES
+# ==============================================================================
+
+# 3) REATIVAR CLIENTE BLOQUEADO (Reinjeta a lista M3U ativa com PIN 0000 + Reativa a conta)
+POST http://localhost:3456/api/clientes/reativar
+Content-Type: application/json
+
+{
+  "mac_address": "AA:BB:CC:DD:EE:FF",
+  "playlist_url": "http://novo-servidor.com/get.php?username=teste&password=123"
+}
+
+# 4) TROCA DE DNS EM MASSA (Quando a operadora bloqueia seu DNS e você quer atualizar todas as TVs na fila!)
+POST http://localhost:3456/api/playlists/trocar-dns
+Content-Type: application/json
+
+{
+  "old_dns": "dns-antigo.com",
+  "new_dns": "dns-novo.com",
+  "only_active": true,
+  "dry_run": false
+}
+
+# ==============================================================================
+# ENDPOINTS DIRETOS IBOSOL (/CHECK-MAC, AUTO-DETECÇÃO E /ADD-PLAY-LIST)
+# ==============================================================================
+
+# 6) AUTO-DETECTAR QUAL APLICATIVO O CLIENTE INSTALOU PELO MAC (Se o cliente escolher o app errado!)
+POST http://localhost:3456/api/detect-app
+Content-Type: application/json
+
+{
+  "mac_address": "D0:03:DF:22:BC:55",
+  "preferred_product": "ibo_play",
+  "scope": "popular"
+}
+
+# 7) CONSULTAR /CHECK-MAC COM FILA ANTI-BLOQUEIO (INDIVIDUAL OU EM LOTE)
+POST http://localhost:3456/api/check-mac
+Content-Type: application/json
+
+{
+  "product": "ibo_play",
+  "mac_address": "D0:03:DF:22:BC:55"
+}
+
+# 8) ADICIONAR / ATUALIZAR PLAYLIST AVULSA COM PIN PADRÃO 0000
+POST http://localhost:3456/api/add-playlist
+Content-Type: application/json
+
+{
+  "product": "ibo_play",
+  "mac_address": "0F:16:2A:2E:87:BD",
+  "playlist_name": "TV FAST",
+  "playlist_url": "http://seu-servidor.com/get.php?username=...",
+  "pin_code": "0000",
+  "auto_detect_app": true
+}
+
+# ==============================================================================
+# CATÁLOGO DE DOWNLOADS POR PLATAFORMA, TELEMETRIA E ATIVEAPP
+# ==============================================================================
+
+# 9) CONSULTAR LINKS DE DOWNLOAD E CÓDIGOS DOWNLOADER SEPARADOS POR PLATAFORMA
+GET http://localhost:3456/api/downloads
+GET http://localhost:3456/api/downloads?platform=android
+GET http://localhost:3456/api/downloads?platform=lg
+GET http://localhost:3456/api/downloads?max_credits=0.8
+
+# 10) ATALHOS DE REDIRECIONAMENTO 302 DIRETO PARA OS INSTALADORES
+GET http://localhost:3456/baixar/iboplay
+GET http://localhost:3456/baixar/cr7
+GET http://localhost:3456/baixar/ibo
+GET http://localhost:3456/baixar/windows
+
+# 11) TELEMETRIA GERAL, SALDO ATIVEAPP E FILA
+GET  http://localhost:3456/api/stats
+GET  http://localhost:3456/api/ativeapp/balance
+POST http://localhost:3456/api/cache/clear
+POST http://localhost:3456/api/queue/clear
+
+# 12) WEBHOOK COM AUTO-DIAGNÓSTICO PARA CADASTRAR NO PAINEL DA ATIVEAPP
+# (Se uma ativação voltar com status "Incorreto", a API descobre sozinha o app real do MAC!)
+POST http://SEU_IP_OU_DOMINIO:3456/api/webhook/ativeapp
+        </pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

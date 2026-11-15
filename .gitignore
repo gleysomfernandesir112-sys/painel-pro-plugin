@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production build artifacts (source builds into painel-pro-plugin.json)
+frontend/dist/
+frontend/dist-ssr/
+
+# Environment and sensitive keys
+.env
+*.env.local
+
+# OS and Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

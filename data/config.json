@@ -1,0 +1,97 @@
+{
+  "port": 3456,
+  "local_api_secret_key": "",
+  "ativeapp_api_key": "ak_live_b0862885935a2c93668d20e17c07fd2fb878d0c76ce48e8a91e997cfa7b21d13",
+  "default_pin": "0000",
+  "default_protect_pin": true,
+  "default_product": "f3a1d303-60d4-4daf-8fb6-2e9884a7d8ec",
+  "default_playlist_name": "TV FAST",
+  "default_playlist_url": "",
+  "default_blocked_playlist_url": "http://bloqueado.inativo.local/lista-removida.m3u",
+  "safe_credit_lock": true,
+  "trial_days_required": 7,
+  "auto_activate_scheduler_enabled": false,
+  "auto_activate_scheduler_interval_min": 30,
+  "auto_fix_wrong_app_on_webhook": true,
+  "ibo_queue_interval_ms": 7000,
+  "ibo_max_retries": 2,
+  "http_timeout_ms": 20000,
+  "check_mac_cache_ttl_sec": 300,
+  "credit_cost_brl": 11,
+  "panel_credit_tiers": [
+    {
+      "min_credits": 1,
+      "max_credits": 10,
+      "label": "1 a 10 créditos",
+      "unit_price_brl": 15
+    },
+    {
+      "min_credits": 11,
+      "max_credits": 20,
+      "label": "11 a 20 créditos",
+      "unit_price_brl": 13
+    },
+    {
+      "min_credits": 21,
+      "max_credits": 999999,
+      "label": "21 a 50+ créditos (Mínimo)",
+      "unit_price_brl": 12
+    }
+  ],
+  "ativeapp_credit_packages": [
+    {
+      "credits": 3,
+      "unit_price_brl": 15,
+      "total_brl": 45,
+      "cost_08_app_brl": 12,
+      "cost_09_app_brl": 13.5
+    },
+    {
+      "credits": 5,
+      "unit_price_brl": 13,
+      "total_brl": 65,
+      "cost_08_app_brl": 10.4,
+      "cost_09_app_brl": 11.7
+    },
+    {
+      "credits": 10,
+      "unit_price_brl": 13,
+      "total_brl": 130,
+      "cost_08_app_brl": 10.4,
+      "cost_09_app_brl": 11.7
+    },
+    {
+      "credits": 20,
+      "unit_price_brl": 13,
+      "total_brl": 260,
+      "cost_08_app_brl": 10.4,
+      "cost_09_app_brl": 11.7
+    },
+    {
+      "credits": 30,
+      "unit_price_brl": 12,
+      "total_brl": 360,
+      "cost_08_app_brl": 9.6,
+      "cost_09_app_brl": 10.8
+    },
+    {
+      "credits": 50,
+      "unit_price_brl": 12,
+      "total_brl": 600,
+      "cost_08_app_brl": 9.6,
+      "cost_09_app_brl": 10.8
+    },
+    {
+      "credits": 100,
+      "unit_price_brl": 11,
+      "total_brl": 1100,
+      "cost_08_app_brl": 8.8,
+      "cost_09_app_brl": 9.9
+    }
+  ],
+  "reseller_monthly_fee_per_active_brl": 15,
+  "reseller_min_discounted_credit_brl": 12,
+  "panel_credits_per_monthly_active": 1,
+  "panel_credits_on_app_activation_month": 1,
+  "zero_loss_protection": true
+}
