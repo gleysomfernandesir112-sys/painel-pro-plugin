@@ -636,21 +636,21 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                             </button>
 
                             {actionMenuOpenId === r.id && (
-                              <div className="absolute right-0 top-8 w-52 bg-canvas border border-line rounded-xl shadow-2xl z-50 py-1.5 text-left animate-fade-in">
+                              <div className="absolute right-0 top-8 z-50 w-52 bg-raised border border-line rounded-[10px] shadow-lg py-1 text-left">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     copyResellerLoginData(r, e);
                                     setActionMenuOpenId(null);
                                   }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer border-b border-line/40"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer border-b border-line/40"
                                 >
                                   <Copy className="w-3.5 h-3.5 text-brand" />
                                   <span>Copiar Dados de Acesso</span>
                                 </button>
                                 <Link
                                   to={`/customers?reseller=${encodeURIComponent(r.username)}`}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                 >
                                   <Users className="w-3.5 h-3.5 text-brand" />
                                   <span>Ver Clientes ({totalClients})</span>
@@ -660,7 +660,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                     setApiKeysTarget(r);
                                     setActionMenuOpenId(null);
                                   }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                 >
                                   <Key className="w-3.5 h-3.5 text-ok" />
                                   <span>Gerenciar Chaves API</span>
@@ -670,7 +670,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                     setCreditTarget(r);
                                     setActionMenuOpenId(null);
                                   }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                 >
                                   <Coins className="w-3.5 h-3.5 text-warn" />
                                   <span>Recarregar Créditos</span>
@@ -680,7 +680,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                     openBillEdit(r);
                                     setActionMenuOpenId(null);
                                   }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                 >
                                   <DollarSign className="w-3.5 h-3.5 text-ok" />
                                   <span>Valores / Modalidade</span>
@@ -692,7 +692,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                     toggleBlockReseller(r.id);
                                     setActionMenuOpenId(null);
                                   }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                 >
                                   <Ban className="w-3.5 h-3.5 text-warn" />
                                   <span>{r.status === 'BLOCKED' ? 'Desbloquear' : 'Bloquear'}</span>
@@ -1012,10 +1012,10 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                   </button>
 
                                   {actionMenuOpenId === r.id && (
-                                    <div className="absolute right-0 top-7 w-48 bg-canvas border border-line rounded-xl shadow-2xl z-50 py-1.5 animate-fade-in text-left">
+                                    <div className="absolute right-0 top-8 z-50 w-52 bg-raised border border-line rounded-[10px] shadow-lg py-1 text-left">
                                       <Link
                                         to={`/customers?reseller=${encodeURIComponent(r.username)}`}
-                                        className="w-full px-3 py-1.5 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                       >
                                         <Users className="w-3.5 h-3.5 text-brand" />
                                         <span>Ver Clientes ({totalClients})</span>
@@ -1026,7 +1026,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                           setApiKeysTarget(r);
                                           setActionMenuOpenId(null);
                                         }}
-                                        className="w-full px-3 py-1.5 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                       >
                                         <Key className="w-3.5 h-3.5 text-brand" />
                                         <span>Chaves de API Bots</span>
@@ -1037,7 +1037,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                           openBillEdit(r);
                                           setActionMenuOpenId(null);
                                         }}
-                                        className="w-full px-3 py-1.5 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                       >
                                         <DollarSign className="w-3.5 h-3.5 text-ok" />
                                         <span>Valores / Modalidade</span>
@@ -1048,7 +1048,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                           toggleBlockReseller(r.id);
                                           setActionMenuOpenId(null);
                                         }}
-                                        className="w-full px-3 py-1.5 text-xs text-fg-muted hover:text-fg hover:bg-raised flex items-center gap-2 cursor-pointer"
+                                        className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
                                       >
                                         <Ban className="w-3.5 h-3.5 text-warn" />
                                         <span>{r.status === 'BLOCKED' ? 'Desbloquear' : 'Bloquear'}</span>
@@ -1059,7 +1059,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                           setDeleteTarget(r);
                                           setActionMenuOpenId(null);
                                         }}
-                                        className="w-full px-3 py-1.5 text-xs text-danger hover:bg-danger/15 flex items-center gap-2 cursor-pointer border-t border-line/60 transition-colors"
+                                        className="w-full px-3 py-2 text-xs text-danger hover:bg-danger/15 flex items-center gap-2 cursor-pointer border-t border-line/60 transition-colors"
                                       >
                                         <Trash2 className="w-3.5 h-3.5 text-danger" />
                                         <span>Excluir Revenda</span>

@@ -39,6 +39,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
     security: false
   });
 
+  // Abre sozinho o grupo da tela atual (Clientes, Revendas ou Conta & Segurança).
+  useEffect(() => {
+    const key = /^\/(resellers|billing)/.test(currentPath)
+      ? 'resellers'
+      : /^\/(account|active-sessions)/.test(currentPath)
+        ? 'security'
+        : /^\/customers/.test(currentPath) && !currentPath.includes('live-connections')
+          ? 'customers'
+          : '';
+    if (key) setOpenAccordions(prev => (prev[key] ? prev : { ...prev, [key]: true }));
+  }, [currentPath]);
+
   const toggleAccordion = (key: string) => {
     setOpenAccordions(prev => ({ ...prev, [key]: !prev[key] }));
   };

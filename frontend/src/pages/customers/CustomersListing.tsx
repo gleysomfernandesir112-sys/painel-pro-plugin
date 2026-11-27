@@ -1670,17 +1670,17 @@ export const CustomersListing: React.FC = () => {
                         <MoreVertical className="w-4 h-4" />
                       </button>
                       {actionMenuOpenId === c.id && (
-                        <div className="absolute right-0 top-8 w-52 bg-raised border border-line rounded-[10px] shadow-2xl z-50 py-1.5 text-left">
+                        <div className="absolute right-0 top-8 z-50 w-52 bg-raised border border-line rounded-[10px] shadow-lg py-1 text-left">
                           <button onClick={() => { setDiagnosticTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-fg hover:text-fg hover:bg-canvas flex items-center gap-2 font-medium border-b border-line/50">
+                            className="w-full px-3 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2 font-medium border-b border-line/50">
                             <Activity className="w-3.5 h-3.5 text-fg-muted" /> Diagnostico
                           </button>
                           <button onClick={() => { setEditTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-fg hover:bg-canvas flex items-center gap-2 font-medium">
+                            className="w-full px-3 py-2 text-xs text-fg hover:bg-hover flex items-center gap-2 font-medium">
                             <Edit2 className="w-3.5 h-3.5 text-brand" /> Editar Cliente
                           </button>
                           <button onClick={() => { setPlaylistTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2">
                             <Tv className="w-3.5 h-3.5 text-brand" /> Detalhes do Cliente / Acesso
                           </button>
                           <button onClick={() => { setNotesTarget(c); setActionMenuOpenId(null); }}
@@ -1698,11 +1698,11 @@ export const CustomersListing: React.FC = () => {
                           </button>
                           <div className="my-1 border-t border-line" />
                           <button onClick={() => { setCourtesyTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-ok" /> Adicionar Cortesia / Confiança
                           </button>
                           <button onClick={() => { setPackageTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2">
                             <Package className="w-3.5 h-3.5 text-warn" /> Alterar Pacote / Conexões
                           </button>
 
@@ -1710,7 +1710,7 @@ export const CustomersListing: React.FC = () => {
                           <button
                             onClick={() => handleToggleBlock(c)}
                             disabled={blockingId === c.id}
-                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2 disabled:opacity-50"
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 disabled:opacity-50"
                           >
                             {blockingId === c.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5 text-warn" />}
                             {(c.status === 'BLOCKED' || c.status === 'EXPIRED') ? 'Desbloquear e Reativar' : 'Bloquear'}
