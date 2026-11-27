@@ -31,10 +31,10 @@ const statusOf = (x: any): SourceStatus => {
 };
 
 const STATUS_META: Record<SourceStatus, { label: string; dot: string; text: string }> = {
-  active: { label: 'Ativo', dot: 'bg-emerald-400', text: 'text-emerald-300' },
-  expiring: { label: 'Vence logo', dot: 'bg-amber-400', text: 'text-amber-300' },
-  expired: { label: 'Vencido', dot: 'bg-red-400', text: 'text-red-300' },
-  blocked: { label: 'Bloqueado', dot: 'bg-neutral-500', text: 'text-[#9aa8bc]' },
+  active: { label: 'Ativo', dot: 'bg-ok', text: 'text-ok' },
+  expiring: { label: 'Vence logo', dot: 'bg-warn', text: 'text-warn' },
+  expired: { label: 'Vencido', dot: 'bg-danger', text: 'text-danger' },
+  blocked: { label: 'Bloqueado', dot: 'bg-neutral-500', text: 'text-fg-muted' },
 };
 
 const unitPrice = (x: any, fallback = 0): number =>
@@ -49,15 +49,15 @@ const monthLabel = () => new Date().toLocaleDateString('pt-BR', { month: 'long',
 const toCents = (v: string) => Math.max(0, Math.round((Number(String(v).replace(',', '.')) || 0) * 100));
 
 const inputCls =
-  'bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs text-[#e8edf5] placeholder-[#6b7a90] outline-hidden focus:border-[#3b82f6]';
+  'bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle outline-hidden focus:border-brand';
 const btnGhost =
-  'px-2.5 py-1 rounded-md border border-[#243041] hover:border-[#324155] hover:bg-[#1a1f29] text-[#e8edf5] text-[11px] whitespace-nowrap cursor-pointer disabled:opacity-50';
+  'px-2.5 py-1 rounded-md border border-line hover:border-line-strong hover:bg-raised text-fg text-[11px] whitespace-nowrap cursor-pointer disabled:opacity-50';
 
 const Field: React.FC<{ label: string; children: React.ReactNode; hint?: string }> = ({ label, children, hint }) => (
   <div className="flex flex-col gap-1">
-    <label className="text-[11px] text-[#9aa8bc]">{label}</label>
+    <label className="text-[11px] text-fg-muted">{label}</label>
     {children}
-    {hint && <span className="text-[10px] text-[#6b7a90]">{hint}</span>}
+    {hint && <span className="text-[10px] text-fg-subtle">{hint}</span>}
   </div>
 );
 
@@ -307,7 +307,7 @@ export const SourceResellersPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="p-6 rounded-[10px] bg-red-500/10 border border-red-500/30 text-sm text-red-300">
+      <div className="p-6 rounded-[10px] bg-danger/10 border border-danger/30 text-sm text-danger">
         Acesso restrito: apenas administradores podem visualizar ou gerenciar revendedores-fonte.
       </div>
     );
@@ -322,12 +322,12 @@ export const SourceResellersPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-4 text-[#9aa8bc]" onClick={() => setOpenMenu(null)}>
+    <div className="space-y-4 text-fg-muted" onClick={() => setOpenMenu(null)}>
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#e8edf5]">Revendedor-Fonte</h1>
-          <p className="text-xs text-[#6b7a90] mt-1">
+          <h1 className="text-xl font-semibold text-fg">Revendedor-Fonte</h1>
+          <p className="text-xs text-fg-subtle mt-1">
             Linhas com {MIN_SOURCE_SCREENS}+ conexões. Cobrança pelo pico de conexões do mês × valor por conexão.
           </p>
         </div>
@@ -337,7 +337,7 @@ export const SourceResellersPage: React.FC = () => {
           </button>
           <button
             onClick={openCreate}
-            className="px-3.5 py-2 rounded-lg bg-[#3b82f6] text-xs font-semibold text-white hover:bg-[#2563eb] cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-brand text-xs font-semibold text-white hover:bg-brand cursor-pointer"
           >
             + Nova Fonte
           </button>
@@ -352,10 +352,10 @@ export const SourceResellersPage: React.FC = () => {
           { label: 'Conexões agora', value: String(stats.liveNow), sub: 'somando todas as fontes' },
           { label: `Previsão ${monthLabel()}`, value: fmt(stats.forecast), sub: 'pico do mês × valor (ativas)' },
         ].map((c) => (
-          <div key={c.label} className="bg-[#14181f] border border-[#243041] rounded-[10px] p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-[#6b7a90]">{c.label}</div>
-            <div className="text-lg font-semibold text-[#e8edf5] font-mono mt-1">{c.value}</div>
-            <div className="text-[11px] text-[#6b7a90] mt-0.5">{c.sub}</div>
+          <div key={c.label} className="bg-raised border border-line rounded-[10px] p-3.5">
+            <div className="text-[11px] uppercase tracking-wider text-fg-subtle">{c.label}</div>
+            <div className="text-lg font-semibold text-fg tabular-nums mt-1">{c.value}</div>
+            <div className="text-[11px] text-fg-subtle mt-0.5">{c.sub}</div>
           </div>
         ))}
       </div>
@@ -363,7 +363,7 @@ export const SourceResellersPage: React.FC = () => {
       {notice && (
         <div
           className={`px-4 py-2.5 rounded-lg border text-xs ${
-            notice.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-red-500/10 border-red-500/30 text-red-300'
+            notice.ok ? 'bg-ok/10 border-ok/30 text-ok' : 'bg-danger/10 border-danger/30 text-danger'
           }`}
         >
           {notice.msg}
@@ -385,8 +385,8 @@ export const SourceResellersPage: React.FC = () => {
               onClick={() => setStatusFilter(f.id)}
               className={`px-2.5 py-1.5 rounded-md border text-[11px] cursor-pointer ${
                 statusFilter === f.id
-                  ? 'border-[#3b82f6] bg-[#3b82f6]/10 text-[#e8edf5]'
-                  : 'border-[#243041] text-[#9aa8bc] hover:border-[#324155]'
+                  ? 'border-brand bg-brand/10 text-fg'
+                  : 'border-line text-fg-muted hover:border-line-strong'
               }`}
             >
               {f.label}
@@ -396,9 +396,9 @@ export const SourceResellersPage: React.FC = () => {
       </div>
 
       {/* Tabela */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-[10px] overflow-x-auto">
+      <div className="bg-raised border border-line rounded-[10px] overflow-x-auto">
         <table className="w-full text-xs text-left">
-          <thead className="bg-[#0b0d10] text-[11px] uppercase text-[#6b7a90] border-b border-[#243041]">
+          <thead className="bg-canvas text-[11px] uppercase text-fg-subtle border-b border-line">
             <tr>
               <th className="px-4 py-3">Fonte</th>
               <th className="px-4 py-3">Servidor / Bouquet</th>
@@ -410,10 +410,10 @@ export const SourceResellersPage: React.FC = () => {
               <th className="px-4 py-3 text-right">Ações</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#243041]/70">
+          <tbody className="divide-y divide-line/70">
             {list.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-10 text-center text-[#6b7a90]">
+                <td colSpan={8} className="px-4 py-10 text-center text-fg-subtle">
                   {all.length === 0
                     ? `Nenhuma linha com ${MIN_SOURCE_SCREENS} ou mais conexões. Use "+ Nova Fonte" para criar.`
                     : 'Nenhuma fonte com esse filtro.'}
@@ -433,38 +433,38 @@ export const SourceResellersPage: React.FC = () => {
                 const pct = limit > 0 ? Math.min(100, Math.round((now / limit) * 100)) : 0;
                 const busy = busyId === x.id;
                 return (
-                  <tr key={x.id} className="hover:bg-[#1a1f29]/50 align-top">
+                  <tr key={x.id} className="hover:bg-raised/50 align-top">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#e8edf5]">{x.name || x.username}</div>
-                      <div className="font-mono text-[11px] text-[#6b7a90]">{x.username}</div>
-                      {x.notes && <div className="text-[11px] text-[#6b7a90] mt-0.5 max-w-[200px] truncate" title={x.notes}>{x.notes}</div>}
+                      <div className="font-semibold text-fg">{x.name || x.username}</div>
+                      <div className="font-mono text-[11px] text-fg-subtle">{x.username}</div>
+                      {x.notes && <div className="text-[11px] text-fg-subtle mt-0.5 max-w-[200px] truncate" title={x.notes}>{x.notes}</div>}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="text-[#e8edf5]">{x.server_name || '—'}</div>
-                      <div className="text-[11px] text-[#6b7a90]">{x.bouquet_name || 'Todo o catálogo'}</div>
+                      <div className="text-fg">{x.server_name || '—'}</div>
+                      <div className="text-[11px] text-fg-subtle">{x.bouquet_name || 'Todo o catálogo'}</div>
                     </td>
                     <td className="px-4 py-3 min-w-[130px]">
-                      <div className="font-mono text-[#e8edf5]">
-                        {now} <span className="text-[#6b7a90]">/ {limit}</span>
+                      <div className="font-mono text-fg">
+                        {now} <span className="text-fg-subtle">/ {limit}</span>
                       </div>
-                      <div className="h-1 mt-1.5 rounded-full bg-[#0b0d10] border border-[#243041] overflow-hidden">
+                      <div className="h-1 mt-1.5 rounded-full bg-canvas border border-line overflow-hidden">
                         <div
-                          className={`h-full ${pct >= 90 ? 'bg-amber-400' : 'bg-[#9aa8bc]'}`}
+                          className={`h-full ${pct >= 90 ? 'bg-warn' : 'bg-[#9aa8bc]'}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-mono text-[#e8edf5]">{peak} cx</td>
+                    <td className="px-4 py-3 font-mono text-fg">{peak} cx</td>
                     <td className="px-4 py-3">
-                      <div className={`font-mono font-semibold ${billable ? 'text-[#e8edf5]' : 'text-[#6b7a90] line-through'}`}>
+                      <div className={`font-mono font-semibold ${billable ? 'text-fg' : 'text-fg-subtle line-through'}`}>
                         {fmt(peak * price)}
                       </div>
-                      <div className="text-[11px] text-[#6b7a90] font-mono">{fmt(price)} / cx</div>
+                      <div className="text-[11px] text-fg-subtle font-mono">{fmt(price)} / cx</div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-mono text-[#e8edf5]">{exp ? new Date(exp).toLocaleDateString('pt-BR') : '—'}</div>
+                      <div className="font-mono text-fg">{exp ? new Date(exp).toLocaleDateString('pt-BR') : '—'}</div>
                       {d != null && (
-                        <div className={`text-[11px] ${d <= 0 ? 'text-red-300' : d <= 5 ? 'text-amber-300' : 'text-[#6b7a90]'}`}>
+                        <div className={`text-[11px] ${d <= 0 ? 'text-danger' : d <= 5 ? 'text-warn' : 'text-fg-subtle'}`}>
                           {d <= 0 ? `venceu há ${Math.abs(d)} dia(s)` : `faltam ${d} dia(s)`}
                         </div>
                       )}
@@ -504,7 +504,7 @@ export const SourceResellersPage: React.FC = () => {
                         {openMenu === x.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 top-8 z-20 w-44 bg-[#0b0d10] border border-[#243041] rounded-lg py-1 text-left"
+                            className="absolute right-0 top-8 z-20 w-44 bg-canvas border border-line rounded-lg py-1 text-left"
                           >
                             {[
                               { label: 'Copiar acesso', fn: () => copyAccess(x) },
@@ -518,8 +518,8 @@ export const SourceResellersPage: React.FC = () => {
                                   setOpenMenu(null);
                                   it.fn();
                                 }}
-                                className={`block w-full text-left px-3 py-1.5 text-[11px] hover:bg-[#1a1f29] cursor-pointer ${
-                                  (it as any).danger ? 'text-red-300' : 'text-[#e8edf5]'
+                                className={`block w-full text-left px-3 py-1.5 text-[11px] hover:bg-raised cursor-pointer ${
+                                  (it as any).danger ? 'text-danger' : 'text-fg'
                                 }`}
                               >
                                 {it.label}
@@ -543,9 +543,9 @@ export const SourceResellersPage: React.FC = () => {
           <form
             onSubmit={submitCreate}
             onClick={(ev) => ev.stopPropagation()}
-            className="w-full max-w-md bg-[#14181f] border border-[#243041] rounded-[10px] p-5 space-y-3"
+            className="w-full max-w-md bg-raised border border-line rounded-[10px] p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-[#e8edf5]">Novo Revendedor-Fonte</h3>
+            <h3 className="text-sm font-semibold text-fg">Novo Revendedor-Fonte</h3>
             <Field label="Nome da fonte">
               <input required placeholder="Ex: Revenda Parceira" value={crName} onChange={(ev) => setCrName(ev.target.value)} className={inputCls} />
             </Field>
@@ -601,7 +601,7 @@ export const SourceResellersPage: React.FC = () => {
               <button type="button" onClick={() => setCrOpen(false)} className={`${btnGhost} px-3 py-2 text-xs`}>
                 Cancelar
               </button>
-              <button type="submit" disabled={crBusy} className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#3b82f6] text-white disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={crBusy} className="px-4 py-2 text-xs font-semibold rounded-lg bg-brand text-white disabled:opacity-50 cursor-pointer">
                 {crBusy ? 'Criando...' : 'Criar Fonte'}
               </button>
             </div>
@@ -615,10 +615,10 @@ export const SourceResellersPage: React.FC = () => {
           <form
             onSubmit={saveEdit}
             onClick={(ev) => ev.stopPropagation()}
-            className="w-full max-w-md bg-[#14181f] border border-[#243041] rounded-[10px] p-5 space-y-3"
+            className="w-full max-w-md bg-raised border border-line rounded-[10px] p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-[#e8edf5]">
-              Editar fonte <span className="font-mono text-[#9aa8bc]">{editTarget.username}</span>
+            <h3 className="text-sm font-semibold text-fg">
+              Editar fonte <span className="font-mono text-fg-muted">{editTarget.username}</span>
             </h3>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Limite de conexões" hint={`Mínimo ${MIN_SOURCE_SCREENS}`}>
@@ -667,7 +667,7 @@ export const SourceResellersPage: React.FC = () => {
               <button type="button" onClick={() => setEditTarget(null)} className={`${btnGhost} px-3 py-2 text-xs`}>
                 Cancelar
               </button>
-              <button type="submit" disabled={edSaving} className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#3b82f6] text-white disabled:opacity-50 cursor-pointer">
+              <button type="submit" disabled={edSaving} className="px-4 py-2 text-xs font-semibold rounded-lg bg-brand text-white disabled:opacity-50 cursor-pointer">
                 {edSaving ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
@@ -681,12 +681,12 @@ export const SourceResellersPage: React.FC = () => {
           <form
             onSubmit={doRenew}
             onClick={(ev) => ev.stopPropagation()}
-            className="w-full max-w-sm bg-[#14181f] border border-[#243041] rounded-[10px] p-5 space-y-3"
+            className="w-full max-w-sm bg-raised border border-line rounded-[10px] p-5 space-y-3"
           >
-            <h3 className="text-sm font-semibold text-[#e8edf5]">
-              Renovar <span className="font-mono text-[#9aa8bc]">{renewTarget.username}</span>
+            <h3 className="text-sm font-semibold text-fg">
+              Renovar <span className="font-mono text-fg-muted">{renewTarget.username}</span>
             </h3>
-            <div className="text-[11px] text-[#6b7a90]">
+            <div className="text-[11px] text-fg-subtle">
               Vence em{' '}
               {expiryOf(renewTarget) ? new Date(expiryOf(renewTarget) as string).toLocaleDateString('pt-BR') : '—'}. Os dias
               são somados ao vencimento.
@@ -698,7 +698,7 @@ export const SourceResellersPage: React.FC = () => {
                   type="button"
                   onClick={() => setRenewDays(dd)}
                   className={`flex-1 py-1.5 rounded-md border text-xs cursor-pointer ${
-                    renewDays === dd ? 'border-[#3b82f6] bg-[#3b82f6]/10 text-[#e8edf5]' : 'border-[#243041] text-[#9aa8bc]'
+                    renewDays === dd ? 'border-brand bg-brand/10 text-fg' : 'border-line text-fg-muted'
                   }`}
                 >
                   {dd} dias
@@ -715,7 +715,7 @@ export const SourceResellersPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={busyId === renewTarget.id}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#3b82f6] text-white disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-brand text-white disabled:opacity-50 cursor-pointer"
               >
                 {busyId === renewTarget.id ? 'Renovando...' : `Renovar ${Math.max(1, parseInt(renewDays, 10) || 30)} dias`}
               </button>

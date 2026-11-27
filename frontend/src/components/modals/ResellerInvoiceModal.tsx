@@ -133,28 +133,28 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in select-none">
-      <div className="bg-[#14151C] border border-[#1E202B] w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-panel border border-line w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#1E202B] flex items-center justify-between bg-[#111217]">
+        <div className="p-4 sm:p-5 border-b border-line flex items-center justify-between bg-panel">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#009EF7]/10 border border-[#009EF7]/20 flex items-center justify-center text-[#009EF7]">
+            <div className="w-10 h-10 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">Demonstrativo da Fatura</h2>
-                <span className="text-xs px-2 py-0.5 rounded-md bg-[#1E202B] text-[#50CD89] font-mono font-bold">
+                <h2 className="text-base font-semibold text-fg">Demonstrativo da Fatura</h2>
+                <span className="text-xs px-2 py-0.5 rounded-md bg-hover text-ok tabular-nums font-semibold">
                   {invoice.reseller_username}
                 </span>
               </div>
-              <p className="text-xs text-[#92929F] mt-0.5">
-                Referência: <strong className="text-white">{monthCap}</strong> • Vencimento: todo dia <strong className="text-white">{invoice.due_day}</strong>
+              <p className="text-xs text-fg-muted mt-0.5">
+                Referência: <strong className="text-fg">{monthCap}</strong> • Vencimento: todo dia <strong className="text-fg">{invoice.due_day}</strong>
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#92929F] hover:text-white hover:bg-[#1E202B] transition-colors"
+            className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-hover transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -163,26 +163,26 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
         {/* Content */}
         <div className="p-5 space-y-4 overflow-y-auto">
           {/* Status do Pagamento & Ações Rápidas */}
-          <div className="p-3.5 bg-[#1A1C24] border border-[#232530] rounded-xl flex items-center justify-between flex-wrap gap-2">
+          <div className="p-3.5 bg-raised border border-line rounded-xl flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#92929F]">Status deste mês:</span>
+              <span className="text-xs font-semibold text-fg-muted">Status deste mês:</span>
               <button
                 onClick={() => toggleInvoicePaid(invoice.reseller_username)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
                   invoice.is_paid
-                    ? 'bg-[#50CD89]/15 text-[#50CD89] border-[#50CD89]/30 hover:bg-[#50CD89]/25'
-                    : 'bg-[#FFC700]/15 text-[#FFC700] border-[#FFC700]/30 hover:bg-[#FFC700]/25'
+                    ? 'bg-ok/15 text-ok border-ok/30 hover:bg-ok/25'
+                    : 'bg-warn/15 text-warn border-warn/30 hover:bg-warn/25'
                 }`}
                 title="Clique para alternar entre Pago e Pendente"
               >
                 {invoice.is_paid ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#50CD89]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-ok" />
                     <span>Fatura Paga</span>
                   </>
                 ) : (
                   <>
-                    <Clock className="w-3.5 h-3.5 text-[#FFC700]" />
+                    <Clock className="w-3.5 h-3.5 text-warn" />
                     <span>Pagamento Pendente</span>
                   </>
                 )}
@@ -192,7 +192,7 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
             {onOpenPricing && (
               <button
                 onClick={onOpenPricing}
-                className="text-xs text-[#009EF7] hover:text-[#50CD89] flex items-center gap-1 font-semibold transition-colors cursor-pointer"
+                className="text-xs text-brand hover:text-ok flex items-center gap-1 font-semibold transition-colors cursor-pointer"
               >
                 <Settings className="w-3.5 h-3.5" />
                 <span>Ajustar Preços</span>
@@ -202,105 +202,105 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
 
           {/* Discriminação da Fatura */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-[#92929F] uppercase tracking-wider flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-wider flex items-center gap-1.5">
               <span>Discriminação dos Valores</span>
             </h3>
 
             {/* Item 1: Clientes Diretos */}
-            <div className="p-3 bg-[#1A1C24] border border-[#232530] rounded-xl flex items-center justify-between">
+            <div className="p-3 bg-raised border border-line rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#009EF7]/10 flex items-center justify-center text-[#009EF7]">
+                <div className="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center text-brand">
                   <Users className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white">Clientes Diretos</div>
-                  <div className="text-[11px] text-[#92929F]">
+                  <div className="text-xs font-semibold text-fg">Clientes Diretos</div>
+                  <div className="text-[11px] text-fg-muted">
                     {invoice.direct_clients} clientes ativos × R$ {invoice.price_per_client.toFixed(2).replace('.', ',')}
                   </div>
                 </div>
               </div>
-              <div className="text-sm font-bold font-mono text-white">
+              <div className="text-sm font-semibold font-mono text-fg">
                 R$ {(invoice.direct_clients * invoice.price_per_client).toFixed(2).replace('.', ',')}
               </div>
             </div>
 
             {/* Item 2: Sub-revendas subordinadas */}
-            <div className="p-3 bg-[#1A1C24] border border-[#232530] rounded-xl space-y-2">
+            <div className="p-3 bg-raised border border-line rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#009EF7]/10 flex items-center justify-center text-[#009EF7]">
+                  <div className="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center text-brand">
                     <Layers className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white">Clientes de Sub-Revendas</div>
-                    <div className="text-[11px] text-[#92929F]">
+                    <div className="text-xs font-semibold text-fg">Clientes de Sub-Revendas</div>
+                    <div className="text-[11px] text-fg-muted">
                       {invoice.subreseller_clients} clientes na rede subordinada × R$ {invoice.price_per_client.toFixed(2).replace('.', ',')}
                     </div>
                   </div>
                 </div>
-                <div className="text-sm font-bold font-mono text-white">
+                <div className="text-sm font-semibold font-mono text-fg">
                   R$ {(invoice.subreseller_clients * invoice.price_per_client).toFixed(2).replace('.', ',')}
                 </div>
               </div>
 
               {/* Lista detalhada de sub-revendas filhas se houver */}
               {invoice.subresellers_detail.length > 0 ? (
-                <div className="mt-2 pt-2 border-t border-[#232530] space-y-1.5 pl-2">
-                  <div className="text-[10px] font-bold text-[#5E6278] uppercase">Detalhamento por Sub-Revenda:</div>
+                <div className="mt-2 pt-2 border-t border-line space-y-1.5 pl-2">
+                  <div className="text-[10px] font-semibold text-fg-subtle uppercase">Detalhamento por Sub-Revenda:</div>
                   {invoice.subresellers_detail.map((sub, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-xs text-[#92929F] py-0.5">
-                      <span className="font-mono text-white">↳ {sub.username} {sub.name && `(${sub.name})`}</span>
-                      <span className="text-white font-mono font-semibold">
+                    <div key={idx} className="flex items-center justify-between text-xs text-fg-muted py-0.5">
+                      <span className="font-mono text-fg">↳ {sub.username} {sub.name && `(${sub.name})`}</span>
+                      <span className="text-fg font-mono font-semibold">
                         {sub.direct_clients} cliente(s) {sub.extra_screens > 0 ? `+ ${sub.extra_screens} tela(s)` : ''}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-[11px] text-[#5E6278] italic pl-1">
+                <div className="text-[11px] text-fg-subtle italic pl-1">
                   Nenhuma sub-revenda subordinada ativa vinculada a este revendedor.
                 </div>
               )}
             </div>
 
             {/* Item 3: Conexões Adicionais / Telas Extras */}
-            <div className="p-3 bg-[#1A1C24] border border-[#232530] rounded-xl flex items-center justify-between">
+            <div className="p-3 bg-raised border border-line rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#50CD89]/10 flex items-center justify-center text-[#50CD89]">
+                <div className="w-8 h-8 rounded-lg bg-ok/10 flex items-center justify-center text-ok">
                   <Tv className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white">Conexões Adicionais (Telas Extras)</div>
-                  <div className="text-[11px] text-[#92929F]">
+                  <div className="text-xs font-semibold text-fg">Conexões Adicionais (Telas Extras)</div>
+                  <div className="text-[11px] text-fg-muted">
                     {invoice.total_extra_screens} tela(s) extra(s) na rede × R$ {invoice.price_per_extra_screen.toFixed(2).replace('.', ',')}
                   </div>
                 </div>
               </div>
-              <div className="text-sm font-bold font-mono text-white">
+              <div className="text-sm font-semibold font-mono text-fg">
                 R$ {invoice.subtotal_screens.toFixed(2).replace('.', ',')}
               </div>
             </div>
 
             {/* Item 4: Aplicativos Parceiros Ativos */}
-            <div className="p-3 bg-[#1A1C24] border border-[#232530] rounded-xl space-y-2">
+            <div className="p-3 bg-raised border border-line rounded-xl space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#009EF7]/10 flex items-center justify-center text-[#009EF7]">
+                  <div className="w-8 h-8 rounded-lg bg-brand/10 flex items-center justify-center text-brand">
                     <Smartphone className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-white flex items-center gap-2">
+                    <div className="text-xs font-semibold text-fg flex items-center gap-2">
                       <span>Conexões Extras Ativas</span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#50CD89]/15 text-[#50CD89] border border-[#50CD89]/30">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-ok/15 text-ok border border-ok/30">
                         Incluso no Crédito / R$ 0,00
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#92929F]">
+                    <div className="text-[11px] text-fg-muted">
                       {invoice.total_partner_apps} dispositivo(s) IPTV ativo(s) na rede (Incluso na mensalidade de 1 crédito/cliente)
                     </div>
                   </div>
                 </div>
-                <div className="text-sm font-bold font-mono text-white">
+                <div className="text-sm font-semibold font-mono text-fg">
                   R$ {invoice.subtotal_partner_apps.toFixed(2).replace('.', ',')}
                 </div>
               </div>
@@ -308,54 +308,54 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
           </div>
 
           {/* Destaque do Total Geral */}
-          <div className="p-4 bg-gradient-to-r from-[#1E202B] via-[#1A1C24] to-[#14151C] border-2 border-[#50CD89]/30 rounded-2xl flex items-center justify-between">
+          <div className="p-4 bg-raised border border-ok/30 rounded-xl flex items-center justify-between">
             <div>
-              <div className="text-xs font-bold text-[#92929F] uppercase tracking-wider">Total a Pagar no Mês</div>
-              <div className="text-xs text-[#50CD89] mt-0.5 font-medium">
+              <div className="text-xs font-semibold text-fg-muted uppercase tracking-wider">Total a Pagar no Mês</div>
+              <div className="text-xs text-ok mt-0.5 font-medium">
                 {invoice.total_clients} clientes no total + {invoice.total_extra_screens} conexões extras{invoice.total_partner_apps > 0 ? ` + ${invoice.total_partner_apps} apps parceiros` : ''}
               </div>
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-[#50CD89] font-mono tracking-tight">
+            <div className="text-2xl sm:text-3xl font-semibold text-ok tabular-nums tracking-tight">
               R$ {invoice.total_amount.toFixed(2).replace('.', ',')}
             </div>
           </div>
 
           {/* Chave PIX */}
           {effectivePixKey && (
-            <div className="p-3 bg-[#1A1C24] border border-[#232530] rounded-xl flex items-center justify-between">
+            <div className="p-3 bg-raised border border-line rounded-xl flex items-center justify-between">
               <div className="min-w-0 pr-2">
-                <div className="text-[10px] text-[#92929F] font-bold uppercase">Chave PIX para Pagamento:</div>
-                <div className="text-xs font-mono font-bold text-white truncate">{effectivePixKey}</div>
-                {effectivePixName && <div className="text-[10px] text-[#5E6278]">{effectivePixName}</div>}
+                <div className="text-[10px] text-fg-muted font-semibold uppercase">Chave PIX para Pagamento:</div>
+                <div className="text-xs font-mono font-semibold text-fg truncate">{effectivePixKey}</div>
+                {effectivePixName && <div className="text-[10px] text-fg-subtle">{effectivePixName}</div>}
               </div>
               <button
                 onClick={handleCopyPix}
-                className="px-3 py-1.5 bg-[#232530] hover:bg-[#2c2e3d] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                className="px-3 py-1.5 bg-hover hover:bg-hover text-fg rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
               >
-                {copiedPix ? <Check className="w-3.5 h-3.5 text-[#50CD89]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedPix ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedPix ? 'Copiado!' : 'Copiar PIX'}</span>
               </button>
             </div>
           )}
 
           {/* Ações de Cobrança WhatsApp */}
-          <div className="space-y-2 pt-2 border-t border-[#1E202B]">
-            <div className="text-xs font-bold text-[#92929F]">Envio de Cobrança:</div>
+          <div className="space-y-2 pt-2 border-t border-line">
+            <div className="text-xs font-semibold text-fg-muted">Envio de Cobrança:</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {/* Botão Copiar Mensagem */}
               <button
                 type="button"
                 onClick={handleCopyMessage}
-                className="w-full py-2.5 px-3 bg-[#1A1C24] hover:bg-[#232530] border border-[#232530] rounded-xl text-xs font-bold text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-3 bg-raised hover:bg-hover border border-line rounded-xl text-xs font-semibold text-fg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 {copiedText ? (
                   <>
-                    <Check className="w-4 h-4 text-[#50CD89]" />
-                    <span className="text-[#50CD89]">Mensagem Copiada!</span>
+                    <Check className="w-4 h-4 text-ok" />
+                    <span className="text-ok">Mensagem Copiada!</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-[#009EF7]" />
+                    <Copy className="w-4 h-4 text-brand" />
                     <span>Copiar Mensagem WhatsApp</span>
                   </>
                 )}
@@ -366,7 +366,7 @@ export const ResellerInvoiceModal: React.FC<ResellerInvoiceModalProps> = ({
                 href={waUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-2.5 px-3 bg-[#25D366] hover:bg-[#20b859] text-black font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-green-500/20"
+                className="w-full py-2.5 px-3 bg-[#25D366] hover:bg-ok text-black font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg"
               >
                 <Send className="w-4 h-4" />
                 <span>Cobrar no WhatsApp</span>

@@ -97,22 +97,22 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in select-none">
-      <div className="bg-[#15171E] border border-[#262833] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-raised border border-line rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#262833] shrink-0 bg-[#14151C]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line shrink-0 bg-panel">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-500/15 text-amber-400">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-warn/15 text-warn">
               <Package className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Alterar Pacote em Massa</h3>
-              <p className="text-[11px] text-[#92929F]">
+              <h3 className="text-sm font-semibold text-fg">Alterar Pacote em Massa</h3>
+              <p className="text-[11px] text-fg-muted">
                 {selectedCustomers.length} cliente{selectedCustomers.length > 1 ? 's' : ''} selecionado{selectedCustomers.length > 1 ? 's' : ''}
               </p>
             </div>
           </div>
           {!isExecuting && (
-            <button onClick={handleClose} className="p-1 rounded-lg text-[#5E6278] hover:text-white cursor-pointer">
+            <button onClick={handleClose} className="p-1 rounded-lg text-fg-subtle hover:text-fg cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           )}
@@ -122,15 +122,15 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-4">
           {!result && !isExecuting && (
             <>
-              <div className="bg-[#1A1C24] p-3 rounded-xl border border-[#262833] text-xs text-gray-300 flex items-center gap-2">
-                <Users className="w-4 h-4 text-cyan-400 shrink-0" />
+              <div className="bg-raised p-3 rounded-xl border border-line text-xs text-fg flex items-center gap-2">
+                <Users className="w-4 h-4 text-brand shrink-0" />
                 <span>
                   O pacote escolhido abaixo será atribuído simultaneamente para todos os <strong>{selectedCustomers.length}</strong> clientes marcados.
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-2">
+                <label className="block text-xs font-semibold text-fg mb-2">
                   Selecione o Novo Pacote / Bouquet:
                 </label>
                 <div className="space-y-2">
@@ -143,7 +143,7 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
                         className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all text-xs ${
                           isSelected
                             ? 'text-white shadow-xs'
-                            : 'bg-[#1A1C24] border-[#232530] text-[#92929F] hover:text-white hover:bg-[#202230]'
+                            : 'bg-raised border-line text-fg-muted hover:text-white hover:bg-hover'
                         }`}
                         style={isSelected ? {
                           backgroundColor: `${franchisePrimary}18`,
@@ -166,16 +166,16 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
           {/* Executing Progress */}
           {isExecuting && (
             <div className="py-6 text-center space-y-4">
-              <Loader2 className="w-10 h-10 text-amber-400 animate-spin mx-auto" />
+              <Loader2 className="w-10 h-10 text-warn animate-spin mx-auto" />
               <div>
-                <h4 className="text-sm font-bold text-white">Atualizando pacotes em lote...</h4>
-                <p className="text-xs text-[#92929F] mt-1 font-mono">
-                  Processando ({progress.current}/{progress.total}): <span className="text-white font-semibold">{progress.currentUsername}</span>
+                <h4 className="text-sm font-semibold text-fg">Atualizando pacotes em lote...</h4>
+                <p className="text-xs text-fg-muted mt-1 font-mono">
+                  Processando ({progress.current}/{progress.total}): <span className="text-fg font-semibold">{progress.currentUsername}</span>
                 </p>
               </div>
-              <div className="w-full bg-[#1A1C24] rounded-full h-2 overflow-hidden border border-[#262833]">
+              <div className="w-full bg-raised rounded-full h-2 overflow-hidden border border-line">
                 <div
-                  className="bg-amber-400 h-2 transition-all duration-200"
+                  className="bg-warn h-2 transition-all duration-200"
                   style={{ width: `${Math.round((progress.current / progress.total) * 100)}%` }}
                 />
               </div>
@@ -185,14 +185,14 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
           {/* Result */}
           {result && (
             <div className="py-4 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-ok/15 text-ok flex items-center justify-center mx-auto">
                 <Check className="w-6 h-6 stroke-[3]" />
               </div>
-              <h4 className="text-sm font-bold text-white">Alteração em massa concluída!</h4>
-              <p className="text-xs text-gray-300">
+              <h4 className="text-sm font-semibold text-fg">Alteração em massa concluída!</h4>
+              <p className="text-xs text-fg">
                 <strong>{result.successCount}</strong> cliente(s) atualizado(s) com sucesso.
                 {result.failCount > 0 && (
-                  <span className="text-rose-400 block mt-1">({result.failCount} falha(s))</span>
+                  <span className="text-danger block mt-1">({result.failCount} falha(s))</span>
                 )}
               </p>
             </div>
@@ -200,20 +200,20 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-[#14151C] border-t border-[#262833] flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 bg-panel border-t border-line flex items-center justify-end gap-3 shrink-0">
           {!result && !isExecuting ? (
             <>
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 rounded-xl bg-[#202330] hover:bg-[#282C3D] text-gray-300 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-hover hover:bg-hover text-fg text-xs font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className="px-4 py-2 rounded-xl text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+                className="px-4 py-2 rounded-xl text-white text-xs font-semibold transition-all shadow-md cursor-pointer"
                 style={{ backgroundColor: franchisePrimary }}
               >
                 Aplicar Pacote a {selectedCustomers.length} Clientes
@@ -223,7 +223,7 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-ok hover:bg-ok/90 text-white text-xs font-semibold cursor-pointer"
             >
               Concluir
             </button>

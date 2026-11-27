@@ -603,18 +603,18 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
   const isMaster = isPanelMaster();
   if (!isMaster) {
     return (
-      <div className="p-8 max-w-2xl mx-auto text-center mt-12 bg-[#14151C] border border-[#232530] rounded-2xl shadow-xl select-none">
-        <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-4 text-amber-400 shadow-lg shadow-amber-500/10">
+      <div className="p-8 max-w-2xl mx-auto text-center mt-12 bg-panel border border-line rounded-2xl shadow-xl select-none">
+        <div className="w-16 h-16 rounded-2xl bg-warn/10 border border-warn/30 flex items-center justify-center mx-auto mb-4 text-warn shadow-lg">
           <ShieldCheck className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-white mb-2">Acesso Exclusivo do Administrador Master</h2>
-        <p className="text-xs text-[#92929F] mb-6 leading-relaxed">
-          Esta tela de personalização é restrita ao administrador proprietário deste painel (<strong className="text-white">{getPanelMasterUsername()}</strong>).
+        <h2 className="text-xl font-semibold text-fg mb-2">Acesso Exclusivo do Administrador Master</h2>
+        <p className="text-xs text-fg-muted mb-6 leading-relaxed">
+          Esta tela de personalização é restrita ao administrador proprietário deste painel (<strong className="text-fg">{getPanelMasterUsername()}</strong>).
           Seu usuário atual não possui permissão para alterar as configurações de marca ou temas neste domínio.
         </p>
         <button
           onClick={() => { window.location.hash = '#/dashboard'; }}
-          className="px-6 py-2.5 rounded-xl bg-[#009EF7] text-white text-xs font-bold hover:bg-[#0086D1] transition shadow-md cursor-pointer"
+          className="px-6 py-2.5 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand-hover transition shadow-md cursor-pointer"
         >
           Voltar ao Dashboard
         </button>
@@ -626,20 +626,20 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
     <div className="space-y-6 select-none max-w-6xl pb-16 font-sans">
       
       {/* ─── HEADER PRINCIPAL COM STATUS DA FRANQUIA & AÇÕES RÁPIDAS ─── */}
-      <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 shadow-lg space-y-4">
+      <div className="bg-panel border border-line rounded-2xl p-5 shadow-lg space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <h1 className="text-xl font-black text-white tracking-tight">
+              <h1 className="text-xl font-semibold text-fg tracking-tight">
                 Personalizar Painel
               </h1>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#50CD89]/15 text-[#50CD89] font-bold border border-[#50CD89]/30 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#50CD89] animate-pulse" />
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-ok/15 text-ok font-semibold border border-ok/30 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-ok animate-pulse" />
                 {franchiseDomain || 'Domínio Ativo'}
               </span>
             </div>
-            <p className="text-xs text-[#92929F]">
-              Escolha o visual, coloque seu nome e logo, e clique em <strong className="text-white">Salvar</strong>. É só isso!
+            <p className="text-xs text-fg-muted">
+              Escolha o visual, coloque seu nome e logo, e clique em <strong className="text-fg">Salvar</strong>. É só isso!
             </p>
           </div>
 
@@ -648,7 +648,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             <button
               type="button"
               onClick={() => setShowLivePreviewModal(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-brand bg-brand/10 hover:bg-brand/20 border border-brand/30 shadow-md transition-all cursor-pointer"
               title="Visualizar instantaneamente como a interface fica com as configurações selecionadas"
             >
               <Eye className="w-4 h-4" />
@@ -659,7 +659,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             <button
               type="button"
               onClick={() => setOnboardingModalOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#FFB800] bg-[#FFB800]/10 hover:bg-[#FFB800]/20 border border-[#FFB800]/30 shadow-md transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-warn bg-warn/10 hover:bg-warn/20 border border-warn/30 shadow-md transition-all cursor-pointer"
               title="Abrir o assistente guiado de 3 passos"
             >
               <Sparkles className="w-4 h-4" />
@@ -671,7 +671,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
               type="button"
               onClick={handleSaveAll}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#009EF7] hover:bg-[#0086d1] shadow-lg shadow-blue-500/20 transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand-hover shadow-lg transition-all cursor-pointer disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'Publicando...' : 'Salvar Personalização'}</span>
@@ -685,8 +685,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       {statusMsg && (
         <div className={`p-4 rounded-xl text-xs flex items-center gap-3 border transition-all animate-fade-in ${
           statusMsg.success
-            ? 'bg-[#50CD89]/10 text-[#50CD89] border-[#50CD89]/20'
-            : 'bg-[#F1416C]/10 text-[#F1416C] border-[#F1416C]/20'
+            ? 'bg-ok/10 text-ok border-ok/20'
+            : 'bg-danger/10 text-danger border-danger/20'
         }`}>
           {statusMsg.success ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
           <span className="font-medium">{statusMsg.text}</span>
@@ -694,56 +694,56 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       )}
 
       {/* ─── BARRA DE NAVEGAÇÃO DE ABAS REMODELADA ─── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-[#232530] text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-line text-xs">
         <button
           type="button"
           onClick={() => setActiveTab('themes')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'themes'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Layout className="w-4 h-4 text-emerald-400" />
+          <Layout className="w-4 h-4 text-ok" />
           <span>Aparência</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('branding')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'branding'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Image className="w-4 h-4 text-cyan-400" />
+          <Image className="w-4 h-4 text-brand" />
           <span>Nome & Logo</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('colors')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'colors'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Palette className="w-4 h-4 text-amber-400" />
+          <Palette className="w-4 h-4 text-warn" />
           <span>Cores</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('apps')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'apps'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Smartphone className="w-4 h-4 text-[#50CD89]" />
+          <Smartphone className="w-4 h-4 text-ok" />
           <span>Apps</span>
         </button>
 
@@ -751,13 +751,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
         <button
           type="button"
           onClick={() => setActiveTab('modal')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'modal'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <FileText className="w-4 h-4 text-purple-400" />
+          <FileText className="w-4 h-4 text-brand" />
           <span>Mensagem WhatsApp</span>
         </button>
         )}
@@ -765,13 +765,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
         <button
           type="button"
           onClick={() => setActiveTab('announcements')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'announcements'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Megaphone className="w-4 h-4 text-pink-400" />
+          <Megaphone className="w-4 h-4 text-brand" />
           <span>Avisos</span>
         </button>
 
@@ -779,13 +779,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
         <button
           type="button"
           onClick={() => setActiveTab('css')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'css'
-              ? 'bg-[#009EF7] text-white shadow-lg shadow-[#009EF7]/20'
-              : 'text-[#92929F] hover:text-white hover:bg-[#14151C] border border-transparent'
+              ? 'bg-tint/[0.08] text-fg'
+              : 'text-fg-muted hover:text-fg hover:bg-panel border border-transparent'
           }`}
         >
-          <Code2 className="w-4 h-4 text-blue-400" />
+          <Code2 className="w-4 h-4 text-brand" />
           <span>CSS Personalizado</span>
         </button>
         )}
@@ -793,7 +793,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
         <button
           type="button"
           onClick={() => setShowAdvancedTabs(v => !v)}
-          className="ml-auto flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-[11px] font-semibold text-[#7E8299] hover:text-white transition-all whitespace-nowrap cursor-pointer"
+          className="ml-auto flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-[11px] font-semibold text-fg-muted hover:text-fg transition-all whitespace-nowrap cursor-pointer"
         >
           <Sliders className="w-3.5 h-3.5" />
           <span>{showAdvancedTabs ? 'Ocultar avançado' : 'Opções avançadas'}</span>
@@ -805,13 +805,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       ═══════════════════════════════════════════════════════════════ */}
       {activeTab === 'themes' && (
         <div className="space-y-6">
-          <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+          <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
             <div>
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <Layout className="w-4 h-4 text-[#009EF7]" />
+              <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                <Layout className="w-4 h-4 text-brand" />
                 1. Escolha o visual do painel
               </h2>
-              <p className="text-xs text-[#92929F] mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Clique em um dos modelos abaixo. A mudança aparece na hora.
               </p>
             </div>
@@ -826,17 +826,17 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 }}
                 className={`p-5 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer flex flex-col justify-between ${
                   themeStyle === 'xtream-classic'
-                    ? 'bg-[#181C26] border-emerald-500 shadow-xl ring-2 ring-emerald-500'
-                    : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                    ? 'bg-raised border-ok shadow-xl ring-2 ring-ok'
+                    : 'bg-canvas border-line hover:border-line-strong'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold text-white flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                    <span className="text-sm font-semibold text-fg flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-ok" />
                       Xtream Server Clássico
                     </span>
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold uppercase tracking-wider">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-ok/20 text-ok font-semibold uppercase tracking-wider">
                       OFICIAL IPTV
                     </span>
                   </div>
@@ -850,12 +850,12 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     />
                   </div>
 
-                  <p className="text-xs text-[#92929F] leading-relaxed">
+                  <p className="text-xs text-fg-muted leading-relaxed">
                     Design clássico dos servidores Xtream UI: barra de servidor online no topo, menu lateral com pastas, 8 cards de métricas 100% reais, monitor de conexões e aplicativos homologados. Agora 100% personalizável em cores!
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#232530] flex items-center justify-between text-xs font-bold text-emerald-400">
+                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs font-semibold text-ok">
                   <span>{themeStyle === 'xtream-classic' ? '✓ Ativo no Painel' : 'Selecionar Xtream Clássico'}</span>
                   {themeStyle === 'xtream-classic' && <Check className="w-4 h-4" />}
                 </div>
@@ -870,23 +870,23 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 }}
                 className={`p-5 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer flex flex-col justify-between ${
                   themeStyle === 'default'
-                    ? 'bg-[#181C26] border-[#009EF7] shadow-xl ring-2 ring-[#009EF7]'
-                    : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                    ? 'bg-raised border-brand shadow-xl ring-2 ring-brand'
+                    : 'bg-canvas border-line hover:border-line-strong'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold text-white flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#009EF7]" />
+                    <span className="text-sm font-semibold text-fg flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-brand" />
                       Sigma Pro
                     </span>
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#009EF7]/20 text-[#009EF7] font-bold uppercase tracking-wider">
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-brand/20 text-brand font-semibold uppercase tracking-wider">
                       CLEAN SAAS
                     </span>
                   </div>
 
                   {/* Screenshot Real do Tema Sigma Pro */}
-                  <div className="w-full h-32 rounded-xl bg-[#0B0C10] border border-[#1E202B] overflow-hidden mb-3.5 relative group shadow-inner">
+                  <div className="w-full h-32 rounded-xl bg-canvas border border-line overflow-hidden mb-3.5 relative group shadow-inner">
                     <img
                       src={sigmaProDefaultImg}
                       alt="Tema Sigma Pro - Padrão"
@@ -894,12 +894,12 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     />
                   </div>
 
-                  <p className="text-xs text-[#92929F] leading-relaxed">
+                  <p className="text-xs text-fg-muted leading-relaxed">
                     Visual moderno, clean e de alta produtividade. Superfícies sólidas foscas, bordas refinadas sem degradês pesados ou brilhos exagerados. Rápido, leve e funcional.
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#232530] flex items-center justify-between text-xs font-bold text-[#009EF7]">
+                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs font-semibold text-brand">
                   <span>{themeStyle === 'default' ? '✓ Ativo no Painel' : 'Selecionar Sigma Pro'}</span>
                   {themeStyle === 'default' && <Check className="w-4 h-4" />}
                 </div>
@@ -907,13 +907,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             </div>
 
             {/* SEÇÃO: LAYOUT DA BARRA LATERAL (independente do tema) */}
-            <div className="pt-6 border-t border-[#1E202B] space-y-4">
+            <div className="pt-6 border-t border-line space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Layout className="w-4 h-4 text-[#009EF7]" />
+                <h3 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <Layout className="w-4 h-4 text-brand" />
                   2. Escolha o menu lateral
                 </h3>
-                <p className="text-xs text-[#92929F] mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Você pode usar o menu de um modelo com o visual do outro. Na dúvida, deixe em Automático.
                 </p>
               </div>
@@ -937,16 +937,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       }}
                       className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-3 ${
                         active
-                          ? 'bg-[#181C26] border-[#009EF7] ring-2 ring-[#009EF7] shadow-xl'
-                          : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                          ? 'bg-raised border-brand ring-2 ring-brand shadow-xl'
+                          : 'bg-canvas border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-white">{opt.title}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#009EF7]/15 text-[#009EF7] font-bold tracking-wider">{opt.tag}</span>
+                        <span className="text-sm font-semibold text-fg">{opt.title}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/15 text-brand font-semibold tracking-wider">{opt.tag}</span>
                       </div>
                       {/* Miniatura da barra com print real */}
-                      <div className="h-36 rounded-xl bg-[#0B0C10] border border-[#1E202B] overflow-hidden relative flex items-center justify-center p-1">
+                      <div className="h-36 rounded-xl bg-canvas border border-line overflow-hidden relative flex items-center justify-center p-1">
                         {opt.id === 'xtream' ? (
                           <img 
                             src={sidebarXtreamClassicImg} 
@@ -961,7 +961,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           />
                         ) : (
                           <div className="relative w-full h-full rounded-lg overflow-hidden flex">
-                            <div className="w-1/2 h-full overflow-hidden border-r border-[#1E202B]">
+                            <div className="w-1/2 h-full overflow-hidden border-r border-line">
                               <img 
                                 src={sidebarXtreamClassicImg} 
                                 alt="Xtream" 
@@ -976,15 +976,15 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                               />
                             </div>
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-center pb-1">
-                              <span className="text-[9px] uppercase tracking-wider font-semibold text-white/90 bg-black/60 px-2 py-0.5 rounded-full border border-white/10 backdrop-blur-xs">
+                              <span className="text-[9px] uppercase tracking-wider font-semibold text-white/90 bg-black/60 px-2 py-0.5 rounded-full border border-tint/10 backdrop-blur-xs">
                                 Automático
                               </span>
                             </div>
                           </div>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#92929F] leading-relaxed">{opt.desc}</p>
-                      <span className="text-xs font-bold text-[#009EF7] flex items-center justify-between">
+                      <p className="text-[11px] text-fg-muted leading-relaxed">{opt.desc}</p>
+                      <span className="text-xs font-semibold text-brand flex items-center justify-between">
                         {active ? '✓ Selecionado' : 'Selecionar'}
                         {active && <Check className="w-4 h-4" />}
                       </span>
@@ -995,13 +995,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             </div>
 
             {/* SEÇÃO: MODO CLARO / ESCURO DE CADA TEMA */}
-            <div className="pt-6 border-t border-[#1E202B] space-y-4">
+            <div className="pt-6 border-t border-line space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <SunMedium className="w-4 h-4 text-[#FFB800]" />
+                <h3 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <SunMedium className="w-4 h-4 text-warn" />
                   3. Claro ou escuro?
                 </h3>
-                <p className="text-xs text-[#92929F] mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Cada modelo tem o seu modo claro e escuro. A mudança aparece na hora; clique em Salvar para manter.
                 </p>
               </div>
@@ -1031,17 +1031,17 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     bgEditable: true
                   }
                 ] as const).map(item => (
-                  <div key={item.key} className="p-4 bg-[#0F1014] border border-[#232530] rounded-2xl space-y-3">
+                  <div key={item.key} className="p-4 bg-canvas border border-line rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-white">{item.title}</span>
-                      <span className="text-[10px] text-[#7E8299]">{item.mode === 'dark' ? 'Escuro ativo' : 'Claro ativo'}</span>
+                      <span className="text-sm font-semibold text-fg">{item.title}</span>
+                      <span className="text-[10px] text-fg-muted">{item.mode === 'dark' ? 'Escuro ativo' : 'Claro ativo'}</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => item.set('light')}
-                        className={`py-2.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                          item.mode === 'light' ? 'bg-[#f4f6f9] text-[#1e293b] border-[#009EF7] ring-2 ring-[#009EF7]' : 'bg-[#14151C] text-[#92929F] border-[#232530] hover:border-[#383E54]'
+                        className={`py-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                          item.mode === 'light' ? 'bg-[#f4f6f9] text-[#1e293b] border-brand ring-2 ring-brand' : 'bg-panel text-fg-muted border-line hover:border-line-strong'
                         }`}
                       >
                         <Sun className="w-4 h-4" /> Claro
@@ -1049,15 +1049,15 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       <button
                         type="button"
                         onClick={() => item.set('dark')}
-                        className={`py-2.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                          item.mode === 'dark' ? 'bg-[#1b1f27] text-white border-[#009EF7] ring-2 ring-[#009EF7]' : 'bg-[#14151C] text-[#92929F] border-[#232530] hover:border-[#383E54]'
+                        className={`py-2.5 rounded-xl text-xs font-semibold border flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                          item.mode === 'dark' ? 'bg-raised text-fg border-brand ring-2 ring-brand' : 'bg-panel text-fg-muted border-line hover:border-line-strong'
                         }`}
                       >
                         <Moon className="w-4 h-4" /> Escuro
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="text-[#92929F]">{item.bgLabel}</span>
+                      <span className="text-fg-muted">{item.bgLabel}</span>
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
@@ -1065,7 +1065,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           onChange={e => item.setBg(e.target.value)}
                           className="w-8 h-8 rounded-lg cursor-pointer bg-transparent border-0"
                         />
-                        <span className="font-mono text-[11px] text-white">{item.bg}</span>
+                        <span className="font-mono text-[11px] text-fg">{item.bg}</span>
                       </div>
                     </div>
                   </div>
@@ -1074,13 +1074,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             </div>
 
             {/* SEÇÃO: TEMA DA TELA DE LOGIN */}
-            <div className="pt-6 border-t border-[#1E202B] space-y-4">
+            <div className="pt-6 border-t border-line space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Monitor className="w-4 h-4 text-[#50CD89]" />
+                <h3 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <Monitor className="w-4 h-4 text-ok" />
                   4. Tela de login
                 </h3>
-                <p className="text-xs text-[#92929F] mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Escolha como a tela de entrada aparece. Ela usa automaticamente a sua logo e as suas cores.
                 </p>
               </div>
@@ -1105,7 +1105,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         updateAppConfig({ loginTheme: opt.id });
                       }}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-2 ${
-                        active ? 'bg-[#181C26] border-[#009EF7] ring-2 ring-[#009EF7]' : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                        active ? 'bg-raised border-brand ring-2 ring-brand' : 'bg-canvas border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="h-20 rounded-lg overflow-hidden relative flex items-center justify-center" style={{ backgroundColor: opt.pageBg }}>
@@ -1122,37 +1122,37 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         </div>
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-white flex items-center justify-between">
+                        <span className="text-xs font-semibold text-white flex items-center justify-between">
                           {opt.name}
-                          {active && <Check className="w-3.5 h-3.5 text-[#009EF7]" />}
+                          {active && <Check className="w-3.5 h-3.5 text-brand" />}
                         </span>
-                        <span className="text-[10px] text-[#7E8299] leading-tight block mt-0.5">{opt.desc}</span>
+                        <span className="text-[10px] text-fg-muted leading-tight block mt-0.5">{opt.desc}</span>
                       </div>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[11px] text-[#7E8299]">
+              <p className="text-[11px] text-fg-muted">
                 Dica: depois de salvar, abra o painel em uma aba anônima para ver a tela de login.
               </p>
             </div>
 
-            <details className="pt-6 border-t border-[#1E202B] group">
-              <summary className="cursor-pointer text-sm font-bold text-white list-none flex items-center gap-2 mb-5">
+            <details className="pt-6 border-t border-line group">
+              <summary className="cursor-pointer text-sm font-semibold text-fg list-none flex items-center gap-2 mb-5">
                 <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90 text-[#00c0ef]" />
                 🎨 Cores do Xtream Clássico
-                <span className="text-[11px] font-normal text-[#92929F]">(clique para escolher uma paleta pronta ou ajustar)</span>
+                <span className="text-[11px] font-normal text-fg-muted">(clique para escolher uma paleta pronta ou ajustar)</span>
               </summary>
             {/* SEÇÃO DEDICADA: PERSONALIZAÇÃO DE CORES DO XTREAM SERVER CLÁSSICO */}
             <div className="space-y-5">
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-[#00c0ef]" />
                     Personalização de Cores do Xtream Server Clássico
                   </h3>
-                  <p className="text-xs text-[#92929F] mt-0.5">
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Modifique as cores da barra superior, barra lateral e cada um dos 8 cards de métricas do tema clássico.
                   </p>
                 </div>
@@ -1174,16 +1174,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     setStatusMsg({ success: true, text: 'Cores padrão do Xtream restauradas!' });
                     setTimeout(() => setStatusMsg(null), 3000);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-[#232530] bg-[#0F1014] hover:bg-[#1A1D27] text-xs font-bold text-gray-300 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer w-fit"
+                  className="px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-raised text-xs font-semibold text-fg hover:text-fg flex items-center gap-1.5 transition-all cursor-pointer w-fit"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-warn" />
                   <span>Restaurar Padrão Xtream</span>
                 </button>
               </div>
 
               {/* Paletas Prontas de 1-Clique para Xtream */}
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-white">Paletas Prontas para Xtream (1-Clique):</span>
+                <span className="text-xs font-semibold text-fg">Paletas Prontas para Xtream (1-Clique):</span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                   {XTREAM_COLOR_PRESETS.map(preset => {
                     const isSelected = selectedXtreamPreset === preset.id;
@@ -1207,16 +1207,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         }}
                         className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-[#181C26] border-[#00c0ef] ring-1 ring-[#00c0ef]'
-                            : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                            ? 'bg-raised border-[#00c0ef] ring-1 ring-[#00c0ef]'
+                            : 'bg-canvas border-line hover:border-line-strong'
                         }`}
                       >
                         <div className="flex items-center gap-1.5 mb-2">
-                          <span className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style={{ backgroundColor: preset.primary }} />
-                          <span className="w-3 h-3 rounded-full border border-white/10 shrink-0" style={{ backgroundColor: preset.header }} />
-                          <span className="w-3 h-3 rounded-full border border-white/10 shrink-0" style={{ backgroundColor: preset.sidebar }} />
+                          <span className="w-3.5 h-3.5 rounded-full border border-tint/20 shrink-0" style={{ backgroundColor: preset.primary }} />
+                          <span className="w-3 h-3 rounded-full border border-tint/10 shrink-0" style={{ backgroundColor: preset.header }} />
+                          <span className="w-3 h-3 rounded-full border border-tint/10 shrink-0" style={{ backgroundColor: preset.sidebar }} />
                         </div>
-                        <span className="text-[11px] font-bold text-white truncate block">{preset.name}</span>
+                        <span className="text-[11px] font-semibold text-white truncate block">{preset.name}</span>
                       </button>
                     );
                   })}
@@ -1226,10 +1226,10 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
               {/* Ajuste Fino de Cada Cor do Xtream */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs pt-1">
                 {/* 1. Cor Primária / Destaque Xtream */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Cor Primária Xtream (Destaques)</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamPrimaryColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamPrimaryColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1242,16 +1242,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamPrimaryColor}
                       onChange={e => setXtreamPrimaryColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 2. Barra Superior / Topbar */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Barra Superior / Topbar Servidor</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamHeaderColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamHeaderColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1264,16 +1264,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamHeaderColor}
                       onChange={e => setXtreamHeaderColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 3. Fundo da Barra Lateral */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Fundo da Barra Lateral Xtream</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamSidebarColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamSidebarColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1286,16 +1286,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamSidebarColor}
                       onChange={e => setXtreamSidebarColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 4. Card Clientes Cadastrados */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Clientes Cadastrados</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardClientsColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardClientsColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1308,16 +1308,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardClientsColor}
                       onChange={e => setXtreamCardClientsColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 5. Card Clientes Ativos */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Clientes Ativos</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardActiveColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardActiveColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1330,16 +1330,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardActiveColor}
                       onChange={e => setXtreamCardActiveColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 6. Card Clientes Vencidos */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Clientes Vencidos</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardExpiredColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardExpiredColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1352,16 +1352,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardExpiredColor}
                       onChange={e => setXtreamCardExpiredColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 7. Card Testes Rápidos */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Testes Rápidos</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardTrialColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardTrialColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1374,16 +1374,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardTrialColor}
                       onChange={e => setXtreamCardTrialColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 8. Card Conexões Ao Vivo */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Conexões Ao Vivo</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardLiveColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardLiveColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1396,16 +1396,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardLiveColor}
                       onChange={e => setXtreamCardLiveColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
 
                 {/* 9. Card Revendedores */}
-                <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                  <label className="text-[#92929F] font-medium flex items-center justify-between">
+                <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                  <label className="text-fg-muted font-medium flex items-center justify-between">
                     <span>Card Revendedores</span>
-                    <span className="font-mono text-[11px] text-white font-bold">{xtreamCardResellersColor}</span>
+                    <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardResellersColor}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <input
@@ -1418,7 +1418,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="text"
                       value={xtreamCardResellersColor}
                       onChange={e => setXtreamCardResellersColor(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                      className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                     />
                   </div>
                 </div>
@@ -1426,31 +1426,31 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             </div>
             </details>
 
-            <details className="pt-4 border-t border-[#1E202B] group">
-              <summary className="cursor-pointer text-xs font-bold text-[#92929F] hover:text-white list-none flex items-center gap-2 mb-4">
+            <details className="pt-4 border-t border-line group">
+              <summary className="cursor-pointer text-xs font-semibold text-fg-muted hover:text-fg list-none flex items-center gap-2 mb-4">
                 <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90" />
                 Mais ajustes (opcional)
               </summary>
             {/* Ajustes Específicos do Tema Selecionado */}
-            <div className="pt-4 border-t border-[#1E202B] space-y-4">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#009EF7]" />
+            <div className="pt-4 border-t border-line space-y-4">
+              <h3 className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-brand" />
                 Comportamento & Particularidades do Tema ({themeStyle})
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
                 {/* Visualização de Revendas */}
-                <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-2">
-                  <label className="font-semibold text-white block">Visualização Padrão de Revendas</label>
-                  <p className="text-[11px] text-[#7E8299]">Como a tela de revendas é exibida inicialmente</p>
+                <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-2">
+                  <label className="font-semibold text-fg block">Visualização Padrão de Revendas</label>
+                  <p className="text-[11px] text-fg-muted">Como a tela de revendas é exibida inicialmente</p>
                   <div className="flex gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setResellersDefaultView('cards')}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         resellersDefaultView === 'cards'
-                          ? 'bg-[#009EF7] text-white border-[#009EF7]'
-                          : 'bg-[#14151C] text-[#92929F] border-[#232530]'
+                          ? 'bg-brand/10 text-fg border-brand'
+                          : 'bg-panel text-fg-muted border-line'
                       }`}
                     >
                       Cards Modernos
@@ -1458,10 +1458,10 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     <button
                       type="button"
                       onClick={() => setResellersDefaultView('tree')}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         resellersDefaultView === 'tree'
-                          ? 'bg-[#009EF7] text-white border-[#009EF7]'
-                          : 'bg-[#14151C] text-[#92929F] border-[#232530]'
+                          ? 'bg-brand/10 text-fg border-brand'
+                          : 'bg-panel text-fg-muted border-line'
                       }`}
                     >
                       Árvore Tradicional
@@ -1470,17 +1470,17 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 </div>
 
                 {/* Estilo da Barra Lateral */}
-                <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-2">
-                  <label className="font-semibold text-white block">Estilo da Barra Lateral</label>
-                  <p className="text-[11px] text-[#7E8299]">Formato dos menus e categorias no desktop</p>
+                <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-2">
+                  <label className="font-semibold text-fg block">Estilo da Barra Lateral</label>
+                  <p className="text-[11px] text-fg-muted">Formato dos menus e categorias no desktop</p>
                   <div className="flex gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setSidebarStyle('classic')}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         sidebarStyle === 'classic'
-                          ? 'bg-[#009EF7] text-white border-[#009EF7]'
-                          : 'bg-[#14151C] text-[#92929F] border-[#232530]'
+                          ? 'bg-brand/10 text-fg border-brand'
+                          : 'bg-panel text-fg-muted border-line'
                       }`}
                     >
                       Pastas / Clássica
@@ -1488,10 +1488,10 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     <button
                       type="button"
                       onClick={() => setSidebarStyle('modern')}
-                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         sidebarStyle === 'modern'
-                          ? 'bg-[#009EF7] text-white border-[#009EF7]'
-                          : 'bg-[#14151C] text-[#92929F] border-[#232530]'
+                          ? 'bg-brand/10 text-fg border-brand'
+                          : 'bg-panel text-fg-muted border-line'
                       }`}
                     >
                       Moderna Flutuante
@@ -1500,19 +1500,19 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 </div>
 
                 {/* Arredondamento dos Cards */}
-                <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-2">
-                  <label className="font-semibold text-white block">Arredondamento dos Cards (Bordas)</label>
-                  <p className="text-[11px] text-[#7E8299]">Raio de curvatura das caixas do sistema</p>
+                <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-2">
+                  <label className="font-semibold text-fg block">Arredondamento dos Cards (Bordas)</label>
+                  <p className="text-[11px] text-fg-muted">Raio de curvatura das caixas do sistema</p>
                   <div className="grid grid-cols-4 gap-1 pt-1">
                     {(['sm', 'md', 'lg', 'xl'] as const).map(radius => (
                       <button
                         key={radius}
                         type="button"
                         onClick={() => setCardBorderRadius(radius)}
-                        className={`py-1.5 px-1 rounded-lg text-[11px] font-bold border transition-all text-center cursor-pointer ${
+                        className={`py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition-all text-center cursor-pointer ${
                           cardBorderRadius === radius
-                            ? 'bg-[#009EF7] text-white border-[#009EF7]'
-                            : 'bg-[#14151C] text-[#92929F] border-[#232530]'
+                            ? 'bg-brand/10 text-fg border-brand'
+                            : 'bg-panel text-fg-muted border-line'
                         }`}
                       >
                         {radius.toUpperCase()}
@@ -1533,79 +1533,79 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       {activeTab === 'branding' && (
         <div className="space-y-6">
           {/* Card: Nomes da Marca */}
-          <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+          <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
             <div>
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <Type className="w-4 h-4 text-[#009EF7]" />
+              <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                <Type className="w-4 h-4 text-brand" />
                 Identidade & Nomes do Painel
               </h2>
-              <p className="text-xs text-[#92929F] mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Defina como a sua franquia se apresenta na tela de login, título do navegador, menus e rodapé.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
               <div>
-                <label className="block text-xs text-[#92929F] mb-1.5 font-medium">
-                  Nome Completo do Painel <span className="text-[#5E6278]">(Aba & Login)</span>
+                <label className="block text-xs text-fg-muted mb-1.5 font-medium">
+                  Nome Completo do Painel <span className="text-fg-subtle">(Aba & Login)</span>
                 </label>
                 <input
                   type="text"
                   value={appName}
                   onChange={e => setAppName(e.target.value)}
                   placeholder="Ex.: TV FAST - Painel de Gestão"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] transition-all"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[#92929F] mb-1.5 font-medium">
-                  Nome Curto / Sigla <span className="text-[#5E6278]">(Menu & Topo)</span>
+                <label className="block text-xs text-fg-muted mb-1.5 font-medium">
+                  Nome Curto / Sigla <span className="text-fg-subtle">(Menu & Topo)</span>
                 </label>
                 <input
                   type="text"
                   value={logoText}
                   onChange={e => setLogoText(e.target.value)}
                   placeholder="Ex.: TV FAST"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] transition-all font-bold"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[#92929F] mb-1.5 font-medium">
-                  Slogan / Subtítulo <span className="text-[#5E6278]">(Exibido no Dashboard)</span>
+                <label className="block text-xs text-fg-muted mb-1.5 font-medium">
+                  Slogan / Subtítulo <span className="text-fg-subtle">(Exibido no Dashboard)</span>
                 </label>
                 <input
                   type="text"
                   value={brandSlogan}
                   onChange={e => setBrandSlogan(e.target.value)}
                   placeholder="Ex.: O streaming mais veloz do Brasil"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] transition-all"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all"
                 />
               </div>
             </div>
           </div>
 
           {/* Card: Logotipo Principal */}
-          <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+          <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Image className="w-4 h-4 text-cyan-400" />
+                <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <Image className="w-4 h-4 text-brand" />
                   Logotipo Oficial da Marca
                 </h2>
-                <p className="text-xs text-[#92929F] mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Suba o arquivo da sua marca ou configure um emblema estilizado com gradiente de cores.
                 </p>
               </div>
 
               {/* Seletor de Modo */}
-              <div className="flex items-center bg-[#0F1014] border border-[#232530] rounded-xl p-0.5 text-xs">
+              <div className="flex items-center bg-canvas border border-line rounded-xl p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setLogoTab('upload')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                    logoTab === 'upload' ? 'bg-[#009EF7] text-white shadow-xs' : 'text-[#92929F] hover:text-white'
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-semibold ${
+                    logoTab === 'upload' ? 'bg-tint/[0.08] text-fg' : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   Upload de Arquivo
@@ -1613,8 +1613,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 <button
                   type="button"
                   onClick={() => setLogoTab('url')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                    logoTab === 'url' ? 'bg-[#009EF7] text-white shadow-xs' : 'text-[#92929F] hover:text-white'
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-semibold ${
+                    logoTab === 'url' ? 'bg-tint/[0.08] text-fg' : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   Link Externo (URL)
@@ -1622,8 +1622,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 <button
                   type="button"
                   onClick={() => setLogoTab('gradient')}
-                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-bold ${
-                    logoTab === 'gradient' ? 'bg-[#009EF7] text-white shadow-xs' : 'text-[#92929F] hover:text-white'
+                  className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer font-semibold ${
+                    logoTab === 'gradient' ? 'bg-tint/[0.08] text-fg' : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   Degradê & Ícone
@@ -1633,14 +1633,14 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center pt-2">
               {/* Box de Pré-visualização do Logotipo */}
-              <div className="md:col-span-4 flex flex-col items-center justify-center p-5 bg-[#0F1014] border border-[#232530] rounded-2xl min-h-[140px] text-center">
+              <div className="md:col-span-4 flex flex-col items-center justify-center p-5 bg-canvas border border-line rounded-2xl min-h-[140px] text-center">
                 {logoImageUrl ? (
                   <div className="relative group flex items-center justify-center">
                     <img src={logoImageUrl} alt="Logo Preview" className="max-h-20 max-w-full object-contain rounded-md" />
                     <button
                       type="button"
                       onClick={() => setLogoImageUrl('')}
-                      className="absolute -top-3 -right-3 p-1.5 rounded-full bg-[#F1416C] text-white hover:bg-rose-600 shadow-md transition-transform hover:scale-110 cursor-pointer"
+                      className="absolute -top-3 -right-3 p-1.5 rounded-full bg-danger text-white hover:bg-danger/90 shadow-md transition-transform hover:scale-110 cursor-pointer"
                       title="Remover logotipo"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1649,13 +1649,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 ) : (
                   <div className="flex flex-col items-center gap-2">
                     <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-black shadow-lg"
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center text-fg text-xl font-semibold shadow-lg"
                       style={{ background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})` }}
                     >
                       {logoIcon || '▶'}
                     </div>
-                    <span className="text-[11px] font-bold text-white">{logoText || appName}</span>
-                    <span className="text-[10px] text-emerald-400">Emblema Vetorial Ativo</span>
+                    <span className="text-[11px] font-semibold text-fg">{logoText || appName}</span>
+                    <span className="text-[10px] text-ok">Emblema Vetorial Ativo</span>
                   </div>
                 )}
               </div>
@@ -1675,12 +1675,12 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploadingLogo}
-                      className="w-full py-4 px-4 rounded-xl border border-dashed border-cyan-500/40 hover:border-cyan-400 bg-cyan-500/5 hover:bg-cyan-500/10 text-xs font-bold text-cyan-300 flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
+                      className="w-full py-4 px-4 rounded-xl border border-dashed border-brand/40 hover:border-brand bg-brand/5 hover:bg-brand/10 text-xs font-semibold text-brand flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50"
                     >
                       {uploadingLogo ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                       <span>{uploadingLogo ? 'Enviando arquivo...' : 'Escolher Imagem do Computador (PNG transparente ou SVG)'}</span>
                     </button>
-                    <p className="text-[11px] text-[#7E8299] text-center">
+                    <p className="text-[11px] text-fg-muted text-center">
                       Formato recomendado: Imagem com fundo transparente (PNG ou SVG) de até 200px de largura e 60px de altura.
                     </p>
                   </div>
@@ -1688,15 +1688,15 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
 
                 {logoTab === 'url' && (
                   <div className="space-y-1.5">
-                    <label className="block text-xs text-[#92929F] font-medium">URL Direta da Imagem Hospedada:</label>
-                    <div className="flex items-center bg-[#0F1014] border border-[#232530] rounded-xl px-3 py-2 text-xs focus-within:border-[#009EF7] transition-all">
-                      <Link2 className="w-4 h-4 text-[#5E6278] mr-2 shrink-0" />
+                    <label className="block text-xs text-fg-muted font-medium">URL Direta da Imagem Hospedada:</label>
+                    <div className="flex items-center bg-canvas border border-line rounded-xl px-3 py-2 text-xs focus-within:border-brand transition-all">
+                      <Link2 className="w-4 h-4 text-fg-subtle mr-2 shrink-0" />
                       <input
                         type="url"
                         value={logoImageUrl}
                         onChange={e => setLogoImageUrl(e.target.value)}
                         placeholder="https://sua-empresa.com/imagens/logo.png"
-                        className="w-full bg-transparent text-white focus:outline-none"
+                        className="w-full bg-transparent text-fg focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1705,18 +1705,18 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 {logoTab === 'gradient' && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] text-[#92929F] block">Ícone / Símbolo</label>
+                      <label className="text-[11px] text-fg-muted block">Ícone / Símbolo</label>
                       <input
                         type="text"
                         value={logoIcon}
                         onChange={e => setLogoIcon(e.target.value)}
                         placeholder="Ex: ▶, TV, ⚡, ✦"
                         maxLength={4}
-                        className="w-full px-3 py-2 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white text-center font-bold"
+                        className="w-full px-3 py-2 bg-canvas border border-line rounded-xl text-xs text-fg text-center font-semibold"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] text-[#92929F] block">Cor Inicial (Degradê)</label>
+                      <label className="text-[11px] text-fg-muted block">Cor Inicial (Degradê)</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
@@ -1728,12 +1728,12 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           type="text"
                           value={gradientFrom}
                           onChange={e => setGradientFrom(e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#0F1014] border border-[#232530] rounded-lg text-xs font-mono text-white"
+                          className="w-full px-2 py-1.5 bg-canvas border border-line rounded-lg text-xs font-mono text-fg"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[11px] text-[#92929F] block">Cor Final (Degradê)</label>
+                      <label className="text-[11px] text-fg-muted block">Cor Final (Degradê)</label>
                       <div className="flex items-center gap-2">
                         <input
                           type="color"
@@ -1745,7 +1745,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           type="text"
                           value={gradientTo}
                           onChange={e => setGradientTo(e.target.value)}
-                          className="w-full px-2 py-1.5 bg-[#0F1014] border border-[#232530] rounded-lg text-xs font-mono text-white"
+                          className="w-full px-2 py-1.5 bg-canvas border border-line rounded-lg text-xs font-mono text-fg"
                         />
                       </div>
                     </div>
@@ -1756,13 +1756,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
           </div>
 
           {/* Card: Favicon da Aba do Navegador */}
-          <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-3 shadow-md">
+          <div className="bg-panel border border-line rounded-2xl p-5 space-y-3 shadow-md">
             <div>
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <Globe className="w-4 h-4 text-emerald-400" />
+              <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                <Globe className="w-4 h-4 text-ok" />
                 Ícone da Aba do Navegador (Favicon)
               </h2>
-              <p className="text-xs text-[#92929F] mt-0.5">
+              <p className="text-xs text-fg-muted mt-0.5">
                 Suba um ícone quadrado (PNG ou ICO) para aparecer na aba do Chrome, Edge, Safari e favoritos.
               </p>
             </div>
@@ -1779,9 +1779,9 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 type="button"
                 onClick={() => faviconInputRef.current?.click()}
                 disabled={uploadingFavicon}
-                className="px-4 py-2.5 rounded-xl border border-[#232530] bg-[#0F1014] hover:bg-[#1E222D] text-xs font-bold text-white flex items-center gap-2 cursor-pointer transition-all"
+                className="px-4 py-2.5 rounded-xl border border-line bg-canvas hover:bg-hover text-xs font-semibold text-fg flex items-center gap-2 cursor-pointer transition-all"
               >
-                {uploadingFavicon ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-emerald-400" />}
+                {uploadingFavicon ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4 text-ok" />}
                 <span>Carregar Favicon</span>
               </button>
 
@@ -1791,12 +1791,12 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   value={faviconUrl}
                   onChange={e => setFaviconUrl(e.target.value)}
                   placeholder="Ou cole a URL direta: https://sua-empresa.com/favicon.png"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {faviconUrl && (
-                <div className="w-8 h-8 rounded-lg bg-[#0F1014] border border-[#232530] flex items-center justify-center p-1 shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-canvas border border-line flex items-center justify-center p-1 shrink-0">
                   <img src={faviconUrl} alt="Favicon" className="w-5 h-5 object-contain" />
                 </div>
               )}
@@ -1811,47 +1811,47 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       {activeTab === 'colors' && (
         <div className="space-y-6">
           {/* Seletor de Motor de Cores: Sigma Pro vs Xtream Classic */}
-          <div className="flex items-center gap-2 p-1 bg-[#14151C] border border-[#232530] rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-panel border border-line rounded-xl w-fit">
             <button
               type="button"
               onClick={() => setColorSubTab('sigma')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 ${
                 colorSubTab === 'sigma'
-                  ? 'bg-[#009EF7] text-white shadow-xs'
-                  : 'text-[#92929F] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-[#009EF7]" />
+              <span className="w-2 h-2 rounded-full bg-brand" />
               <span>Cores do Sigma Pro (Dark SaaS)</span>
             </button>
             <button
               type="button"
               onClick={() => setColorSubTab('xtream')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 ${
                 colorSubTab === 'xtream'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-[#92929F] hover:text-white'
+                  ? 'bg-ok/90 text-white shadow-xs'
+                  : 'text-fg-muted hover:text-white'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="w-2 h-2 rounded-full bg-ok" />
               <span>Cores do Xtream Server Clássico</span>
             </button>
           </div>
 
           {/* Subaba 1: Cores do Sigma Pro */}
           {colorSubTab === 'sigma' && (
-            <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+            <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                    <Palette className="w-4 h-4 text-amber-400" />
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                    <Palette className="w-4 h-4 text-warn" />
                     Paletas Prontas do Sigma Pro (1-Clique)
                   </h2>
-                  <p className="text-xs text-[#92929F] mt-0.5">
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Estilize as cores de acento, botões e cartões do tema Sigma Pro.
                   </p>
                 </div>
-                <span className="text-[10px] px-2.5 py-1 rounded-full bg-[#009EF7]/15 text-[#009EF7] font-bold border border-[#009EF7]/30 w-fit">
+                <span className="text-[10px] px-2.5 py-1 rounded-full bg-brand/15 text-brand font-semibold border border-brand/30 w-fit">
                   {selectedThemeId ? `Paleta: ${PRESET_THEMES.find(t => t.id === selectedThemeId)?.name || 'Custom'}` : 'Cor Customizada'}
                 </span>
               </div>
@@ -1866,46 +1866,46 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       onClick={() => applyPreset(theme)}
                       className={`p-3.5 rounded-xl border text-left transition-all relative overflow-hidden group cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1C2030] border-[#009EF7] shadow-lg ring-1 ring-[#009EF7]'
-                          : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                          ? 'bg-hover border-brand shadow-lg ring-1 ring-brand'
+                          : 'bg-canvas border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: theme.primary }} />
-                          <span className="w-3 h-3 rounded-full border border-white/10" style={{ backgroundColor: theme.accent }} />
-                          <span className="w-2.5 h-2.5 rounded-full border border-white/10" style={{ backgroundColor: theme.background }} />
+                          <span className="w-4 h-4 rounded-full border border-tint/20" style={{ backgroundColor: theme.primary }} />
+                          <span className="w-3 h-3 rounded-full border border-tint/10" style={{ backgroundColor: theme.accent }} />
+                          <span className="w-2.5 h-2.5 rounded-full border border-tint/10" style={{ backgroundColor: theme.background }} />
                         </div>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#232530] text-[#92929F] font-bold">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-hover text-fg-muted font-semibold">
                           {theme.badge}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-bold text-white group-hover:text-cyan-400 transition-colors truncate">
+                        <p className="text-xs font-semibold text-fg group-hover:text-brand transition-colors truncate">
                           {theme.name}
                         </p>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-brand shrink-0" />}
                       </div>
-                      <p className="text-[10px] text-[#7E8299] mt-1 line-clamp-1">{theme.description}</p>
+                      <p className="text-[10px] text-fg-muted mt-1 line-clamp-1">{theme.description}</p>
                     </button>
                   );
                 })}
               </div>
 
               {/* Ajuste Fino de Cores Sigma Pro */}
-              <div className="pt-4 border-t border-[#1E202B] space-y-3">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#009EF7]" />
+              <div className="pt-4 border-t border-line space-y-3">
+                <h3 className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-brand" />
                   Ajuste Fino de Cores do Sigma Pro
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
                   {/* Cor Primária */}
-                  <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Cor Primária (Botões e Menus)</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{primaryColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{primaryColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -1925,16 +1925,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           setPrimaryColor(e.target.value);
                           applyBrandStyles({ primaryColor: e.target.value });
                         }}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Cor de Destaque */}
-                  <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Cor de Destaque (Accent/Badges)</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{accentColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{accentColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -1953,16 +1953,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           setAccentColor(e.target.value);
                           applyBrandStyles({ accentColor: e.target.value });
                         }}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Tom de Fundo */}
-                  <div className="p-3.5 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3.5 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Fundo da Página (Background)</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{backgroundColor}</span>
+                      <span className="font-mono text-[11px] text-white font-semibold">{backgroundColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -1981,7 +1981,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                           setBackgroundColor(e.target.value);
                           applyBrandStyles({ backgroundColor: e.target.value });
                         }}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-white font-mono"
                       />
                     </div>
                   </div>
@@ -1992,14 +1992,14 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
 
           {/* Subaba 2: Cores do Xtream Server Clássico */}
           {colorSubTab === 'xtream' && (
-            <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+            <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-emerald-400" />
+                  <h2 className="text-sm font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                    <Sliders className="w-4 h-4 text-ok" />
                     Paletas & Cores do Xtream Server Clássico
                   </h2>
-                  <p className="text-xs text-[#92929F] mt-0.5">
+                  <p className="text-xs text-fg-muted mt-0.5">
                     Personalize a barra de servidor, menu lateral e todos os 8 cards de métricas do tema Xtream UI.
                   </p>
                 </div>
@@ -2021,9 +2021,9 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     setStatusMsg({ success: true, text: 'Cores padrão do Xtream restauradas!' });
                     setTimeout(() => setStatusMsg(null), 3000);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-[#232530] bg-[#0F1014] hover:bg-[#1A1D27] text-xs font-bold text-gray-300 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer w-fit"
+                  className="px-3 py-1.5 rounded-lg border border-line bg-canvas hover:bg-raised text-xs font-semibold text-fg hover:text-fg flex items-center gap-1.5 transition-all cursor-pointer w-fit"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
+                  <RotateCcw className="w-3.5 h-3.5 text-warn" />
                   <span>Restaurar Padrão Xtream</span>
                 </button>
               </div>
@@ -2052,34 +2052,34 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                       }}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                         isSelected
-                          ? 'bg-[#181C26] border-[#00c0ef] ring-1 ring-[#00c0ef]'
-                          : 'bg-[#0F1014] border-[#232530] hover:border-[#383E54]'
+                          ? 'bg-raised border-[#00c0ef] ring-1 ring-[#00c0ef]'
+                          : 'bg-canvas border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 mb-2">
-                        <span className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0" style={{ backgroundColor: preset.primary }} />
-                        <span className="w-3 h-3 rounded-full border border-white/10 shrink-0" style={{ backgroundColor: preset.header }} />
-                        <span className="w-3 h-3 rounded-full border border-white/10 shrink-0" style={{ backgroundColor: preset.sidebar }} />
+                        <span className="w-3.5 h-3.5 rounded-full border border-tint/20 shrink-0" style={{ backgroundColor: preset.primary }} />
+                        <span className="w-3 h-3 rounded-full border border-tint/10 shrink-0" style={{ backgroundColor: preset.header }} />
+                        <span className="w-3 h-3 rounded-full border border-tint/10 shrink-0" style={{ backgroundColor: preset.sidebar }} />
                       </div>
-                      <span className="text-[11px] font-bold text-white truncate block">{preset.name}</span>
+                      <span className="text-[11px] font-semibold text-white truncate block">{preset.name}</span>
                     </button>
                   );
                 })}
               </div>
 
               {/* Ajuste Individual de Cores Xtream */}
-              <div className="pt-4 border-t border-[#1E202B] space-y-3">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-emerald-400" />
+              <div className="pt-4 border-t border-line space-y-3">
+                <h3 className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-ok" />
                   Ajuste Fino de Cada Cor do Xtream
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
                   {/* Cor Primária */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Cor Primária Xtream (Destaques)</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamPrimaryColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamPrimaryColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2092,16 +2092,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamPrimaryColor}
                         onChange={e => setXtreamPrimaryColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Barra Superior / Topbar */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Barra Superior / Topbar Servidor</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamHeaderColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamHeaderColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2114,16 +2114,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamHeaderColor}
                         onChange={e => setXtreamHeaderColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Fundo da Barra Lateral */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Fundo da Barra Lateral Xtream</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamSidebarColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamSidebarColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2136,16 +2136,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamSidebarColor}
                         onChange={e => setXtreamSidebarColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Clientes Cadastrados */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Clientes Cadastrados</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardClientsColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardClientsColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2158,16 +2158,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardClientsColor}
                         onChange={e => setXtreamCardClientsColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Clientes Ativos */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Clientes Ativos</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardActiveColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardActiveColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2180,16 +2180,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardActiveColor}
                         onChange={e => setXtreamCardActiveColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Clientes Vencidos */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Clientes Vencidos</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardExpiredColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardExpiredColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2202,16 +2202,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardExpiredColor}
                         onChange={e => setXtreamCardExpiredColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Testes Rápidos */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Testes Rápidos</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardTrialColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardTrialColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2224,16 +2224,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardTrialColor}
                         onChange={e => setXtreamCardTrialColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Conexões Ao Vivo */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Conexões Ao Vivo</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardLiveColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardLiveColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2246,16 +2246,16 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardLiveColor}
                         onChange={e => setXtreamCardLiveColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
 
                   {/* Card Revendedores */}
-                  <div className="p-3 bg-[#0F1014] border border-[#232530] rounded-xl space-y-1.5">
-                    <label className="text-[#92929F] font-medium flex items-center justify-between">
+                  <div className="p-3 bg-canvas border border-line rounded-xl space-y-1.5">
+                    <label className="text-fg-muted font-medium flex items-center justify-between">
                       <span>Card Revendedores</span>
-                      <span className="font-mono text-[11px] text-white font-bold">{xtreamCardResellersColor}</span>
+                      <span className="font-mono text-[11px] text-fg font-semibold">{xtreamCardResellersColor}</span>
                     </label>
                     <div className="flex items-center gap-2">
                       <input
@@ -2268,7 +2268,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                         type="text"
                         value={xtreamCardResellersColor}
                         onChange={e => setXtreamCardResellersColor(e.target.value)}
-                        className="flex-1 px-2.5 py-1.5 bg-[#14151C] border border-[#232530] rounded-lg text-xs text-white font-mono"
+                        className="flex-1 px-2.5 py-1.5 bg-panel border border-line rounded-lg text-xs text-fg font-mono"
                       />
                     </div>
                   </div>
@@ -2284,13 +2284,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       ═══════════════════════════════════════════════════════════════ */}
       {activeTab === 'apps' && (
         <div className="space-y-5">
-          <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+          <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
             <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#50CD89]" />
+              <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+                <Smartphone className="w-4 h-4 text-ok" />
                 Aplicativos Oficiais e Links de Download da Franquia
               </h2>
-              <p className="text-xs text-[#92929F] mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Esses links são disponibilizados no dashboard para seus clientes e revendedores, além de serem injetados nas mensagens prontas de WhatsApp!
               </p>
             </div>
@@ -2298,79 +2298,79 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               {/* Google Play Store */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">Google Play Store (App Oficial)</label>
+                <label className="text-xs font-semibold text-fg">Google Play Store (App Oficial)</label>
                 <input
                   type="url"
                   value={playStoreUrl}
                   onChange={e => setPlayStoreUrl(e.target.value)}
                   placeholder="https://play.google.com/store/apps/details?id=..."
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* APK Principal */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">Link Direto do APK Principal (Android TV / Box / Celular)</label>
+                <label className="text-xs font-semibold text-fg">Link Direto do APK Principal (Android TV / Box / Celular)</label>
                 <input
                   type="url"
                   value={primaryApkUrl}
                   onChange={e => setPrimaryApkUrl(e.target.value)}
                   placeholder="https://suafranquia.com/app.apk"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* APK Secundário */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">Link Direto do APK Secundário / Alternativo</label>
+                <label className="text-xs font-semibold text-fg">Link Direto do APK Secundário / Alternativo</label>
                 <input
                   type="url"
                   value={secondaryApkUrl}
                   onChange={e => setSecondaryApkUrl(e.target.value)}
                   placeholder="https://suafranquia.com/player2.apk"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* WebPlayer */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">URL do WebPlayer no Navegador</label>
+                <label className="text-xs font-semibold text-fg">URL do WebPlayer no Navegador</label>
                 <input
                   type="url"
                   value={webPlayerUrl}
                   onChange={e => setWebPlayerUrl(e.target.value)}
                   placeholder="http://player.suafranquia.com"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* Loja de Aplicativos */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">Apple App Store ou Loja Própria</label>
+                <label className="text-xs font-semibold text-fg">Apple App Store ou Loja Própria</label>
                 <input
                   type="url"
                   value={appStoreUrl}
                   onChange={e => setAppStoreUrl(e.target.value)}
                   placeholder="http://loja.suafranquia.com"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               {/* DNS STB */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-white">Servidor / DNS STB Padrão</label>
+                <label className="text-xs font-semibold text-fg">Servidor / DNS STB Padrão</label>
                 <input
                   type="text"
                   value={dnsStb}
                   onChange={e => setDnsStb(e.target.value)}
                   placeholder="Ex.: fastcdn.fit ou dns.suafranquia.com"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] font-mono"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono"
                 />
               </div>
 
               {/* WhatsApp de Suporte */}
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-white">WhatsApp de Atendimento & Suporte</label>
+                <label className="text-xs font-semibold text-fg">WhatsApp de Atendimento & Suporte</label>
                 <input
                   type="text"
                   value={supportWhatsApp}
@@ -2378,7 +2378,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   onPaste={e => handlePhoneInputPaste(e, setSupportWhatsApp)}
                   onBlur={() => handlePhoneInputBlur(supportWhatsApp, setSupportWhatsApp)}
                   placeholder="Ex: (51) 99336-1718 ou 5511999999999"
-                  className="w-full px-3.5 py-2.5 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7]"
+                  className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
             </div>
@@ -2397,14 +2397,14 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
           ABA 6: AVISOS & COMUNICADOS DA REDE
       ═══════════════════════════════════════════════════════════════ */}
       {activeTab === 'announcements' && (
-        <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+        <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-[#FFB800]" />
+              <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-warn" />
                 Barra de Avisos e Comunicados da Rede
               </h2>
-              <p className="text-xs text-[#92929F] mt-1">
+              <p className="text-xs text-fg-muted mt-1">
                 Exibe um aviso de alta visibilidade no topo do painel para toda a sua equipe e revendedores.
               </p>
             </div>
@@ -2416,8 +2416,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 onChange={e => setAnnouncementEnabled(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-[#232530] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#009EF7]"></div>
-              <span className="ml-2 text-xs font-semibold text-white">
+              <div className="w-11 h-6 bg-hover peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
+              <span className="ml-2 text-xs font-semibold text-fg">
                 {announcementEnabled ? 'Ativado' : 'Desativado'}
               </span>
             </label>
@@ -2425,19 +2425,19 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
 
           <div className="space-y-3 pt-2">
             <div>
-              <label className="text-xs text-[#92929F] font-medium block mb-1">Texto do Comunicado:</label>
+              <label className="text-xs text-fg-muted font-medium block mb-1">Texto do Comunicado:</label>
               <textarea
                 rows={3}
                 value={announcementText}
                 onChange={e => setAnnouncementText(e.target.value)}
                 placeholder="Ex.: 🔔 Manutenção programada nos servidores hoje às 02h. Tempo estimado: 15 minutos."
-                className="w-full px-4 py-3 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] leading-relaxed"
+                className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand leading-relaxed"
               />
             </div>
 
             {announcementEnabled && announcementText && (
-              <div className="p-3.5 bg-blue-500/10 border border-blue-500/30 rounded-xl text-xs text-cyan-300 flex items-center gap-2.5">
-                <Megaphone className="w-4 h-4 text-[#009EF7] shrink-0" />
+              <div className="p-3.5 bg-brand/10 border border-brand/30 rounded-xl text-xs text-brand flex items-center gap-2.5">
+                <Megaphone className="w-4 h-4 text-brand shrink-0" />
                 <span className="font-medium">{announcementText}</span>
               </div>
             )}
@@ -2449,13 +2449,13 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
           ABA 7: INJEÇÃO DE CSS PERSONALIZADO (POWER USER)
       ═══════════════════════════════════════════════════════════════ */}
       {activeTab === 'css' && (
-        <div className="bg-[#14151C] border border-[#232530] rounded-2xl p-5 space-y-4 shadow-md">
+        <div className="bg-panel border border-line rounded-2xl p-5 space-y-4 shadow-md">
           <div>
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Code2 className="w-4 h-4 text-cyan-400" />
+            <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+              <Code2 className="w-4 h-4 text-brand" />
               Injeção de CSS Personalizado (Custom Stylesheet)
             </h2>
-            <p className="text-xs text-[#92929F] mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               Escreva regras CSS para personalizar fontes, ocultar itens específicos ou redefinir qualquer classe do painel. As regras são injetadas em tempo real!
             </p>
           </div>
@@ -2469,9 +2469,9 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                 applyBrandStyles({ customCss: e.target.value });
               }}
               placeholder={`/* Exemplo de CSS personalizado */\nbody {\n  font-family: 'Poppins', sans-serif;\n}\n\n.xtream-stat-card {\n  border-radius: 12px;\n}`}
-              className="w-full px-4 py-3 bg-[#090b10] border border-[#232530] rounded-xl text-xs text-emerald-400 font-mono placeholder-gray-600 focus:outline-none focus:border-[#009EF7] leading-relaxed"
+              className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-xs text-ok tabular-nums placeholder-gray-600 focus:outline-none focus:border-brand leading-relaxed"
             />
-            <p className="text-[11px] text-[#7E8299]">
+            <p className="text-[11px] text-fg-muted">
               Dica: Use <code>!important</code> se desejar sobrepor regras de estilos padrão de componentes.
             </p>
           </div>
@@ -2484,7 +2484,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
           type="button"
           onClick={handleSaveAll}
           disabled={saving}
-          className="flex items-center gap-2 px-7 py-3 rounded-xl text-xs font-bold text-white bg-[#009EF7] hover:bg-[#0086d1] shadow-lg shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-2 px-7 py-3 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand-hover shadow-lg transition-all cursor-pointer disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           <span>{saving ? 'Publicando alterações...' : 'Salvar Todas as Configurações'}</span>
@@ -2494,7 +2494,7 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
           type="button"
           onClick={handleReset}
           disabled={saving}
-          className="flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-semibold text-[#92929F] bg-[#14151C] border border-[#232530] hover:text-white transition-all cursor-pointer disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-semibold text-fg-muted bg-panel border border-line hover:text-fg transition-all cursor-pointer disabled:opacity-50"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Restaurar Padrão da Franquia</span>
@@ -2504,25 +2504,25 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
       {/* ─── MODAL DE PREVIEW EM TEMPO REAL ─── */}
       {showLivePreviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 animate-fade-in select-none">
-          <div className="w-full max-w-4xl bg-[#0F1014] border border-[#232530] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#232530] bg-[#14151C]">
+          <div className="w-full max-w-4xl bg-canvas border border-line rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-panel">
               <div className="flex items-center gap-2">
-                <Eye className="w-5 h-5 text-cyan-400" />
-                <h3 className="text-sm font-bold text-white">Simulação em Tempo Real da Interface</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-400 font-bold border border-cyan-500/30">
+                <Eye className="w-5 h-5 text-brand" />
+                <h3 className="text-sm font-semibold text-fg">Simulação em Tempo Real da Interface</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/15 text-brand font-semibold border border-brand/30">
                   {themeStyle}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowLivePreviewModal(false)}
-                className="text-gray-400 hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
+                className="text-fg-muted hover:text-fg p-1 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-5 bg-[#090b10]">
+            <div className="p-6 overflow-y-auto space-y-5 bg-canvas">
               {/* Barra de Topo Simulada */}
               <div
                 className="p-4 rounded-xl border flex items-center justify-between shadow-md"
@@ -2536,20 +2536,20 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                     <img src={logoImageUrl} alt="Logo" className="h-8 object-contain" />
                   ) : (
                     <div
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-base font-black shadow-md"
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-fg text-base font-semibold shadow-md"
                       style={{ background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})` }}
                     >
                       {logoIcon || '▶'}
                     </div>
                   )}
                   <div>
-                    <h4 className="text-sm font-bold text-white leading-tight">{logoText || appName}</h4>
-                    <p className="text-[10px] text-gray-400">{brandSlogan || 'Painel de Gestão White-Label'}</p>
+                    <h4 className="text-sm font-semibold text-fg leading-tight">{logoText || appName}</h4>
+                    <p className="text-[10px] text-fg-muted">{brandSlogan || 'Painel de Gestão White-Label'}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+                  <span className="text-[10px] px-2.5 py-1 rounded-md bg-ok/20 text-ok font-semibold border border-ok/30">
                     ● Servidor Online
                   </span>
                 </div>
@@ -2561,8 +2561,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   className="p-3.5 rounded-xl text-white shadow-sm flex flex-col justify-between"
                   style={{ backgroundColor: primaryColor }}
                 >
-                  <span className="text-[10px] uppercase font-bold text-white/90">Clientes Cadastrados</span>
-                  <span className="text-2xl font-black mt-1">1.482</span>
+                  <span className="text-[10px] uppercase font-semibold text-white/90">Clientes Cadastrados</span>
+                  <span className="text-2xl font-semibold mt-1">1.482</span>
                   <span className="text-[10px] text-white/80 mt-1">Ver clientes →</span>
                 </div>
 
@@ -2570,8 +2570,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   className="p-3.5 rounded-xl text-white shadow-sm flex flex-col justify-between"
                   style={{ backgroundColor: '#00a65a' }}
                 >
-                  <span className="text-[10px] uppercase font-bold text-white/90">Clientes Ativos</span>
-                  <span className="text-2xl font-black mt-1">1.340</span>
+                  <span className="text-[10px] uppercase font-semibold text-white/90">Clientes Ativos</span>
+                  <span className="text-2xl font-semibold mt-1">1.340</span>
                   <span className="text-[10px] text-white/80 mt-1">Ver ativos →</span>
                 </div>
 
@@ -2579,8 +2579,8 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   className="p-3.5 rounded-xl text-white shadow-sm flex flex-col justify-between"
                   style={{ backgroundColor: accentColor }}
                 >
-                  <span className="text-[10px] uppercase font-bold text-white/90">Conexões Ao Vivo</span>
-                  <span className="text-2xl font-black mt-1">487</span>
+                  <span className="text-[10px] uppercase font-semibold text-white/90">Conexões Ao Vivo</span>
+                  <span className="text-2xl font-semibold mt-1">487</span>
                   <span className="text-[10px] text-white/80 mt-1">Monitor ao vivo →</span>
                 </div>
 
@@ -2588,27 +2588,27 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
                   className="p-3.5 rounded-xl text-white shadow-sm flex flex-col justify-between"
                   style={{ backgroundColor: '#dd4b39' }}
                 >
-                  <span className="text-[10px] uppercase font-bold text-white/90">Vencidos / Bloqueados</span>
-                  <span className="text-2xl font-black mt-1">142</span>
+                  <span className="text-[10px] uppercase font-semibold text-white/90">Vencidos / Bloqueados</span>
+                  <span className="text-2xl font-semibold mt-1">142</span>
                   <span className="text-[10px] text-white/80 mt-1">Ver bloqueados →</span>
                 </div>
               </div>
 
               {/* Botões e Badges Simulados */}
-              <div className="p-4 bg-[#14151C] border border-[#232530] rounded-xl space-y-3">
-                <span className="text-xs font-bold text-white block">Botões e Componentes de Ação</span>
+              <div className="p-4 bg-panel border border-line rounded-xl space-y-3">
+                <span className="text-xs font-semibold text-white block">Botões e Componentes de Ação</span>
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     style={{ backgroundColor: primaryColor }}
-                    className="py-2 px-4 rounded-xl text-xs font-bold text-white shadow-md"
+                    className="py-2 px-4 rounded-xl text-xs font-semibold text-white shadow-md"
                   >
                     Botão de Ação Primária
                   </button>
 
                   <span
                     style={{ backgroundColor: `${accentColor}20`, color: accentColor, borderColor: `${accentColor}40` }}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-1.5"
                   >
                     <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: accentColor }} />
                     Badge de Destaque
@@ -2617,11 +2617,11 @@ export const BrandSettings: React.FC<BrandSettingsProps> = ({ defaultTab }) => {
               </div>
             </div>
 
-            <div className="p-4 bg-[#14151C] border-t border-[#232530] flex justify-end">
+            <div className="p-4 bg-panel border-t border-line flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowLivePreviewModal(false)}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#009EF7] hover:bg-[#0086d1] cursor-pointer"
+                className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand-hover cursor-pointer"
               >
                 Fechar Prévia
               </button>

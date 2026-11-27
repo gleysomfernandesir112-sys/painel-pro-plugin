@@ -200,12 +200,12 @@ export const ResellersAdd: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const sectionCls = 'bg-[#14181f] border border-[#243041] rounded-[10px] p-4 sm:p-5';
+  const sectionCls = 'bg-raised border border-line rounded-[10px] p-4 sm:p-5';
   const fieldCls =
-    'bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#e8edf5] placeholder-[#6b7a90] outline-hidden focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-all';
+    'bg-canvas border border-line rounded-lg px-3 py-2 text-xs sm:text-sm text-fg placeholder-fg-subtle outline-hidden focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all';
   const StepTitle: React.FC<{ n: number; children: React.ReactNode }> = ({ n, children }) => (
-    <div className="text-[11px] font-semibold text-[#9aa8bc] tracking-wider uppercase mb-3.5 flex items-center gap-2">
-      <span className="w-5 h-5 rounded-[6px] bg-[#1a1f29] border border-[#243041] grid place-items-center text-[11px] text-[#6b7a90] font-mono">
+    <div className="text-[11px] font-semibold text-fg-muted tracking-wider uppercase mb-3.5 flex items-center gap-2">
+      <span className="w-5 h-5 rounded-[6px] bg-raised border border-line grid place-items-center text-[11px] text-fg-subtle font-mono">
         {n}
       </span>
       <span>{children}</span>
@@ -228,25 +228,25 @@ export const ResellersAdd: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-[1180px] mx-auto text-[#e8edf5]">
+    <div className="w-full max-w-[1180px] mx-auto text-fg">
       {/* Page Header */}
       <div className="flex flex-col mb-5">
         <Link
           to={isPostpaid ? '/resellers/postpaid' : '/resellers'}
-          className="inline-flex items-center gap-1.5 text-xs text-[#9aa8bc] hover:text-[#e8edf5] mb-2 transition-colors w-fit"
+          className="inline-flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg mb-2 transition-colors w-fit"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Lista de Revendas</span>
         </Link>
-        <h2 className="text-xl font-semibold tracking-tight text-[#e8edf5]">Cadastrar Sub-Revenda</h2>
-        <p className="text-xs sm:text-sm text-[#9aa8bc] mt-1">
+        <h2 className="text-xl font-semibold tracking-tight text-fg">Cadastrar Sub-Revenda</h2>
+        <p className="text-xs sm:text-sm text-fg-muted mt-1">
           Escolha primeiro como a revenda vai pagar. Os campos abaixo mudam conforme o tipo.
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 p-3.5 rounded-lg bg-red-950/40 border border-red-800/60 text-red-200 text-xs sm:text-sm flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="mb-5 p-3.5 rounded-lg bg-danger/40 border border-danger/60 text-danger text-xs sm:text-sm flex items-center gap-2.5">
+          <AlertCircle className="w-4 h-4 text-danger shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -270,20 +270,20 @@ export const ResellersAdd: React.FC = () => {
                       onClick={() => setBillingMode(opt.id)}
                       className={`text-left p-3.5 rounded-lg border transition-colors cursor-pointer ${
                         selected
-                          ? 'bg-[#3b82f6]/10 border-[#3b82f6] text-[#e8edf5]'
-                          : 'bg-[#0b0d10] border-[#243041] text-[#9aa8bc] hover:border-[#324155]'
+                          ? 'bg-brand/10 border-brand text-fg'
+                          : 'bg-canvas border-line text-fg-muted hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center gap-2 text-sm font-semibold">
-                        <span className={selected ? 'text-[#93c5fd]' : 'text-[#6b7a90]'}>{opt.icon}</span>
+                        <span className={selected ? 'text-brand-fg' : 'text-fg-subtle'}>{opt.icon}</span>
                         <span>{opt.title}</span>
                         <span
                           className={`ml-auto w-3.5 h-3.5 rounded-full border ${
-                            selected ? 'border-[#3b82f6] bg-[#3b82f6] shadow-[inset_0_0_0_3px_#0b0d10]' : 'border-[#324155]'
+                            selected ? 'border-brand bg-brand shadow-[inset_0_0_0_3px_var(--ui-canvas)]' : 'border-line-strong'
                           }`}
                         />
                       </div>
-                      <p className="text-[11px] leading-relaxed mt-1.5 text-[#9aa8bc]">{opt.desc}</p>
+                      <p className="text-[11px] leading-relaxed mt-1.5 text-fg-muted">{opt.desc}</p>
                     </button>
                   );
                 })}
@@ -295,10 +295,10 @@ export const ResellersAdd: React.FC = () => {
               <StepTitle n={2}>Acesso da Revenda</StepTitle>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-[#9aa8bc]">
-                    Usuário / Login <span className="text-red-400">*</span>
+                  <label className="text-xs font-medium text-fg-muted">
+                    Usuário / Login <span className="text-danger">*</span>
                   </label>
-                  <div className="flex items-center gap-1.5 bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-1.5 focus-within:border-[#3b82f6] focus-within:ring-2 focus-within:ring-[#3b82f6]/20 transition-all">
+                  <div className="flex items-center gap-1.5 bg-canvas border border-line rounded-lg px-3 py-1.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all">
                     <input
                       type="text"
                       value={loginUsuario}
@@ -306,12 +306,12 @@ export const ResellersAdd: React.FC = () => {
                       placeholder="revenda1001"
                       required
                       autoComplete="off"
-                      className="flex-1 bg-transparent border-none outline-hidden text-sm text-[#e8edf5] placeholder-[#6b7a90]"
+                      className="flex-1 bg-transparent border-none outline-hidden text-sm text-fg placeholder-fg-subtle"
                     />
                     <button
                       type="button"
                       onClick={generateRandomUser}
-                      className="px-2 py-1 rounded-md text-[11px] font-medium text-[#9aa8bc] hover:bg-[#1a1f29] hover:text-[#e8edf5] transition-colors whitespace-nowrap"
+                      className="px-2 py-1 rounded-md text-[11px] font-medium text-fg-muted hover:bg-raised hover:text-fg transition-colors whitespace-nowrap"
                     >
                       Gerar
                     </button>
@@ -319,10 +319,10 @@ export const ResellersAdd: React.FC = () => {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-[#9aa8bc]">
-                    Senha de Acesso <span className="text-red-400">*</span>
+                  <label className="text-xs font-medium text-fg-muted">
+                    Senha de Acesso <span className="text-danger">*</span>
                   </label>
-                  <div className="flex items-center gap-1.5 bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-1.5 focus-within:border-[#3b82f6] focus-within:ring-2 focus-within:ring-[#3b82f6]/20 transition-all">
+                  <div className="flex items-center gap-1.5 bg-canvas border border-line rounded-lg px-3 py-1.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={senhaUsuario}
@@ -330,12 +330,12 @@ export const ResellersAdd: React.FC = () => {
                       placeholder="senha"
                       required
                       autoComplete="off"
-                      className="flex-1 bg-transparent border-none outline-hidden text-sm text-[#e8edf5] placeholder-[#6b7a90]"
+                      className="flex-1 bg-transparent border-none outline-hidden text-sm text-fg placeholder-fg-subtle"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="text-[#9aa8bc] hover:text-[#e8edf5] p-1"
+                      className="text-fg-muted hover:text-fg p-1"
                       title={showPassword ? 'Ocultar senha' : 'Ver senha'}
                     >
                       {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -343,7 +343,7 @@ export const ResellersAdd: React.FC = () => {
                     <button
                       type="button"
                       onClick={generateRandomPass}
-                      className="px-2 py-1 rounded-md text-[11px] font-medium text-[#9aa8bc] hover:bg-[#1a1f29] hover:text-[#e8edf5] transition-colors whitespace-nowrap"
+                      className="px-2 py-1 rounded-md text-[11px] font-medium text-fg-muted hover:bg-raised hover:text-fg transition-colors whitespace-nowrap"
                     >
                       Gerar
                     </button>
@@ -357,7 +357,7 @@ export const ResellersAdd: React.FC = () => {
               <StepTitle n={3}>Identificação & Contato</StepTitle>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-[#9aa8bc]">Nome / Responsável</label>
+                  <label className="text-xs font-medium text-fg-muted">Nome / Responsável</label>
                   <input
                     type="text"
                     value={nomeUsuario}
@@ -367,7 +367,7 @@ export const ResellersAdd: React.FC = () => {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-[#9aa8bc]">WhatsApp (com DDD)</label>
+                  <label className="text-xs font-medium text-fg-muted">WhatsApp (com DDD)</label>
                   <input
                     type="text"
                     value={whatsapp}
@@ -380,7 +380,7 @@ export const ResellersAdd: React.FC = () => {
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 mt-3">
-                <label className="text-xs font-medium text-[#9aa8bc]">Observações Internas (Opcional)</label>
+                <label className="text-xs font-medium text-fg-muted">Observações Internas (Opcional)</label>
                 <input
                   type="text"
                   value={notas}
@@ -397,8 +397,8 @@ export const ResellersAdd: React.FC = () => {
                 <StepTitle n={4}>Cobrança Mensal (Pós-pago)</StepTitle>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-medium text-[#9aa8bc]">
-                      Valor por cliente ativo (R$) <span className="text-red-400">*</span>
+                    <label className="text-xs font-medium text-fg-muted">
+                      Valor por cliente ativo (R$) <span className="text-danger">*</span>
                     </label>
                     <input
                       type="number"
@@ -411,7 +411,7 @@ export const ResellersAdd: React.FC = () => {
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-medium text-[#9aa8bc]">Esse valor cobre</label>
+                    <label className="text-xs font-medium text-fg-muted">Esse valor cobre</label>
                     <select
                       value={String(postpaidScreens)}
                       onChange={(ev) => setPostpaidScreens(Number(ev.target.value) === 2 ? 2 : 1)}
@@ -422,10 +422,10 @@ export const ResellersAdd: React.FC = () => {
                     </select>
                   </div>
                 </div>
-                <div className="mt-3.5 p-3 rounded-lg bg-[#0b0d10] border border-[#243041] text-xs text-[#9aa8bc] leading-relaxed">
+                <div className="mt-3.5 p-3 rounded-lg bg-canvas border border-line text-xs text-fg-muted leading-relaxed">
                   A revenda cria e renova clientes sem gastar créditos. A fatura fecha no fim do mês:{' '}
-                  <strong className="text-[#e8edf5]">clientes ativos × {fmtBRL(postpaidValue)}</strong>.
-                  <div className="text-[11px] text-[#6b7a90] mt-1">
+                  <strong className="text-fg">clientes ativos × {fmtBRL(postpaidValue)}</strong>.
+                  <div className="text-[11px] text-fg-subtle mt-1">
                     Exemplo: 20 clientes ativos = {fmtBRL(postpaidValue * 20)} no mês.
                   </div>
                 </div>
@@ -435,10 +435,10 @@ export const ResellersAdd: React.FC = () => {
                 <StepTitle n={4}>Saldo Inicial de Créditos (Pré-pago)</StepTitle>
                 <div className="flex flex-col gap-2">
                   <div className="flex justify-between items-center text-xs">
-                    <label className="font-medium text-[#9aa8bc]">Créditos a transferir agora</label>
-                    <span className="text-[11px] text-[#9aa8bc]">
+                    <label className="font-medium text-fg-muted">Créditos a transferir agora</label>
+                    <span className="text-[11px] text-fg-muted">
                       Seu saldo:{' '}
-                      <strong className="text-[#e8edf5] font-semibold">
+                      <strong className="text-fg font-semibold">
                         {isUnlimited ? '∞ Ilimitado' : `${userCreditsNum} créditos`}
                       </strong>
                     </span>
@@ -460,8 +460,8 @@ export const ResellersAdd: React.FC = () => {
                           onClick={() => setCreditos(val)}
                           className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                             isSelected
-                              ? 'bg-[#3b82f6] border-[#3b82f6] text-white shadow-xs'
-                              : 'bg-[#0b0d10] border-[#243041] text-[#9aa8bc] hover:border-[#324155] hover:text-[#e8edf5]'
+                              ? 'bg-brand border-brand text-white shadow-xs'
+                              : 'bg-canvas border-line text-fg-muted hover:border-line-strong hover:text-fg'
                           }`}
                         >
                           {val} cr
@@ -470,13 +470,13 @@ export const ResellersAdd: React.FC = () => {
                     })}
                   </div>
                   {creditsShort && (
-                    <div className="text-[11px] text-red-300">
+                    <div className="text-[11px] text-danger">
                       Você tem {userCreditsNum} créditos; não dá para transferir {creditos}.
                     </div>
                   )}
-                  <div className="mt-2 p-3 rounded-lg bg-[#0b0d10] border border-[#243041] text-xs text-[#9aa8bc] leading-relaxed">
+                  <div className="mt-2 p-3 rounded-lg bg-canvas border border-line text-xs text-fg-muted leading-relaxed">
                     Sem mensalidade: cada ativação ou renovação de cliente desconta{' '}
-                    <strong className="text-[#e8edf5]">1 crédito por mês</strong> (conforme o pacote). Testes não gastam créditos.
+                    <strong className="text-fg">1 crédito por mês</strong> (conforme o pacote). Testes não gastam créditos.
                   </div>
                 </div>
               </section>
@@ -484,41 +484,41 @@ export const ResellersAdd: React.FC = () => {
           </form>
 
           {/* Sticky Summary Column */}
-          <aside className="sticky top-20 bg-[#14181f] border border-[#243041] rounded-[10px] p-4 flex flex-col">
-            <h3 className="text-xs font-semibold text-[#9aa8bc] uppercase tracking-wider mb-3.5">Resumo</h3>
+          <aside className="sticky top-20 bg-raised border border-line rounded-[10px] p-4 flex flex-col">
+            <h3 className="text-xs font-semibold text-fg-muted uppercase tracking-wider mb-3.5">Resumo</h3>
 
-            <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
-              <span className="text-[#9aa8bc]">Revenda</span>
-              <span className="font-mono font-medium text-[#e8edf5] text-right truncate max-w-[150px]">
+            <div className="flex justify-between items-center py-2 border-b border-line/70 text-xs">
+              <span className="text-fg-muted">Revenda</span>
+              <span className="font-mono font-medium text-fg text-right truncate max-w-[150px]">
                 {loginUsuario || '—'}
               </span>
             </div>
 
-            <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
-              <span className="text-[#9aa8bc]">Tipo</span>
-              <span className="font-medium text-[#93c5fd] text-right">{isPostpaid ? 'Pós-pago (mensalista)' : 'Pré-pago (créditos)'}</span>
+            <div className="flex justify-between items-center py-2 border-b border-line/70 text-xs">
+              <span className="text-fg-muted">Tipo</span>
+              <span className="font-medium text-brand-fg text-right">{isPostpaid ? 'Pós-pago (mensalista)' : 'Pré-pago (créditos)'}</span>
             </div>
 
             {isPostpaid ? (
               <>
-                <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
-                  <span className="text-[#9aa8bc]">Valor por cliente</span>
-                  <span className="font-semibold font-mono text-[#e8edf5] text-right">{fmtBRL(postpaidValue)}</span>
+                <div className="flex justify-between items-center py-2 border-b border-line/70 text-xs">
+                  <span className="text-fg-muted">Valor por cliente</span>
+                  <span className="font-semibold font-mono text-fg text-right">{fmtBRL(postpaidValue)}</span>
                 </div>
                 <div className="flex justify-between items-center py-2 text-xs">
-                  <span className="text-[#9aa8bc]">Cobre</span>
-                  <span className="font-medium text-[#e8edf5] text-right">{postpaidScreens === 2 ? 'até 2 telas' : '1 tela'}</span>
+                  <span className="text-fg-muted">Cobre</span>
+                  <span className="font-medium text-fg text-right">{postpaidScreens === 2 ? 'até 2 telas' : '1 tela'}</span>
                 </div>
               </>
             ) : (
               <>
-                <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
-                  <span className="text-[#9aa8bc]">Créditos iniciais</span>
-                  <span className="font-semibold text-[#22c55e] text-right">{creditos} créditos</span>
+                <div className="flex justify-between items-center py-2 border-b border-line/70 text-xs">
+                  <span className="text-fg-muted">Créditos iniciais</span>
+                  <span className="font-semibold text-ok text-right">{creditos} créditos</span>
                 </div>
                 <div className="flex justify-between items-center py-2 text-xs">
-                  <span className="text-[#9aa8bc]">Seu saldo depois</span>
-                  <span className="font-medium text-[#e8edf5] text-right">
+                  <span className="text-fg-muted">Seu saldo depois</span>
+                  <span className="font-medium text-fg text-right">
                     {isUnlimited ? '∞ Ilimitado' : `${remainingCredits} cr`}
                   </span>
                 </div>
@@ -529,7 +529,7 @@ export const ResellersAdd: React.FC = () => {
               type="button"
               onClick={handleSubmit}
               disabled={loading || creditsShort}
-              className="w-full mt-3.5 py-2.5 px-4 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full mt-3.5 py-2.5 px-4 rounded-lg bg-brand hover:bg-brand text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -544,7 +544,7 @@ export const ResellersAdd: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(isPostpaid ? '/resellers/postpaid' : '/resellers')}
-              className="w-full mt-2 py-2 px-4 rounded-lg border border-[#243041] hover:border-[#324155] text-[#9aa8bc] hover:text-[#e8edf5] text-xs font-medium transition-colors cursor-pointer"
+              className="w-full mt-2 py-2 px-4 rounded-lg border border-line hover:border-line-strong text-fg-muted hover:text-fg text-xs font-medium transition-colors cursor-pointer"
             >
               Cancelar
             </button>
@@ -554,38 +554,38 @@ export const ResellersAdd: React.FC = () => {
         /* SUCCESS VIEW */
         <div className="w-full max-w-[840px] flex flex-col gap-5">
           <div className="flex flex-col items-start">
-            <div className="w-10 h-10 rounded-[10px] bg-[#22c55e]/15 border border-[#22c55e]/30 grid place-items-center text-[#22c55e] text-lg font-bold mb-3">
+            <div className="w-10 h-10 rounded-[10px] bg-ok/15 border border-ok/30 grid place-items-center text-ok text-lg font-semibold mb-3">
               ✓
             </div>
-            <h2 className="text-xl font-semibold text-[#e8edf5]">Revenda cadastrada com sucesso</h2>
-            <p className="text-xs sm:text-sm text-[#9aa8bc] mt-1">
+            <h2 className="text-xl font-semibold text-fg">Revenda cadastrada com sucesso</h2>
+            <p className="text-xs sm:text-sm text-fg-muted mt-1">
               Acesso gerado. Envie os dados de login e as regras {createdIsPostpaid ? 'da cobrança mensal' : 'de consumo de créditos'} para o revendedor.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* Card 1: Credenciais */}
-            <section className="bg-[#14181f] border border-[#243041] rounded-[10px] p-4 flex flex-col justify-between">
+            <section className="bg-raised border border-line rounded-[10px] p-4 flex flex-col justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#9aa8bc] uppercase tracking-wider mb-2.5">
+                <div className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-2.5">
                   Dados de Acesso
                 </div>
-                <div className="bg-[#0b0d10] border border-[#243041] rounded-lg p-3 flex flex-col gap-2">
-                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-[#243041]/60">
-                    <span className="text-[#9aa8bc]">Painel</span>
-                    <code className="font-mono text-xs text-[#93c5fd]">painel-pro.tv-fast.com</code>
+                <div className="bg-canvas border border-line rounded-lg p-3 flex flex-col gap-2">
+                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-line/60">
+                    <span className="text-fg-muted">Painel</span>
+                    <code className="tabular-nums text-xs text-brand-fg">painel-pro.tv-fast.com</code>
                   </div>
-                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-[#243041]/60">
-                    <span className="text-[#9aa8bc]">Usuário</span>
-                    <code className="font-mono text-xs text-[#e8edf5] font-semibold">{createdSuccess.username}</code>
+                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-line/60">
+                    <span className="text-fg-muted">Usuário</span>
+                    <code className="font-mono text-xs text-fg font-semibold">{createdSuccess.username}</code>
                   </div>
-                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-[#243041]/60">
-                    <span className="text-[#9aa8bc]">Senha</span>
-                    <code className="font-mono text-xs text-[#e8edf5] font-semibold">{createdSuccess.password}</code>
+                  <div className="flex justify-between items-center text-xs pb-1.5 border-b border-line/60">
+                    <span className="text-fg-muted">Senha</span>
+                    <code className="font-mono text-xs text-fg font-semibold">{createdSuccess.password}</code>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-[#9aa8bc]">{createdIsPostpaid ? 'Cobrança' : 'Saldo Inicial'}</span>
-                    <code className="font-mono text-xs text-[#22c55e] font-bold">
+                    <span className="text-fg-muted">{createdIsPostpaid ? 'Cobrança' : 'Saldo Inicial'}</span>
+                    <code className="tabular-nums text-xs text-ok font-semibold">
                       {createdIsPostpaid
                         ? `${fmtBRL((createdSuccess.priceCents || 0) / 100)} / cliente ativo`
                         : `${createdSuccess.credits} créditos`}
@@ -598,16 +598,16 @@ export const ResellersAdd: React.FC = () => {
                 <button
                   type="button"
                   onClick={copyAccessToClipboard}
-                  className="px-3.5 py-2 rounded-lg border border-[#243041] hover:border-[#324155] text-xs font-medium text-[#e8edf5] hover:bg-[#1a1f29] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-line hover:border-line-strong text-xs font-medium text-fg hover:bg-raised transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedAccess ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#22c55e]" />
-                      <span className="text-[#22c55e]">Acesso copiado!</span>
+                      <Check className="w-3.5 h-3.5 text-ok" />
+                      <span className="text-ok">Acesso copiado!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#9aa8bc]" />
+                      <Copy className="w-3.5 h-3.5 text-fg-muted" />
                       <span>Copiar dados de acesso</span>
                     </>
                   )}
@@ -616,23 +616,23 @@ export const ResellersAdd: React.FC = () => {
             </section>
 
             {/* Card 2: Instruções & WhatsApp */}
-            <section className="bg-[#14181f] border border-[#3b82f6]/35 rounded-[10px] p-4 flex flex-col justify-between">
+            <section className="bg-raised border border-brand/35 rounded-[10px] p-4 flex flex-col justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-[#93c5fd] uppercase tracking-wider mb-2.5">
+                <div className="text-[11px] font-semibold text-brand-fg uppercase tracking-wider mb-2.5">
                   {createdIsPostpaid ? 'Pós-pago (mensalista)' : 'Pré-pago (créditos)'}
                 </div>
-                <div className="bg-[#0b0d10] border border-[#243041] rounded-lg p-3 text-xs text-[#9aa8bc] leading-relaxed flex flex-col gap-1.5">
+                <div className="bg-canvas border border-line rounded-lg p-3 text-xs text-fg-muted leading-relaxed flex flex-col gap-1.5">
                   <div>
-                    A revenda <strong className="text-[#e8edf5] font-medium">{createdSuccess.username}</strong> já pode acessar o painel e iniciar os testes e ativações de clientes.
+                    A revenda <strong className="text-fg font-medium">{createdSuccess.username}</strong> já pode acessar o painel e iniciar os testes e ativações de clientes.
                   </div>
                   {createdIsPostpaid ? (
-                    <div className="pt-1 border-t border-[#243041]/60 text-[11px] flex flex-col gap-1">
+                    <div className="pt-1 border-t border-line/60 text-[11px] flex flex-col gap-1">
                       <span>• Criar, testar e renovar clientes: <strong>sem créditos</strong></span>
                       <span>• Fatura no fim do mês: <strong>clientes ativos × {fmtBRL((createdSuccess.priceCents || 0) / 100)}</strong></span>
                       <span>• Cada cliente cobre: <strong>{createdSuccess.screens === 2 ? 'até 2 telas' : '1 tela'}</strong></span>
                     </div>
                   ) : (
-                    <div className="pt-1 border-t border-[#243041]/60 text-[11px] flex flex-col gap-1">
+                    <div className="pt-1 border-t border-line/60 text-[11px] flex flex-col gap-1">
                       <span>• Testes de clientes: <strong>0 créditos</strong></span>
                       <span>• Renovação com App Smart TV: <strong>1 crédito/mês</strong></span>
                       <span>• Renovação Somente IPTV: <strong>1 crédito/mês (conforme pacote)</strong></span>
@@ -645,16 +645,16 @@ export const ResellersAdd: React.FC = () => {
                 <button
                   type="button"
                   onClick={copyInstructionsToClipboard}
-                  className="px-3.5 py-2 rounded-lg border border-[#243041] hover:border-[#324155] text-xs font-medium text-[#e8edf5] hover:bg-[#1a1f29] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-line hover:border-line-strong text-xs font-medium text-fg hover:bg-raised transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedInstructions ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#22c55e]" />
-                      <span className="text-[#22c55e]">Copiado!</span>
+                      <Check className="w-3.5 h-3.5 text-ok" />
+                      <span className="text-ok">Copiado!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#9aa8bc]" />
+                      <Copy className="w-3.5 h-3.5 text-fg-muted" />
                       <span>Copiar mensagem completa</span>
                     </>
                   )}
@@ -663,7 +663,7 @@ export const ResellersAdd: React.FC = () => {
                 <button
                   type="button"
                   onClick={openWhatsApp}
-                  className="px-3.5 py-2 rounded-lg bg-[#22c55e] hover:bg-[#16a34a] text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-ok hover:bg-ok text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
@@ -676,14 +676,14 @@ export const ResellersAdd: React.FC = () => {
             <button
               type="button"
               onClick={resetForm}
-              className="py-2.5 px-4 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              className="py-2.5 px-4 rounded-lg bg-brand hover:bg-brand text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
             >
               Cadastrar outro revendedor
             </button>
             <button
               type="button"
               onClick={() => navigate(createdIsPostpaid ? '/resellers/postpaid' : '/resellers')}
-              className="py-2.5 px-4 rounded-lg border border-[#243041] hover:border-[#324155] text-[#9aa8bc] hover:text-[#e8edf5] text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+              className="py-2.5 px-4 rounded-lg border border-line hover:border-line-strong text-fg-muted hover:text-fg text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             >
               Voltar à lista de revendas
             </button>

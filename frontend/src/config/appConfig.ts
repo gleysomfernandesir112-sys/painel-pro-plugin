@@ -132,8 +132,8 @@ export const APP_CONFIG: AppConfig = {
   primaryColor: ssmediaSettings.primary_color || ssmediaSite.primary_color || savedBrand.primaryColor || runtimeConfig.primaryColor || '#3b82f6',
   primaryHoverColor: savedBrand.primaryHoverColor || runtimeConfig.primaryHoverColor || '#2563eb',
   accentColor: savedBrand.accentColor || runtimeConfig.accentColor || '#10b981',
-  backgroundColor: ssmediaSite.background_color || savedBrand.backgroundColor || runtimeConfig.backgroundColor || '#0F1014',
-  cardColor: savedBrand.cardColor || runtimeConfig.cardColor || '#14151C',
+  backgroundColor: ssmediaSite.background_color || savedBrand.backgroundColor || runtimeConfig.backgroundColor || '#0b0d11',
+  cardColor: savedBrand.cardColor || runtimeConfig.cardColor || '#12151b',
   sidebarColor: savedBrand.sidebarColor || runtimeConfig.sidebarColor || '#20252c',
 
   // Conexão com API de Streaming

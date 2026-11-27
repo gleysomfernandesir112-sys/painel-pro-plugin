@@ -25,99 +25,83 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleMobileMenu }) => {
   const username = profile?.username || 'Andre2056';
   const initials = username.substring(0, 2).toUpperCase();
 
+  const iconBtn = 'inline-flex items-center justify-center w-8 h-8 rounded-md text-fg-subtle hover:text-fg hover:bg-tint/[0.06] transition-colors cursor-pointer disabled:opacity-50';
+
   return (
-    <header className="h-16 px-3 sm:px-6 flex items-center justify-between shrink-0 select-none z-20 bg-[#111217] border-b border-[#1B1D24]">
-      {/* Left: Mobile hamburger + Title / Status */}
+    <header className="sticky top-0 h-14 px-3 sm:px-6 flex items-center justify-between shrink-0 select-none z-20 bg-canvas/85 backdrop-blur-md border-b border-line">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {onToggleMobileMenu && (
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            className="md:hidden p-2 rounded-lg text-[#92929F] hover:text-white hover:bg-[#1A1C24] transition-colors shrink-0"
-            title="Abrir Menu de Navegação"
+            className={`md:hidden ${iconBtn}`}
+            title="Abrir menu de navegação"
+            aria-label="Abrir menu de navegação"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
 
-        {/* Desktop Title & Live Connection Status Pill */}
-        <div className="flex items-center gap-3">
-          <h1 className="text-white font-bold text-base tracking-wide">
+        <div className="flex items-center gap-3 min-w-0">
+          <h1 className="text-fg font-semibold text-[15px] tracking-tight truncate">
             {brand.appName || 'Painel de Gestão'}
           </h1>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1e293b] text-[#94a3b8] border border-[#334155]">
-            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span>Servidor Online</span>
+          <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-fg-subtle">
+            <span className="w-1.5 h-1.5 rounded-full bg-ok"></span>
+            <span>Servidor online</span>
           </div>
         </div>
       </div>
 
-      {/* Right action icons */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        {/* Prominent Credit Balance Pill */}
-        <div 
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs"
-          title="Saldo de Créditos Atual"
+      <div className="flex items-center gap-1 shrink-0">
+        <div
+          className="hidden sm:flex items-center gap-1.5 h-8 px-2.5 mr-1 rounded-md border border-line text-[12px] text-fg-muted"
+          title="Saldo de créditos atual"
         >
-          <Wallet className="w-3.5 h-3.5 text-emerald-400" />
-          <span>{isUnlimited ? '∞ Ilimitado' : `${profile?.credits ?? 0} cr`}</span>
+          <Wallet className="w-3.5 h-3.5 text-fg-subtle" strokeWidth={1.75} />
+          <span className="font-medium text-fg tabular-nums">{isUnlimited ? '∞ Ilimitado' : `${profile?.credits ?? 0} cr`}</span>
         </div>
 
-        {/* Quick Refresh Live Data Button */}
         <button
           onClick={() => refreshLiveData()}
           disabled={isLoadingLive}
-          className="p-2 rounded-lg text-[#92929F] hover:text-white hover:bg-[#16171F] transition-all disabled:opacity-50 cursor-pointer"
+          className={iconBtn}
           title="Sincronizar dados do servidor"
+          aria-label="Sincronizar dados do servidor"
         >
-          <RefreshCw className={`w-4 h-4 ${isLoadingLive ? 'animate-spin text-[#94a3b8]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`} strokeWidth={1.75} />
         </button>
 
-        {/* Bell Notifications */}
-        <button
-          onClick={() => navigate('/notices')}
-          className="p-2 rounded-lg text-[#92929F] hover:text-white hover:bg-[#16171F] transition-all cursor-pointer"
-          title="Avisos e Notificações"
-        >
-          <Bell className="w-4 h-4" />
+        <button onClick={() => navigate('/notices')} className={iconBtn} title="Avisos e notificações" aria-label="Avisos e notificações">
+          <Bell className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
-        {/* Fullscreen (Desktop only) */}
-        <button
-          onClick={toggleFullscreen}
-          className="hidden sm:block p-2 rounded-lg text-[#92929F] hover:text-white hover:bg-[#16171F] transition-all cursor-pointer"
-          title="Alternar Tela Cheia"
-        >
-          <Maximize2 className="w-4 h-4" />
+        <button onClick={toggleFullscreen} className={`hidden sm:inline-flex ${iconBtn}`} title="Alternar tela cheia" aria-label="Alternar tela cheia">
+          <Maximize2 className="w-4 h-4" strokeWidth={1.75} />
         </button>
 
-        {/* Settings */}
+        <button onClick={() => navigate('/account')} className={iconBtn} title="Configurações do perfil" aria-label="Configurações do perfil">
+          <Settings className="w-4 h-4" strokeWidth={1.75} />
+        </button>
+
         <button
+          type="button"
           onClick={() => navigate('/account')}
-          className="p-2 rounded-lg text-[#92929F] hover:text-white hover:bg-[#16171F] transition-all cursor-pointer"
-          title="Configurações do Perfil"
-        >
-          <Settings className="w-4 h-4" />
-        </button>
-
-        {/* User Avatar & Credits Pill */}
-        <div
-          onClick={() => navigate('/account')}
-          className="ml-1 sm:ml-2 flex items-center gap-2 sm:gap-2.5 pl-2 sm:pl-3 border-l border-[#1B1D24] cursor-pointer group"
+          className="ml-1 sm:ml-2 flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-line cursor-pointer group"
           title="Detalhes da conta"
         >
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold tracking-wider group-hover:ring-2 transition-all shrink-0 shadow-md bg-[#3b82f6]">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-fg text-[11px] font-semibold shrink-0 bg-tint/[0.07] group-hover:bg-tint/[0.11] transition-colors">
             {initials}
           </div>
           <div className="text-left hidden sm:block">
-            <div className="text-xs font-bold text-white group-hover:text-white transition-colors truncate max-w-[90px] sm:max-w-[120px]">
+            <div className="text-[13px] font-medium text-fg truncate max-w-[120px] leading-tight">
               {username}
             </div>
-            <div className="text-[10px] text-[#94a3b8] font-bold">
+            <div className="text-[11px] text-fg-subtle leading-tight sm:hidden lg:block">
               {isUnlimited ? '∞ Ilimitado' : `${profile?.credits ?? 0} cr`}
             </div>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

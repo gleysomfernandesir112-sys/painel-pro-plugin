@@ -298,25 +298,25 @@ export const RenewalAssistant: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#3b82f6]/15 flex items-center justify-center shrink-0 text-[#3b82f6] border border-[#3b82f6]/30">
+            <div className="w-8 h-8 rounded-lg bg-brand/15 flex items-center justify-center shrink-0 text-brand border border-brand/30">
               <TrendingUp className="w-4 h-4" />
             </div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Assistente de Renovação & Créditos</h1>
+            <h1 className="text-xl font-semibold text-fg tracking-tight">Assistente de Renovação & Créditos</h1>
           </div>
-          <p className="text-xs text-[#9aa8bc] mt-1">
+          <p className="text-xs text-fg-muted mt-1">
             Gestão preventiva de cobranças, acompanhamento de clientes a renovar vs renovados e controle de créditos da revenda.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Toggle de Escopo */}
-          <div className="flex items-center bg-[#0b0d10] border border-[#243041] rounded-[10px] p-1">
+          <div className="flex items-center bg-canvas border border-line rounded-[10px] p-1">
             <button
               onClick={() => setScope('DIRECT')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 scope === 'DIRECT'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -326,8 +326,8 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => setScope('ALL')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
                 scope === 'ALL'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -338,7 +338,7 @@ export const RenewalAssistant: React.FC = () => {
           <button
             onClick={() => refreshLiveData()}
             disabled={isLoadingLive}
-            className="p-2 bg-[#0b0d10] hover:bg-[#243041] text-[#9aa8bc] hover:text-white border border-[#243041] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+            className="p-2 bg-canvas hover:bg-hover text-fg-muted hover:text-fg border border-line rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             title="Recarregar dados"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`} />
@@ -351,64 +351,64 @@ export const RenewalAssistant: React.FC = () => {
         {/* Card 1: Validade do Painel (Regra de 70 Dias) */}
         <div className={`p-4 rounded-[10px] border flex flex-col justify-between ${
           panelHealth.isCritical
-            ? 'bg-rose-500/10 border-rose-500/35'
-            : 'bg-[#14181f] border-[#243041]'
+            ? 'bg-danger/10 border-danger/35'
+            : 'bg-raised border-line'
         }`}>
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[#9aa8bc] uppercase tracking-wider">Validade do Painel (70 Dias)</span>
-              <Clock className={`w-4 h-4 ${panelHealth.isCritical ? 'text-rose-400' : 'text-[#3b82f6]'}`} />
+              <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">Validade do Painel (70 Dias)</span>
+              <Clock className={`w-4 h-4 ${panelHealth.isCritical ? 'text-danger' : 'text-brand'}`} />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-white font-mono">{panelHealth.daysRemaining}</span>
-              <span className="text-xs text-[#9aa8bc]">dias restantes</span>
+              <span className="text-2xl font-semibold text-fg tabular-nums">{panelHealth.daysRemaining}</span>
+              <span className="text-xs text-fg-muted">dias restantes</span>
             </div>
           </div>
 
           <div className="mt-3 space-y-1.5">
             {/* Barra de Progresso Plana */}
-            <div className="w-full h-1.5 bg-[#0b0d10] rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
               <div
-                className={`h-full ${panelHealth.isCritical ? 'bg-rose-500' : 'bg-[#3b82f6]'}`}
+                className={`h-full ${panelHealth.isCritical ? 'bg-danger' : 'bg-brand'}`}
                 style={{ width: `${Math.min(100, Math.round((panelHealth.daysPassed / 70) * 100))}%` }}
               />
             </div>
-            <p className="text-[10px] text-[#9aa8bc] leading-relaxed">
+            <p className="text-[10px] text-fg-muted leading-relaxed">
               {panelHealth.statusText}
             </p>
           </div>
         </div>
 
         {/* Card 2: Saldo Atual vs Demanda de Créditos */}
-        <div className="p-4 bg-[#14181f] border border-[#243041] rounded-[10px] flex flex-col justify-between">
+        <div className="p-4 bg-raised border border-line rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[#9aa8bc] uppercase tracking-wider">Saldo & Demanda do Mês</span>
-              <Coins className="w-4 h-4 text-amber-400" />
+              <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">Saldo & Demanda do Mês</span>
+              <Coins className="w-4 h-4 text-warn" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
               <div>
-                <span className="text-2xl font-bold text-white font-mono">
+                <span className="text-2xl font-semibold text-fg tabular-nums">
                   {isMaster ? 'Ilimitado' : currentCredits}
                 </span>
-                <span className="text-xs text-[#9aa8bc] ml-1">créditos</span>
+                <span className="text-xs text-fg-muted ml-1">créditos</span>
               </div>
               <div className="text-right">
-                <span className="text-xs font-bold text-[#3b82f6] font-mono">{totalCreditsNeededThisMonth} cr</span>
-                <span className="text-[10px] text-[#6b7a90] block">necessários</span>
+                <span className="text-xs font-semibold text-brand tabular-nums">{totalCreditsNeededThisMonth} cr</span>
+                <span className="text-[10px] text-fg-subtle block">necessários</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-[#243041] text-[10px]">
+          <div className="mt-3 pt-2 border-t border-line text-[10px]">
             {isMaster ? (
-              <span className="text-[#9aa8bc]">Conta Master com créditos ilimitados.</span>
+              <span className="text-fg-muted">Conta Master com créditos ilimitados.</span>
             ) : recommendedRecharge > 0 ? (
-              <span className="text-amber-400 font-semibold">
+              <span className="text-warn font-semibold">
                 Recarga recomendada: <strong>{recommendedRecharge} créditos</strong> (mín. 2 cr).
               </span>
             ) : (
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+              <span className="text-ok font-semibold flex items-center gap-1">
                 <Check className="w-3 h-3" /> Saldo suficiente para este mês.
               </span>
             )}
@@ -416,114 +416,114 @@ export const RenewalAssistant: React.FC = () => {
         </div>
 
         {/* Card 3: Resumo Operacional da Base */}
-        <div className="p-4 bg-[#14181f] border border-[#243041] rounded-[10px] flex flex-col justify-between">
+        <div className="p-4 bg-raised border border-line rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[#9aa8bc] uppercase tracking-wider">Status das Assinaturas</span>
-              <Activity className="w-4 h-4 text-emerald-400" />
+              <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">Status das Assinaturas</span>
+              <Activity className="w-4 h-4 text-ok" />
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1 text-center">
-              <div className="p-1 rounded bg-[#0b0d10] border border-[#243041]">
-                <span className="text-base font-bold text-emerald-400 font-mono">{categorized.renewedList.length}</span>
-                <span className="text-[9px] text-[#9aa8bc] block">Renovados</span>
+              <div className="p-1 rounded bg-canvas border border-line">
+                <span className="text-base font-semibold text-ok tabular-nums">{categorized.renewedList.length}</span>
+                <span className="text-[9px] text-fg-muted block">Renovados</span>
               </div>
-              <div className="p-1 rounded bg-[#0b0d10] border border-[#243041]">
-                <span className="text-base font-bold text-[#3b82f6] font-mono">{categorized.pendingList.length}</span>
-                <span className="text-[9px] text-[#9aa8bc] block">A Vencer</span>
+              <div className="p-1 rounded bg-canvas border border-line">
+                <span className="text-base font-semibold text-brand tabular-nums">{categorized.pendingList.length}</span>
+                <span className="text-[9px] text-fg-muted block">A Vencer</span>
               </div>
-              <div className="p-1 rounded bg-[#0b0d10] border border-[#243041]">
-                <span className="text-base font-bold text-rose-400 font-mono">{categorized.expiredList.length}</span>
-                <span className="text-[9px] text-[#9aa8bc] block">Vencidos</span>
+              <div className="p-1 rounded bg-canvas border border-line">
+                <span className="text-base font-semibold text-danger tabular-nums">{categorized.expiredList.length}</span>
+                <span className="text-[9px] text-fg-muted block">Vencidos</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-[#243041] text-[10px] text-[#9aa8bc] flex items-center justify-between">
+          <div className="mt-3 pt-2 border-t border-line text-[10px] text-fg-muted flex items-center justify-between">
             <span>Taxa de Renovação:</span>
-            <strong className="text-white font-mono">
+            <strong className="text-fg font-mono">
               {baseCustomers.length > 0 ? Math.round((categorized.renewedList.length / baseCustomers.length) * 100) : 100}%
             </strong>
           </div>
         </div>
 
         {/* Card 4: Receita Projetada em R$ */}
-        <div className="p-4 bg-[#14181f] border border-[#243041] rounded-[10px] flex flex-col justify-between">
+        <div className="p-4 bg-raised border border-line rounded-[10px] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[#9aa8bc] uppercase tracking-wider">Receita Mensal Projetada</span>
-              <DollarSign className="w-4 h-4 text-emerald-400" />
+              <span className="text-[10px] font-semibold text-fg-muted uppercase tracking-wider">Receita Mensal Projetada</span>
+              <DollarSign className="w-4 h-4 text-ok" />
             </div>
             <div className="mt-2">
-              <span className="text-2xl font-bold text-white font-mono">
+              <span className="text-2xl font-semibold text-fg tabular-nums">
                 {projectedMonthlyRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </span>
             </div>
           </div>
 
-          <div className="mt-3 pt-2 border-t border-[#243041] text-[10px] text-[#9aa8bc] flex items-center justify-between">
+          <div className="mt-3 pt-2 border-t border-line text-[10px] text-fg-muted flex items-center justify-between">
             <span>Base ativa calculada:</span>
-            <strong className="text-white">{baseCustomers.filter(c => c.status === 'ACTIVE').length} clientes</strong>
+            <strong className="text-fg">{baseCustomers.filter(c => c.status === 'ACTIVE').length} clientes</strong>
           </div>
         </div>
       </div>
 
             {/* Grid de Pacotes de Recarga Oficiais */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-[10px] p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-[#243041] gap-1.5">
-          <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5 text-amber-400" /> Tabela de Recarga de Créditos (Revendedores)
+      <div className="bg-raised border border-line rounded-[10px] p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-line gap-1.5">
+          <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
+            <Coins className="w-3.5 h-3.5 text-warn" /> Tabela de Recarga de Créditos (Revendedores)
           </span>
-          <span className="text-[11px] text-[#9aa8bc]">DNS Exclusivo: <strong className="text-[#3b82f6] font-mono">dnspro.tv-fast.com</strong> (Mín. 2 cr / 70 dias)</span>
+          <span className="text-[11px] text-fg-muted">DNS Exclusivo: <strong className="text-brand tabular-nums">dnspro.tv-fast.com</strong> (Mín. 2 cr / 70 dias)</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
-          <div className="p-2.5 bg-[#0b0d10] border border-[#243041] rounded-lg">
-            <span className="text-[10px] text-[#9aa8bc] block">3 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 33,00</span>
-            <span className="text-[9px] text-[#6b7a90] block">R$ 11,00/cr</span>
+          <div className="p-2.5 bg-canvas border border-line rounded-lg">
+            <span className="text-[10px] text-fg-muted block">3 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 33,00</span>
+            <span className="text-[9px] text-fg-subtle block">R$ 11,00/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-[#243041] rounded-lg">
-            <span className="text-[10px] text-[#9aa8bc] block">5 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 52,50</span>
-            <span className="text-[9px] text-[#6b7a90] block">R$ 10,50/cr</span>
+          <div className="p-2.5 bg-canvas border border-line rounded-lg">
+            <span className="text-[10px] text-fg-muted block">5 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 52,50</span>
+            <span className="text-[9px] text-fg-subtle block">R$ 10,50/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-[#3b82f6]/40 bg-[#3b82f6]/5 rounded-lg">
-            <span className="text-[10px] text-[#3b82f6] font-medium block">10 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 100,00</span>
-            <span className="text-[9px] text-[#3b82f6]/80 block">R$ 10,00/cr</span>
+          <div className="p-2.5 bg-canvas border border-brand/40 bg-brand/5 rounded-lg">
+            <span className="text-[10px] text-brand font-medium block">10 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 100,00</span>
+            <span className="text-[9px] text-brand/80 block">R$ 10,00/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-[#243041] rounded-lg">
-            <span className="text-[10px] text-[#9aa8bc] block">20 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 190,00</span>
-            <span className="text-[9px] text-[#6b7a90] block">R$ 9,50/cr</span>
+          <div className="p-2.5 bg-canvas border border-line rounded-lg">
+            <span className="text-[10px] text-fg-muted block">20 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 190,00</span>
+            <span className="text-[9px] text-fg-subtle block">R$ 9,50/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-[#243041] rounded-lg">
-            <span className="text-[10px] text-emerald-400 font-medium block">30 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 270,00</span>
-            <span className="text-[9px] text-[#6b7a90] block">R$ 9,00/cr</span>
+          <div className="p-2.5 bg-canvas border border-line rounded-lg">
+            <span className="text-[10px] text-ok font-medium block">30 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 270,00</span>
+            <span className="text-[9px] text-fg-subtle block">R$ 9,00/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-emerald-500/40 bg-emerald-500/5 rounded-lg">
-            <span className="text-[10px] text-emerald-400 font-medium block">50 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 425,00</span>
-            <span className="text-[9px] text-emerald-400/80 block">R$ 8,50/cr</span>
+          <div className="p-2.5 bg-canvas border border-ok/40 bg-ok/5 rounded-lg">
+            <span className="text-[10px] text-ok font-medium block">50 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 425,00</span>
+            <span className="text-[9px] text-ok/80 block">R$ 8,50/cr</span>
           </div>
-          <div className="p-2.5 bg-[#0b0d10] border border-purple-500/40 bg-purple-500/5 rounded-lg col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-purple-400 font-medium block">100 Créditos</span>
-            <span className="font-bold font-mono text-white text-sm">R$ 800,00</span>
-            <span className="text-[9px] text-purple-400/80 block">R$ 8,00/cr</span>
+          <div className="p-2.5 bg-canvas border border-brand/40 bg-brand/5 rounded-lg col-span-2 sm:col-span-1">
+            <span className="text-[10px] text-brand font-medium block">100 Créditos</span>
+            <span className="font-semibold font-mono text-fg text-sm">R$ 800,00</span>
+            <span className="text-[9px] text-brand/80 block">R$ 8,00/cr</span>
           </div>
         </div>
       </div>
 
       {/* Editor do Modelo de Cobrança WhatsApp (Colapsável) */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-[10px] p-4">
+      <div className="bg-raised border border-line rounded-[10px] p-4">
         <div className="flex items-center justify-between cursor-pointer" onClick={() => setShowTemplateEditor(!showTemplateEditor)}>
           <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-[#3b82f6]" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Modelo da Mensagem de Cobrança WhatsApp</h3>
+            <MessageSquare className="w-4 h-4 text-brand" />
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">Modelo da Mensagem de Cobrança WhatsApp</h3>
           </div>
           <button
             type="button"
-            className="text-xs text-[#3b82f6] hover:underline flex items-center gap-1 font-semibold"
+            className="text-xs text-brand hover:underline flex items-center gap-1 font-semibold"
           >
             <span>{showTemplateEditor ? 'Ocultar Editor' : 'Personalizar Mensagem'}</span>
             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showTemplateEditor ? 'rotate-180' : ''}`} />
@@ -531,26 +531,26 @@ export const RenewalAssistant: React.FC = () => {
         </div>
 
         {showTemplateEditor && (
-          <div className="mt-3 pt-3 border-t border-[#243041] space-y-3 animate-in fade-in duration-150">
+          <div className="mt-3 pt-3 border-t border-line space-y-3 animate-in fade-in duration-150">
             <textarea
               rows={4}
               value={messageTemplate}
               onChange={e => setMessageTemplate(e.target.value)}
-              className="w-full bg-[#0b0d10] border border-[#243041] rounded-lg p-3 text-xs text-white placeholder-[#6b7a90] outline-none focus:border-[#3b82f6] font-mono leading-relaxed"
+              className="w-full bg-canvas border border-line rounded-lg p-3 text-xs text-fg placeholder-fg-subtle outline-none focus:border-brand font-mono leading-relaxed"
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9aa8bc]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-muted">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[#6b7a90]">Tags disponíveis:</span>
-                <code className="bg-[#0b0d10] px-1.5 py-0.5 rounded text-white font-mono">{'{nome}'}</code>
-                <code className="bg-[#0b0d10] px-1.5 py-0.5 rounded text-white font-mono">{'{vencimento}'}</code>
-                <code className="bg-[#0b0d10] px-1.5 py-0.5 rounded text-white font-mono">{'{app}'}</code>
-                <code className="bg-[#0b0d10] px-1.5 py-0.5 rounded text-white font-mono">{'{valor}'}</code>
-                <code className="bg-[#0b0d10] px-1.5 py-0.5 rounded text-white font-mono">{'{link_renovacao}'}</code>
+                <span className="text-fg-subtle">Tags disponíveis:</span>
+                <code className="bg-canvas px-1.5 py-0.5 rounded text-fg font-mono">{'{nome}'}</code>
+                <code className="bg-canvas px-1.5 py-0.5 rounded text-fg font-mono">{'{vencimento}'}</code>
+                <code className="bg-canvas px-1.5 py-0.5 rounded text-fg font-mono">{'{app}'}</code>
+                <code className="bg-canvas px-1.5 py-0.5 rounded text-fg font-mono">{'{valor}'}</code>
+                <code className="bg-canvas px-1.5 py-0.5 rounded text-fg font-mono">{'{link_renovacao}'}</code>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTemplateEditor(false)}
-                className="px-3 py-1 rounded bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold cursor-pointer"
+                className="px-3 py-1 rounded bg-brand hover:bg-brand text-white text-xs font-semibold cursor-pointer"
               >
                 Salvar Modelo
               </button>
@@ -563,18 +563,18 @@ export const RenewalAssistant: React.FC = () => {
       <div className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Abas */}
-          <div className="flex items-center bg-[#0b0d10] border border-[#243041] rounded-[10px] p-1 overflow-x-auto scrollbar-none">
+          <div className="flex items-center bg-canvas border border-line rounded-[10px] p-1 overflow-x-auto scrollbar-none">
             <button
               onClick={() => { setActiveTab('pending'); setSelectedIds([]); }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'pending'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Faltam Renovar</span>
-              <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeTab === 'pending' ? 'bg-black/30 text-white' : 'bg-[#1a1f29] text-[#9aa8bc]'}`}>
+              <span className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums font-semibold ${activeTab === 'pending' ? 'bg-tint/[0.07] text-fg' : 'bg-raised text-fg-muted'}`}>
                 {categorized.pendingList.length}
               </span>
             </button>
@@ -583,13 +583,13 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => { setActiveTab('expired'); setSelectedIds([]); }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'expired'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5" />
               <span>Já Vencidos</span>
-              <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeTab === 'expired' ? 'bg-black/30 text-white' : 'bg-[#1a1f29] text-[#9aa8bc]'}`}>
+              <span className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums font-semibold ${activeTab === 'expired' ? 'bg-tint/[0.07] text-fg' : 'bg-raised text-fg-muted'}`}>
                 {categorized.expiredList.length}
               </span>
             </button>
@@ -598,13 +598,13 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => { setActiveTab('renewed'); setSelectedIds([]); }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'renewed'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Já Renovaram</span>
-              <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeTab === 'renewed' ? 'bg-black/30 text-white' : 'bg-[#1a1f29] text-[#9aa8bc]'}`}>
+              <span className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums font-semibold ${activeTab === 'renewed' ? 'bg-tint/[0.07] text-fg' : 'bg-raised text-fg-muted'}`}>
                 {categorized.renewedList.length}
               </span>
             </button>
@@ -613,13 +613,13 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => { setActiveTab('all'); setSelectedIds([]); }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'all'
-                  ? 'bg-[#3b82f6] text-white shadow-xs'
-                  : 'text-[#9aa8bc] hover:text-white'
+                  ? 'bg-tint/[0.08] text-fg'
+                  : 'text-fg-muted hover:text-fg'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
               <span>Todos da Carteira</span>
-              <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono font-bold ${activeTab === 'all' ? 'bg-black/30 text-white' : 'bg-[#1a1f29] text-[#9aa8bc]'}`}>
+              <span className={`px-1.5 py-0.2 rounded text-[10px] tabular-nums font-semibold ${activeTab === 'all' ? 'bg-tint/[0.07] text-fg' : 'bg-raised text-fg-muted'}`}>
                 {baseCustomers.length}
               </span>
             </button>
@@ -627,16 +627,16 @@ export const RenewalAssistant: React.FC = () => {
 
           {/* Busca Textual */}
           <div className="relative w-full md:w-72">
-            <Search className="w-3.5 h-3.5 text-[#6b7a90] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               placeholder="Buscar por usuário, nome ou app..."
-              className="w-full bg-[#14181f] border border-[#243041] rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#6b7a90] outline-none focus:border-[#3b82f6]"
+              className="w-full bg-raised border border-line rounded-lg pl-8 pr-3 py-1.5 text-xs text-fg placeholder-fg-subtle outline-none focus:border-brand"
             />
             {searchTerm && (
-              <button onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#9aa8bc] hover:text-white">
+              <button onClick={() => setSearchTerm('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-fg-muted hover:text-fg">
                 ✕
               </button>
             )}
@@ -650,8 +650,8 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => setPendingFilter('all')}
               className={`px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 pendingFilter === 'all'
-                  ? 'bg-[#3b82f6]/20 text-[#93c5fd] border border-[#3b82f6]/40'
-                  : 'bg-[#14181f] text-[#9aa8bc] border border-[#243041] hover:text-white'
+                  ? 'bg-brand/20 text-brand-fg border border-brand/40'
+                  : 'bg-raised text-fg-muted border border-line hover:text-fg'
               }`}
             >
               Todos a Vencer ({categorized.pendingList.length})
@@ -660,8 +660,8 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => setPendingFilter('today')}
               className={`px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 pendingFilter === 'today'
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                  : 'bg-[#14181f] text-[#9aa8bc] border border-[#243041] hover:text-white'
+                  ? 'bg-danger/20 text-danger border border-danger/40'
+                  : 'bg-raised text-fg-muted border border-line hover:text-fg'
               }`}
             >
               Vence Hoje ({todayCount})
@@ -670,8 +670,8 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => setPendingFilter('3days')}
               className={`px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 pendingFilter === '3days'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-[#14181f] text-[#9aa8bc] border border-[#243041] hover:text-white'
+                  ? 'bg-warn/20 text-warn border border-warn/40'
+                  : 'bg-raised text-fg-muted border border-line hover:text-fg'
               }`}
             >
               Vence em 3 Dias ({in3dCount})
@@ -680,8 +680,8 @@ export const RenewalAssistant: React.FC = () => {
               onClick={() => setPendingFilter('7days')}
               className={`px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 pendingFilter === '7days'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                  : 'bg-[#14181f] text-[#9aa8bc] border border-[#243041] hover:text-white'
+                  ? 'bg-warn/20 text-warn border border-warn/40'
+                  : 'bg-raised text-fg-muted border border-line hover:text-fg'
               }`}
             >
               Vence em 7 Dias ({in7dCount})
@@ -692,14 +692,14 @@ export const RenewalAssistant: React.FC = () => {
 
       {/* Barra de Ações em Lote para Selecionados */}
       {selectedIds.length > 0 && (
-        <div className="p-3 bg-[#14181f] border border-[#3b82f6]/40 rounded-[10px] flex items-center justify-between gap-3 flex-wrap animate-in fade-in duration-150">
+        <div className="p-3 bg-raised border border-brand/40 rounded-[10px] flex items-center justify-between gap-3 flex-wrap animate-in fade-in duration-150">
           <div className="flex items-center gap-3">
-            <span className="text-xs text-white font-medium">
-              <strong className="text-[#3b82f6]">{selectedIds.length}</strong> cliente(s) selecionado(s)
+            <span className="text-xs text-fg font-medium">
+              <strong className="text-brand">{selectedIds.length}</strong> cliente(s) selecionado(s)
             </span>
-            <div className="h-4 w-px bg-[#243041]" />
-            <span className="text-xs text-[#9aa8bc]">
-              Consumo previsto: <strong className="text-white font-mono">{selectedCostTotal} créditos</strong>
+            <div className="h-4 w-px bg-hover" />
+            <span className="text-xs text-fg-muted">
+              Consumo previsto: <strong className="text-fg font-mono">{selectedCostTotal} créditos</strong>
             </span>
           </div>
 
@@ -707,7 +707,7 @@ export const RenewalAssistant: React.FC = () => {
             <button
               type="button"
               onClick={() => setBulkRenewOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <CalendarPlus className="w-3.5 h-3.5" />
               <span>Renovar Selecionados</span>
@@ -715,7 +715,7 @@ export const RenewalAssistant: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="px-2.5 py-1.5 rounded-lg bg-[#0b0d10] text-[#9aa8bc] hover:text-white border border-[#243041] text-xs cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg bg-canvas text-fg-muted hover:text-fg border border-line text-xs cursor-pointer"
             >
               Desmarcar
             </button>
@@ -724,17 +724,17 @@ export const RenewalAssistant: React.FC = () => {
       )}
 
       {/* Tabela Completa de Clientes */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-[10px] overflow-hidden">
+      <div className="bg-raised border border-line rounded-[10px] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-[#11151c] text-[#9aa8bc] text-[11px] font-semibold uppercase tracking-wider border-b border-[#243041]">
+              <tr className="bg-panel text-fg-muted text-[11px] font-semibold uppercase tracking-wider border-b border-line">
                 <th className="py-3 px-4 w-10 text-center">
                   <input
                     type="checkbox"
                     checked={displayedCustomers.length > 0 && selectedIds.length === displayedCustomers.length}
                     onChange={toggleSelectAll}
-                    className="rounded bg-[#0b0d10] border-[#243041] cursor-pointer"
+                    className="rounded bg-canvas border-line cursor-pointer"
                   />
                 </th>
                 <th className="py-3 px-4">Cliente / Usuário</th>
@@ -746,11 +746,11 @@ export const RenewalAssistant: React.FC = () => {
                 <th className="py-3 px-4 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#243041]/50">
+            <tbody className="divide-y divide-line/50">
               {displayedCustomers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-[#9aa8bc]">
-                    <Search className="w-6 h-6 text-[#6b7a90] mx-auto mb-2" />
+                  <td colSpan={8} className="text-center py-12 text-fg-muted">
+                    <Search className="w-6 h-6 text-fg-subtle mx-auto mb-2" />
                     <span>Nenhum cliente encontrado para os critérios selecionados.</span>
                   </td>
                 </tr>
@@ -769,8 +769,8 @@ export const RenewalAssistant: React.FC = () => {
                   return (
                     <tr
                       key={c.id}
-                      className={`hover:bg-[#1a1f29]/50 transition-colors ${
-                        isSelected ? 'bg-[#161a25]' : ''
+                      className={`hover:bg-raised/50 transition-colors ${
+                        isSelected ? 'bg-raised' : ''
                       }`}
                     >
                       <td className="py-3 px-4 text-center">
@@ -778,17 +778,17 @@ export const RenewalAssistant: React.FC = () => {
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => toggleSelectOne(c.id)}
-                          className="rounded bg-[#0b0d10] border-[#243041] cursor-pointer"
+                          className="rounded bg-canvas border-line cursor-pointer"
                         />
                       </td>
 
                       <td className="py-3 px-4">
-                        <div className="font-bold text-white font-mono">{c.username}</div>
+                        <div className="font-semibold text-fg font-mono">{c.username}</div>
                         {c.name && c.name !== c.username && (
-                          <span className="text-[11px] text-[#9aa8bc] block truncate">{c.name}</span>
+                          <span className="text-[11px] text-fg-muted block truncate">{c.name}</span>
                         )}
                         {!isDirect && (
-                          <span className="text-[10px] text-[#93c5fd] bg-[#3b82f6]/10 px-1.5 py-0.2 rounded border border-[#3b82f6]/20 mt-0.5 inline-block">
+                          <span className="text-[10px] text-brand-fg bg-brand/10 px-1.5 py-0.2 rounded border border-brand/20 mt-0.5 inline-block">
                             Revenda: {c.reseller_username || c.dono || 'Sub'}
                           </span>
                         )}
@@ -796,37 +796,37 @@ export const RenewalAssistant: React.FC = () => {
 
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5">
-                          <Tv2 className="w-3.5 h-3.5 text-[#3b82f6] shrink-0" />
-                          <span className="text-white font-medium">{appName}</span>
+                          <Tv2 className="w-3.5 h-3.5 text-brand shrink-0" />
+                          <span className="text-fg font-medium">{appName}</span>
                         </div>
                         {c.partnerApp?.mac && (
-                          <span className="text-[10px] text-[#6b7a90] font-mono block mt-0.5">
+                          <span className="text-[10px] text-fg-subtle tabular-nums block mt-0.5">
                             MAC: {c.partnerApp.mac}
                           </span>
                         )}
                       </td>
 
                       <td className="py-3 px-4">
-                        <div className="text-white font-medium">{c.expires_at || '-'}</div>
+                        <div className="text-fg font-medium">{c.expires_at || '-'}</div>
                         {isExp ? (
-                          <span className="text-[10px] font-semibold text-rose-400 bg-rose-500/15 border border-rose-500/30 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                          <span className="text-[10px] font-semibold text-danger bg-danger/15 border border-danger/30 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                             {diffDays !== null && diffDays < 0 ? `Vencido há ${Math.abs(diffDays)}d` : 'Vencido'}
                           </span>
                         ) : diffDays !== null ? (
                           diffDays <= 1 ? (
-                            <span className="text-[10px] font-semibold text-rose-300 bg-rose-500/20 border border-rose-500/40 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                            <span className="text-[10px] font-semibold text-danger bg-danger/20 border border-danger/40 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                               Vence hoje
                             </span>
                           ) : diffDays <= 3 ? (
-                            <span className="text-[10px] font-semibold text-amber-300 bg-amber-500/20 border border-amber-500/40 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                            <span className="text-[10px] font-semibold text-warn bg-warn/20 border border-warn/40 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                               Restam {diffDays} dias
                             </span>
                           ) : diffDays <= 7 ? (
-                            <span className="text-[10px] font-semibold text-amber-400/90 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                            <span className="text-[10px] font-semibold text-warn/90 bg-warn/15 border border-warn/30 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                               Restam {diffDays} dias
                             </span>
                           ) : (
-                            <span className="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.2 rounded mt-0.5 inline-block">
+                            <span className="text-[10px] text-ok bg-ok/10 border border-ok/25 px-1.5 py-0.2 rounded mt-0.5 inline-block">
                               Ativo ({diffDays}d)
                             </span>
                           )
@@ -834,10 +834,10 @@ export const RenewalAssistant: React.FC = () => {
                       </td>
 
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] tabular-nums font-semibold border ${
                           creditCost === 1.0
-                            ? 'bg-[#3b82f6]/15 text-[#93c5fd] border-[#3b82f6]/30'
-                            : 'bg-[#1a1f29] text-[#9aa8bc] border-[#243041]'
+                            ? 'bg-brand/15 text-brand-fg border-brand/30'
+                            : 'bg-raised text-fg-muted border-line'
                         }`}>
                           {creditCost.toFixed(1).replace('.', ',')} cr
                         </span>
@@ -845,11 +845,11 @@ export const RenewalAssistant: React.FC = () => {
 
                       <td className="py-3 px-4">
                         {price > 0 ? (
-                          <span className="font-mono text-emerald-400 font-bold">
+                          <span className="tabular-nums text-ok font-semibold">
                             {price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[#6b7a90] italic">Não fixado</span>
+                          <span className="text-[11px] text-fg-subtle italic">Não fixado</span>
                         )}
                       </td>
 
@@ -859,13 +859,13 @@ export const RenewalAssistant: React.FC = () => {
                             href={`https://wa.me/${c.whatsapp.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-emerald-400 font-mono hover:underline flex items-center gap-1"
+                            className="text-ok tabular-nums hover:underline flex items-center gap-1"
                           >
                             <Smartphone className="w-3 h-3" />
                             <span>{c.whatsapp}</span>
                           </a>
                         ) : (
-                          <span className="text-[#6b7a90] text-[11px]">Sem WhatsApp</span>
+                          <span className="text-fg-subtle text-[11px]">Sem WhatsApp</span>
                         )}
                       </td>
 
@@ -886,7 +886,7 @@ export const RenewalAssistant: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSingleRenewTarget(c)}
-                            className="px-2.5 py-1 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand text-white text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                             title={`Renovar este cliente (Debita ${creditCost} crédito)`}
                           >
                             <CalendarPlus className="w-3 h-3" />

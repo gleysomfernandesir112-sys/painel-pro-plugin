@@ -160,7 +160,7 @@ export const LoginPage: React.FC = () => {
       />
     ) : (
       <div
-        className={`inline-flex items-center justify-center rounded-2xl font-black shadow-xl logo-gradient-box ${size === 'lg' ? 'w-20 h-20 text-4xl' : 'w-14 h-14 text-2xl'}`}
+        className={`inline-flex items-center justify-center rounded-2xl font-semibold shadow-xl logo-gradient-box ${size === 'lg' ? 'w-20 h-20 text-4xl' : 'w-14 h-14 text-2xl'}`}
         style={{
           color: '#ffffff',
           background: `linear-gradient(135deg, ${brand.logoGradientFrom}, ${brand.logoGradientTo})`,
@@ -175,7 +175,7 @@ export const LoginPage: React.FC = () => {
   const form = (
     <form onSubmit={handleLogin} className="space-y-4">
       {(error || liveError) && (
-        <div className="p-3.5 bg-[#F1416C]/10 border border-[#F1416C]/30 rounded-xl text-xs text-[#F1416C] flex items-start gap-2.5 animate-fade-in">
+        <div className="p-3.5 bg-danger/10 border border-danger/30 rounded-xl text-xs text-danger flex items-start gap-2.5 animate-fade-in">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="flex-1 font-medium leading-relaxed">{formatAuthError(error || liveError, 'Erro ao autenticar.')}</div>
         </div>
@@ -242,7 +242,7 @@ export const LoginPage: React.FC = () => {
       <button
         type="submit"
         disabled={isLoadingLive}
-        className="w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-50"
+        className="w-full py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer disabled:opacity-50"
         style={{ backgroundColor: p.accent, color: p.accentText }}
       >
         {isLoadingLive ? (
@@ -275,14 +275,14 @@ export const LoginPage: React.FC = () => {
           style={{ backgroundColor: accent, color: readableOn(accent) }}
         >
           <Logo size="lg" onAccent />
-          <h1 className="text-2xl md:text-3xl font-black tracking-tight mt-5">{brand.appName}</h1>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight mt-5">{brand.appName}</h1>
           <p className="text-sm mt-2 opacity-80 max-w-xs">
             {brand.brandSlogan || 'Painel Administrativo & Gestão de Revendas'}
           </p>
         </div>
         <div className="md:w-1/2 flex items-center justify-center p-6 md:p-10">
           <div className="w-full max-w-sm">
-            <h2 className="text-xl font-bold mb-1" style={{ color: p.text }}>Acesso ao Painel</h2>
+            <h2 className="text-xl font-semibold mb-1" style={{ color: p.text }}>Acesso ao Painel</h2>
             <p className="text-xs mb-6" style={{ color: p.muted }}>
               Entre com suas credenciais de Administrador ou Revenda.
             </p>
@@ -310,7 +310,7 @@ export const LoginPage: React.FC = () => {
         <div className="mb-8 text-center">
           <Logo size="lg" />
           {!brand.logoImageUrl && (
-            <h1 className="text-2xl font-black tracking-tight text-white mt-3">{brand.appName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-fg mt-3">{brand.appName}</h1>
           )}
         </div>
 
@@ -319,14 +319,14 @@ export const LoginPage: React.FC = () => {
           className="w-full max-w-sm bg-white rounded-lg shadow-2xl p-8 space-y-6"
         >
           {(error || liveError) && (
-            <div className="p-3 bg-[#F1416C]/10 border border-[#F1416C]/30 rounded-lg text-xs text-[#F1416C] flex items-start gap-2">
+            <div className="p-3 bg-danger/10 border border-danger/30 rounded-lg text-xs text-danger flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <div className="flex-1 font-medium leading-relaxed">{formatAuthError(error || liveError, 'Erro ao autenticar.')}</div>
             </div>
           )}
 
           <label className="block">
-            <span className="block text-[10px] font-bold uppercase tracking-wider" style={{ color: accent }}>Usuário</span>
+            <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: accent }}>Usuário</span>
             <input
               type="text"
               value={username}
@@ -339,7 +339,7 @@ export const LoginPage: React.FC = () => {
           </label>
 
           <label className="block">
-            <span className="block text-[10px] font-bold uppercase tracking-wider" style={{ color: password ? accent : '#94a3b8' }}>Senha</span>
+            <span className="block text-[10px] font-semibold uppercase tracking-wider" style={{ color: password ? accent : '#94a3b8' }}>Senha</span>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -352,7 +352,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-0 top-2.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-0 top-2.5 text-fg-muted hover:text-slate-600"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -381,7 +381,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={isLoadingLive}
-            className="w-full py-3 rounded-full text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             style={{
               backgroundColor: accent,
               color: readableOn(accent),
@@ -414,18 +414,18 @@ export const LoginPage: React.FC = () => {
           {rawLoginLogo && !loginImgError ? (
             <img src={rawLoginLogo} alt={brand.appName} className="h-9 object-contain" onError={() => setLoginImgError(true)} />
           ) : (
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-lg font-black logo-gradient-box"
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-lg font-semibold logo-gradient-box"
               style={{ background: `linear-gradient(135deg, ${brand.logoGradientFrom}, ${brand.logoGradientTo})` }}>
               {brand.logoIcon}
             </div>
           )}
-          <span className="text-white font-extrabold tracking-tight">{brand.logoText || brand.appName}</span>
+          <span className="text-white font-semibold tracking-tight">{brand.logoText || brand.appName}</span>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
           <div className="w-full max-w-sm">
             <div className="rounded-lg border shadow-sm p-6 space-y-5" style={{ backgroundColor: p.cardBg, borderColor: p.cardBorder, borderTop: `3px solid ${accent}` }}>
               <div>
-                <h2 className="text-base font-bold flex items-center gap-2" style={{ color: p.text }}>
+                <h2 className="text-base font-semibold flex items-center gap-2" style={{ color: p.text }}>
                   <Lock className="w-4 h-4" style={{ color: accent }} />
                   Acesso ao Painel
                 </h2>
@@ -463,7 +463,7 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-sm sm:max-w-md relative z-10">
         <div className="text-center mb-6 sm:mb-8">
           <div className="mb-3"><Logo /></div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight" style={{ color: p.text }}>{brand.appName}</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight" style={{ color: p.text }}>{brand.appName}</h1>
           <p className="text-xs mt-1 font-medium" style={{ color: p.muted }}>
             {brand.brandSlogan || 'Painel Administrativo & Gestão de Revendas'}
           </p>
@@ -474,7 +474,7 @@ export const LoginPage: React.FC = () => {
           style={{ backgroundColor: p.cardBg, borderColor: p.cardBorder }}
         >
           <div className="pb-4 border-b" style={{ borderColor: p.cardBorder }}>
-            <h2 className="text-base font-bold flex items-center gap-2" style={{ color: p.text }}>
+            <h2 className="text-base font-semibold flex items-center gap-2" style={{ color: p.text }}>
               <Lock className="w-4 h-4" style={{ color: accent }} />
               <span>Acesso ao Painel</span>
             </h2>

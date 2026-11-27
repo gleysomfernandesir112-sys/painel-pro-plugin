@@ -302,16 +302,16 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-3 md:p-6 animate-fade-in select-none">
-      <div className="bg-[#12131A] border border-[#243041] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="bg-panel border border-line rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#243041] shrink-0 bg-[#161722]">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line shrink-0 bg-raised">
           <div className="flex items-center gap-2">
-            <h3 className="text-white font-bold text-sm tracking-wide">
+            <h3 className="text-fg font-semibold text-sm tracking-wide">
               Detalhes do Cliente
             </h3>
             {isMaster && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#3b82f6]/15 text-[#3b82f6] font-semibold border border-[#3b82f6]/30">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/15 text-brand font-semibold border border-brand/30">
                 Master Admin
               </span>
             )}
@@ -328,19 +328,19 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                 }}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   isEditing
-                    ? 'bg-[#3b82f6] text-white shadow-md'
-                    : 'bg-[#1F212D] text-[#9aa8bc] hover:text-white hover:bg-[#2A2C3C]'
+                    ? 'bg-tint/[0.08] text-fg'
+                    : 'bg-hover text-fg-muted hover:text-fg hover:bg-hover'
                 }`}
                 title="Personalizar texto e placeholders do modelo"
               >
-                {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Settings className="w-3.5 h-3.5 text-[#3b82f6]" />}
+                {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Settings className="w-3.5 h-3.5 text-brand" />}
                 <span>{isEditing ? 'Ver Prévia' : 'Personalizar Modelo'}</span>
               </button>
             )}
 
             <button
               onClick={onClose}
-              className="p-1 rounded-lg text-[#9aa8bc] hover:text-white hover:bg-[#1F212D] transition-colors cursor-pointer"
+              className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-hover transition-colors cursor-pointer"
               title="Fechar"
             >
               <X className="w-4 h-4" />
@@ -350,8 +350,8 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
 
         {/* Notificação Toast */}
         {statusMessage && (
-          <div className="mx-4 mt-3 px-3.5 py-2 bg-[#14181f] border border-[#3b82f6]/40 rounded-xl text-xs text-[#38bdf8] flex items-center gap-2 animate-fade-in shrink-0">
-            <CheckCircle2 className="w-4 h-4 text-[#22c55e] shrink-0" />
+          <div className="mx-4 mt-3 px-3.5 py-2 bg-raised border border-brand/40 rounded-xl text-xs text-brand flex items-center gap-2 animate-fade-in shrink-0">
+            <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
             <span className="font-medium">{statusMessage}</span>
           </div>
         )}
@@ -361,15 +361,15 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
           {isEditing ? (
             /* Modo de Edição Exclusivo Master */
             <div className="space-y-3 animate-fade-in">
-              <div className="p-3 bg-[#161722] rounded-xl border border-[#243041] text-[11px] text-[#9aa8bc] space-y-1.5">
-                <div className="flex items-center justify-between text-white font-semibold">
-                  <span className="flex items-center gap-1.5 text-[#3b82f6]">
+              <div className="p-3 bg-raised rounded-xl border border-line text-[11px] text-fg-muted space-y-1.5">
+                <div className="flex items-center justify-between text-fg font-semibold">
+                  <span className="flex items-center gap-1.5 text-brand">
                     <Sparkles className="w-3.5 h-3.5" />
                     Editor de Template de Mensagem (Master)
                   </span>
                   <button
                     onClick={handleResetToDefault}
-                    className="text-[10px] text-[#ef4444] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-danger hover:underline flex items-center gap-1 cursor-pointer"
                     title="Voltar ao modelo original"
                   >
                     <RotateCcw className="w-3 h-3" />
@@ -382,16 +382,16 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
 
                 {/* Chips de Placeholders */}
                 <div className="pt-2">
-                  <div className="text-[10px] font-bold text-[#6b7a90] uppercase mb-1">
+                  <div className="text-[10px] font-semibold text-fg-subtle uppercase mb-1">
                     Tags Disponíveis (Clique para inserir no texto):
                   </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-[#0E1017] rounded-lg border border-[#1a1f29]">
+                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-panel rounded-lg border border-line">
                     {AVAILABLE_PLACEHOLDERS.map((item) => (
                       <button
                         key={item.tag}
                         type="button"
                         onClick={() => insertPlaceholder(item.tag)}
-                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#14181f] hover:bg-[#3b82f6] text-[#38bdf8] hover:text-white border border-[#262838] transition-all cursor-pointer"
+                        className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-raised hover:bg-brand text-brand hover:text-fg border border-line transition-all cursor-pointer"
                         title={`Inserir ${item.tag}`}
                       >
                         {item.tag} <span className="opacity-70 text-[9px]">({item.label})</span>
@@ -403,7 +403,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
 
               {/* Textarea do Template */}
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-[#9aa8bc] uppercase">
+                <label className="text-[11px] font-semibold text-fg-muted uppercase">
                   Texto do Modelo com Placeholders:
                 </label>
                 <textarea
@@ -411,7 +411,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   value={draftTemplate}
                   onChange={(e) => setDraftTemplate(e.target.value)}
                   rows={14}
-                  className="w-full rounded-xl p-3 text-xs font-mono text-[#E1E3EA] focus:outline-none leading-relaxed resize-y border border-[#282B38] focus:border-[#3b82f6]"
+                  className="w-full rounded-xl p-3 text-xs font-mono text-fg focus:outline-none leading-relaxed resize-y border border-line focus:border-brand"
                   style={{ backgroundColor: '#14181f', color: '#E1E3EA' }}
                   placeholder="Escreva aqui o modelo de dados do cliente..."
                 />
@@ -422,7 +422,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1F212D] text-[#9aa8bc] hover:text-white transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-hover text-fg-muted hover:text-fg transition-all cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -430,7 +430,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   type="button"
                   onClick={handleSaveTemplate}
                   disabled={isSaving}
-                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[#3b82f6] hover:bg-[#0086D1] text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isSaving ? 'Salvando...' : 'Salvar Modelo'}</span>
@@ -442,19 +442,19 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
             <div className="space-y-4">
               {/* Card de Acessos Remotos & Notas (IBO Player, Roku, MAC) */}
               {((customer?.notes && customer.notes.trim().length > 0) || (customerAny.notas && customerAny.notas.trim().length > 0)) ? (
-                <div className="p-3 bg-[#FFB800]/10 border border-[#FFB800]/30 rounded-xl flex items-center justify-between gap-3 animate-fade-in">
+                <div className="p-3 bg-warn/10 border border-warn/30 rounded-xl flex items-center justify-between gap-3 animate-fade-in">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#FFB800]/20 flex items-center justify-center text-[#FFB800] shrink-0 border border-[#FFB800]/40">
+                    <div className="w-8 h-8 rounded-lg bg-warn/20 flex items-center justify-center text-warn shrink-0 border border-warn/40">
                       <KeyRound className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                      <div className="text-xs font-semibold text-fg flex items-center gap-1.5">
                         <span>Acessos Remotos / Notas Salvas</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FFB800]/20 text-[#FFB800] font-semibold">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-warn/20 text-warn font-semibold">
                           IBO / Roku / Apps
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#9aa8bc] truncate">
+                      <p className="text-[11px] text-fg-muted truncate">
                         Códigos de ativação e dados internos cadastrados para este cliente
                       </p>
                     </div>
@@ -462,22 +462,22 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   <button
                     type="button"
                     onClick={() => setNotesOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-[#FFB800] hover:bg-[#FFB800]/90 text-black font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-md transition-all cursor-pointer hover:scale-105"
+                    className="px-3 py-1.5 rounded-lg bg-warn hover:bg-warn/90 text-black font-semibold text-xs flex items-center gap-1.5 shrink-0 shadow-md transition-all cursor-pointer hover:scale-105"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Ver Códigos</span>
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between px-3 py-2 bg-[#161722] border border-[#243041] rounded-xl text-xs text-[#9aa8bc]">
+                <div className="flex items-center justify-between px-3 py-2 bg-raised border border-line rounded-xl text-xs text-fg-muted">
                   <span className="flex items-center gap-1.5">
-                    <KeyRound className="w-3.5 h-3.5 text-[#6b7a90]" />
+                    <KeyRound className="w-3.5 h-3.5 text-fg-subtle" />
                     <span>Nenhum código remoto cadastrado para este cliente</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setNotesOpen(true)}
-                    className="text-[11px] font-bold text-[#FFB800] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] font-semibold text-warn hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     + Adicionar Códigos (IBO/Roku)
                   </button>
@@ -486,18 +486,18 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
 
               {/* Caixa de Detalhes do Cliente */}
               <div
-                className="rounded-xl p-4 text-[12px] font-mono text-[#E1E3EA] leading-relaxed max-h-[56vh] overflow-y-auto whitespace-pre-wrap select-text border border-[#282B38] shadow-inner"
+                className="rounded-xl p-4 text-[12px] font-mono text-fg leading-relaxed max-h-[56vh] overflow-y-auto whitespace-pre-wrap select-text border border-line shadow-inner"
                 style={{ backgroundColor: '#14181f', color: '#E1E3EA' }}
               >
                 {renderedContent}
               </div>
 
               {/* Botões de Ação Inferiores */}
-              <div className="pt-2 border-t border-[#243041]/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <div className="pt-2 border-t border-line/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#14181f] hover:bg-[#1e293b] text-[#9aa8bc] hover:text-white border border-[#243041] hover:border-[#334155] transition-all cursor-pointer shadow-xs order-3 sm:order-1 text-center"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line hover:border-line-strong transition-all cursor-pointer shadow-xs order-3 sm:order-1 text-center"
                 >
                   Fechar
                 </button>
@@ -507,7 +507,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   <button
                     type="button"
                     onClick={handleOpenWhatsApp}
-                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#22c55e] hover:text-emerald-300 font-bold text-xs rounded-xl border border-[#22c55e]/30 hover:border-[#22c55e]/50 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
+                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-ok/15 hover:bg-ok/25 text-ok hover:text-ok font-semibold text-xs rounded-xl border border-ok/30 hover:border-ok/50 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
                     title="Copiar dados e abrir WhatsApp do cliente"
                   >
                     <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
@@ -520,10 +520,10 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   <button
                     type="button"
                     onClick={handleCopyText}
-                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-[#1e293b] hover:bg-[#334155] text-white font-bold text-xs rounded-xl border border-[#334155] hover:border-[#475569] flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
+                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-hover hover:bg-[#334155] text-white font-semibold text-xs rounded-xl border border-line-strong hover:border-line-strong flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
                     title="Copiar texto para área de transferência"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-[#94a3b8]" />}
+                    {copied ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4 text-fg-muted" />}
                     <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>
                   </button>
 
@@ -531,7 +531,7 @@ export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, 
                   <button
                     type="button"
                     onClick={handleCopyAndClose}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-md shadow-blue-500/20"
+                    className="flex-1 sm:flex-initial px-5 py-2.5 bg-brand hover:bg-brand text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-md"
                     title="Copiar texto e fechar modal"
                   >
                     <Check className="w-4 h-4 stroke-[2.5]" />

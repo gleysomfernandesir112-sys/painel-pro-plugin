@@ -367,17 +367,17 @@ export const CustomersMigration: React.FC = () => {
   // Bloqueio estrito para não-administradores
   if (!isMaster) {
     return (
-      <div className="max-w-xl mx-auto mt-12 bg-[#14181f] border border-red-500/30 rounded-2xl p-8 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 mx-auto">
+      <div className="max-w-xl mx-auto mt-12 bg-raised border border-danger/30 rounded-2xl p-8 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-danger/15 border border-danger/30 flex items-center justify-center text-danger mx-auto">
           <Lock className="w-7 h-7" />
         </div>
-        <h1 className="text-lg font-bold text-white">Acesso Exclusivo do Administrador</h1>
-        <p className="text-xs text-[#9aa8bc] leading-relaxed">
+        <h1 className="text-lg font-semibold text-fg">Acesso Exclusivo do Administrador</h1>
+        <p className="text-xs text-fg-muted leading-relaxed">
           O sistema de migração e transferência em lote de clientes é restrito exclusivamente ao administrador principal do painel.
         </p>
         <Link
           to="/customers"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3b82f6] text-white text-xs font-bold hover:bg-[#2563eb] transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold hover:bg-brand transition-colors"
         >
           Voltar para Clientes
         </Link>
@@ -386,35 +386,35 @@ export const CustomersMigration: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 text-[#9aa8bc] font-sans">
+    <div className="space-y-6 text-fg-muted font-sans">
       {/* Header Principal */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[#14181f] border border-[#243041] rounded-2xl p-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-raised border border-line rounded-2xl p-5">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-warn/15 border border-warn/30 flex items-center justify-center text-warn shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg font-bold text-white tracking-tight">Central de Migração de Clientes</h1>
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold text-[10px] uppercase tracking-wider">
+              <h1 className="text-lg font-semibold text-fg tracking-tight">Central de Migração de Clientes</h1>
+              <span className="px-2 py-0.5 rounded-md bg-warn/20 border border-warn/40 text-warn font-semibold text-[10px] uppercase tracking-wider">
                 Exclusivo Admin
               </span>
             </div>
-            <p className="text-xs text-[#9aa8bc] mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               Migre clientes existentes entre servidores, bouquets e pacotes em massa, ou importe listas M3U / Xtream / CSV de outros painéis mantendo usuário e senha.
             </p>
           </div>
         </div>
 
         {/* Alternador de Abas */}
-        <div className="flex items-center bg-[#0b0d10] border border-[#243041] rounded-xl p-1 shrink-0">
+        <div className="flex items-center bg-canvas border border-line rounded-xl p-1 shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('internal')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'internal'
-                ? 'bg-[#3b82f6] text-white shadow-sm'
-                : 'text-[#9aa8bc] hover:text-white'
+                ? 'bg-tint/[0.08] text-fg'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             <Server className="w-3.5 h-3.5" />
@@ -426,8 +426,8 @@ export const CustomersMigration: React.FC = () => {
             onClick={() => setActiveTab('external')}
             className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === 'external'
-                ? 'bg-[#3b82f6] text-white shadow-sm'
-                : 'text-[#9aa8bc] hover:text-white'
+                ? 'bg-tint/[0.08] text-fg'
+                : 'text-fg-muted hover:text-fg'
             }`}
           >
             <Upload className="w-3.5 h-3.5" />
@@ -440,29 +440,29 @@ export const CustomersMigration: React.FC = () => {
       {activeTab === 'internal' && (
         <div className="space-y-5">
           {/* Card 1: Filtros de Origem */}
-          <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#243041] pb-3">
-              <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                <Users className="w-4 h-4 text-[#3b82f6]" />
+          <div className="bg-raised border border-line rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <div className="flex items-center gap-2 text-fg font-semibold text-xs uppercase tracking-wider">
+                <Users className="w-4 h-4 text-brand" />
                 <span>1. Filtrar e Selecionar Clientes de Origem</span>
               </div>
               <button
                 type="button"
                 onClick={() => refreshLiveData()}
-                className="flex items-center gap-1.5 text-xs text-[#9aa8bc] hover:text-white cursor-pointer"
+                className="flex items-center gap-1.5 text-xs text-fg-muted hover:text-fg cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLive ? 'animate-spin text-[#3b82f6]' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLive ? 'animate-spin text-brand' : ''}`} />
                 <span>Atualizar Lista</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Carteira / Revendedor</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Carteira / Revendedor</label>
                 <select
                   value={ownerFilter}
                   onChange={(e) => setOwnerFilter(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="ALL">Toda a Rede ({customers.length})</option>
                   <option value="DIRECT">Meus Clientes Diretos</option>
@@ -476,11 +476,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Servidor Atual</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Servidor Atual</label>
                 <select
                   value={serverFilter}
                   onChange={(e) => setServerFilter(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="ALL">Todos os Servidores</option>
                   {servers.map((s) => (
@@ -492,11 +492,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Pacote Atual</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Pacote Atual</label>
                 <select
                   value={packageFilter}
                   onChange={(e) => setPackageFilter(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="ALL">Todos os Pacotes</option>
                   {packages.map((p) => (
@@ -508,11 +508,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Status</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Status</label>
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="ALL">Todos os Status</option>
                   <option value="ACTIVE">Ativos</option>
@@ -523,15 +523,15 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Buscar Cliente</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Buscar Cliente</label>
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#6b7a90] absolute left-3 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-2.5" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Usuário, nome ou nota..."
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-[#6b7a90] outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl pl-8 pr-3 py-2 text-xs text-fg placeholder-fg-subtle outline-none focus:border-brand"
                   />
                 </div>
               </div>
@@ -539,13 +539,13 @@ export const CustomersMigration: React.FC = () => {
           </div>
 
           {/* Card 2: Destino da Migração */}
-          <form onSubmit={handleBulkMigrateInternal} className="bg-[#14181f] border border-[#3b82f6]/40 rounded-2xl p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#243041] pb-3">
-              <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+          <form onSubmit={handleBulkMigrateInternal} className="bg-raised border border-brand/40 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
+              <div className="flex items-center gap-2 text-fg font-semibold text-xs uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 text-warn" />
                 <span>2. Configurar Destino da Migração em Massa</span>
               </div>
-              <span className="text-xs font-semibold text-[#3b82f6]">
+              <span className="text-xs font-semibold text-brand">
                 {selectedIds.size} cliente(s) selecionado(s) de {filteredInternalCustomers.length} filtrado(s)
               </span>
             </div>
@@ -554,8 +554,8 @@ export const CustomersMigration: React.FC = () => {
               <div
                 className={`p-3.5 rounded-xl border text-xs flex items-center gap-2 ${
                   internalResult.ok
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                    ? 'bg-ok/10 border-ok/30 text-ok'
+                    : 'bg-danger/10 border-danger/30 text-danger'
                 }`}
               >
                 {internalResult.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -565,11 +565,11 @@ export const CustomersMigration: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Novo Servidor de Destino</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Novo Servidor de Destino</label>
                 <select
                   value={targetServerId}
                   onChange={(e) => setTargetServerId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">— Manter Servidor Atual —</option>
                   {servers.map((s) => (
@@ -581,11 +581,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Novo Bouquet de Destino</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Novo Bouquet de Destino</label>
                 <select
                   value={targetBouquetId}
                   onChange={(e) => setTargetBouquetId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">— Manter Bouquet Atual —</option>
                   {bouquets.map((b) => (
@@ -597,11 +597,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Novo Pacote / Plano</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Novo Pacote / Plano</label>
                 <select
                   value={targetPackageId}
                   onChange={(e) => setTargetPackageId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">— Manter Pacote Atual —</option>
                   {packages.map((p) => (
@@ -613,11 +613,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Status após Migração</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Status após Migração</label>
                 <select
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">— Manter Status Atual —</option>
                   <option value="active">Ativar Linhas (active)</option>
@@ -631,9 +631,9 @@ export const CustomersMigration: React.FC = () => {
                 <button
                   type="button"
                   onClick={toggleSelectAllFiltered}
-                  className="px-3 py-2 rounded-xl bg-[#0b0d10] hover:bg-[#1a1f29] border border-[#243041] text-xs font-semibold text-white flex items-center gap-2 cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-canvas hover:bg-raised border border-line text-xs font-semibold text-fg flex items-center gap-2 cursor-pointer"
                 >
-                  <CheckSquare className="w-3.5 h-3.5 text-[#3b82f6]" />
+                  <CheckSquare className="w-3.5 h-3.5 text-brand" />
                   <span>
                     {filteredInternalCustomers.length > 0 &&
                     filteredInternalCustomers.every((c) => selectedIds.has(String(c.id)))
@@ -646,7 +646,7 @@ export const CustomersMigration: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedIds(new Set())}
-                    className="px-3 py-2 rounded-xl bg-[#0b0d10] hover:bg-[#1a1f29] border border-[#243041] text-xs text-[#9aa8bc] hover:text-white cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-canvas hover:bg-raised border border-line text-xs text-fg-muted hover:text-fg cursor-pointer"
                   >
                     Limpar Seleção
                   </button>
@@ -656,7 +656,7 @@ export const CustomersMigration: React.FC = () => {
               <button
                 type="submit"
                 disabled={isMigratingInternal || selectedIds.size === 0}
-                className="px-5 py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md shadow-blue-500/20"
+                className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-md"
               >
                 {isMigratingInternal ? (
                   <>
@@ -674,18 +674,18 @@ export const CustomersMigration: React.FC = () => {
           </form>
 
           {/* Tabela de Seleção de Clientes */}
-          <div className="bg-[#14181f] border border-[#243041] rounded-2xl overflow-hidden">
+          <div className="bg-raised border border-line rounded-2xl overflow-hidden">
             <div className="overflow-x-auto max-h-[480px]">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 bg-[#0b0d10] border-b border-[#243041] text-[#6b7a90] uppercase text-[10px] tracking-wider z-10">
+                <thead className="sticky top-0 bg-canvas border-b border-line text-fg-subtle uppercase text-[10px] tracking-wider z-10">
                   <tr>
                     <th className="py-3 px-4 w-10">
                       <button type="button" onClick={toggleSelectAllFiltered} className="cursor-pointer">
                         {filteredInternalCustomers.length > 0 &&
                         filteredInternalCustomers.every((c) => selectedIds.has(String(c.id))) ? (
-                          <CheckSquare className="w-4 h-4 text-[#3b82f6]" />
+                          <CheckSquare className="w-4 h-4 text-brand" />
                         ) : (
-                          <Square className="w-4 h-4 text-[#6b7a90]" />
+                          <Square className="w-4 h-4 text-fg-subtle" />
                         )}
                       </button>
                     </th>
@@ -697,10 +697,10 @@ export const CustomersMigration: React.FC = () => {
                     <th className="py-3 px-4">Vencimento</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#243041]">
+                <tbody className="divide-y divide-line">
                   {filteredInternalCustomers.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-10 text-center text-[#6b7a90]">
+                      <td colSpan={7} className="py-10 text-center text-fg-subtle">
                         Nenhum cliente encontrado com os filtros selecionados.
                       </td>
                     </tr>
@@ -712,47 +712,47 @@ export const CustomersMigration: React.FC = () => {
                           key={c.id}
                           onClick={() => toggleSelectOne(String(c.id))}
                           className={`cursor-pointer transition-colors ${
-                            isSel ? 'bg-[#3b82f6]/10 hover:bg-[#3b82f6]/15' : 'hover:bg-[#1a1f29]/60'
+                            isSel ? 'bg-brand/10 hover:bg-brand/15' : 'hover:bg-raised/60'
                           }`}
                         >
                           <td className="py-3 px-4">
                             {isSel ? (
-                              <CheckSquare className="w-4 h-4 text-[#3b82f6]" />
+                              <CheckSquare className="w-4 h-4 text-brand" />
                             ) : (
-                              <Square className="w-4 h-4 text-[#6b7a90]" />
+                              <Square className="w-4 h-4 text-fg-subtle" />
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            <div className="font-bold text-white font-mono">{c.username}</div>
+                            <div className="font-semibold text-fg font-mono">{c.username}</div>
                             {c.name && c.name !== c.username && (
-                              <div className="text-[11px] text-[#9aa8bc]">{c.name}</div>
+                              <div className="text-[11px] text-fg-muted">{c.name}</div>
                             )}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded bg-[#0b0d10] border border-[#243041] text-[11px] font-medium text-[#cbd5e1]">
+                            <span className="px-2 py-0.5 rounded bg-canvas border border-line text-[11px] font-medium text-fg">
                               {c.dono || c.reseller_username || 'Direto'}
                             </span>
                           </td>
                           <td className="py-3 px-4">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                              className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                                 c.status === 'ACTIVE'
-                                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                  ? 'bg-ok/15 text-ok border border-ok/30'
                                   : c.status === 'TRIAL'
-                                    ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
-                                    : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                    ? 'bg-brand/15 text-brand border border-brand/30'
+                                    : 'bg-danger/15 text-danger border border-danger/30'
                               }`}
                             >
                               {c.status}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-white font-medium">
+                          <td className="py-3 px-4 text-fg font-medium">
                             {c.package_name || c.package || 'Padrão'}
                           </td>
-                          <td className="py-3 px-4 text-[#9aa8bc] font-mono text-[11px]">
+                          <td className="py-3 px-4 text-fg-muted font-mono text-[11px]">
                             {c.server_name || c.server || 'Padrão'}
                           </td>
-                          <td className="py-3 px-4 text-[#9aa8bc] font-mono text-[11px]">
+                          <td className="py-3 px-4 text-fg-muted font-mono text-[11px]">
                             {c.expires_at}
                           </td>
                         </tr>
@@ -769,10 +769,10 @@ export const CustomersMigration: React.FC = () => {
       {/* ABA 2: IMPORTAÇÃO DE OUTRO PAINEL (M3U / XTREAM / CSV / TXT) */}
       {activeTab === 'external' && (
         <div className="space-y-5">
-          <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#243041] pb-3">
-              <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                <Upload className="w-4 h-4 text-[#3b82f6]" />
+          <div className="bg-raised border border-line rounded-2xl p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
+              <div className="flex items-center gap-2 text-fg font-semibold text-xs uppercase tracking-wider">
+                <Upload className="w-4 h-4 text-brand" />
                 <span>1. Destino & Fonte dos Clientes Externos</span>
               </div>
 
@@ -781,7 +781,7 @@ export const CustomersMigration: React.FC = () => {
                   type="button"
                   onClick={() => setInputMode('text')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                    inputMode === 'text' ? 'bg-[#3b82f6] text-white' : 'bg-[#0b0d10] text-[#9aa8bc]'
+                    inputMode === 'text' ? 'bg-tint/[0.08] text-fg' : 'bg-canvas text-fg-muted'
                   }`}
                 >
                   Colar Lista / Links M3U
@@ -790,7 +790,7 @@ export const CustomersMigration: React.FC = () => {
                   type="button"
                   onClick={() => setInputMode('file')}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                    inputMode === 'file' ? 'bg-[#3b82f6] text-white' : 'bg-[#0b0d10] text-[#9aa8bc]'
+                    inputMode === 'file' ? 'bg-tint/[0.08] text-fg' : 'bg-canvas text-fg-muted'
                   }`}
                 >
                   Enviar Arquivo (.txt / .csv / .m3u)
@@ -800,11 +800,11 @@ export const CustomersMigration: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Pacote / Plano</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Pacote / Plano</label>
                 <select
                   value={extPackageId}
                   onChange={(e) => setExtPackageId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   {packages.map((p) => (
                     <option key={p.id} value={String(p.id)}>
@@ -815,11 +815,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Servidor de Destino</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Servidor de Destino</label>
                 <select
                   value={extServerId}
                   onChange={(e) => setExtServerId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">Padrão do Painel</option>
                   {servers.map((s) => (
@@ -831,11 +831,11 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Bouquet</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Bouquet</label>
                 <select
                   value={extBouquetId}
                   onChange={(e) => setExtBouquetId(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 >
                   <option value="">Padrão do Pacote</option>
                   {bouquets.map((b) => (
@@ -847,22 +847,22 @@ export const CustomersMigration: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#9aa8bc] mb-1">Validade Padrão (Dias)</label>
+                <label className="block text-[11px] font-semibold text-fg-muted mb-1">Validade Padrão (Dias)</label>
                 <input
                   type="number"
                   min={1}
                   max={3650}
                   value={extDefaultDays}
                   onChange={(e) => setExtDefaultDays(Math.max(1, parseInt(e.target.value, 10) || 30))}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 />
               </div>
             </div>
 
             {inputMode === 'text' ? (
               <div className="space-y-2">
-                <label className="block text-xs text-[#9aa8bc]">
-                  Cole links M3U completos (<code className="text-white">http://.../get.php?username=...&password=...</code>) ou credenciais (<code className="text-white">usuario:senha</code> ou <code className="text-white">usuario:senha:dias</code>), um por linha:
+                <label className="block text-xs text-fg-muted">
+                  Cole links M3U completos (<code className="text-fg">http://.../get.php?username=...&password=...</code>) ou credenciais (<code className="text-fg">usuario:senha</code> ou <code className="text-fg">usuario:senha:dias</code>), um por linha:
                 </label>
                 <textarea
                   rows={6}
@@ -871,13 +871,13 @@ export const CustomersMigration: React.FC = () => {
                   placeholder={
                     'http://servidor-antigo.com:80/get.php?username=cliente01&password=123456&type=m3u_plus\ncliente02:654321:30\ncliente03;senha123;45'
                   }
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl p-3 text-xs text-white font-mono placeholder-[#6b7a90] outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl p-3 text-xs text-fg font-mono placeholder-fg-subtle outline-none focus:border-brand"
                 />
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleAnalyzeExternal}
-                    className="px-4 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Processar e Pré-visualizar Lista</span>
@@ -885,7 +885,7 @@ export const CustomersMigration: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="border-2 border-dashed border-[#243041] rounded-2xl p-6 text-center space-y-2">
+              <div className="border-2 border-dashed border-line rounded-2xl p-6 text-center space-y-2">
                 <input
                   type="file"
                   accept=".txt,.csv,.m3u,.m3u8"
@@ -895,24 +895,24 @@ export const CustomersMigration: React.FC = () => {
                 />
                 <label
                   htmlFor="mig-file-upload"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3b82f6] text-white text-xs font-bold cursor-pointer hover:bg-[#2563eb]"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold cursor-pointer hover:bg-brand"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Selecionar Arquivo (.txt, .csv, .m3u)</span>
                 </label>
-                {fileName && <p className="text-xs text-emerald-400 font-mono">Arquivo carregado: {fileName}</p>}
+                {fileName && <p className="text-xs text-ok tabular-nums">Arquivo carregado: {fileName}</p>}
               </div>
             )}
           </div>
 
           {parsedClients.length > 0 && (
-            <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#243041] pb-3">
+            <div className="bg-raised border border-line rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                  <h2 className="text-sm font-bold text-white">
+                  <h2 className="text-sm font-semibold text-fg">
                     2. Revisar Clientes Identificados ({parsedClients.length})
                   </h2>
-                  <p className="text-xs text-[#9aa8bc]">
+                  <p className="text-xs text-fg-muted">
                     Confira ou edite usuário, senha e dias de validade antes de confirmar a criação em lote.
                   </p>
                 </div>
@@ -921,7 +921,7 @@ export const CustomersMigration: React.FC = () => {
                   type="button"
                   disabled={isImporting}
                   onClick={handleRunExternalImport}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-ok/90 hover:bg-ok disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   {isImporting ? (
                     <>
@@ -941,7 +941,7 @@ export const CustomersMigration: React.FC = () => {
 
               <div className="overflow-x-auto max-h-[420px]">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="sticky top-0 bg-[#0b0d10] border-b border-[#243041] text-[#6b7a90] uppercase text-[10px] tracking-wider">
+                  <thead className="sticky top-0 bg-canvas border-b border-line text-fg-subtle uppercase text-[10px] tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3">Usuário</th>
                       <th className="py-2.5 px-3">Senha</th>
@@ -951,15 +951,15 @@ export const CustomersMigration: React.FC = () => {
                       <th className="py-2.5 px-3 text-right">Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#243041]">
+                  <tbody className="divide-y divide-line">
                     {parsedClients.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#1a1f29]/50">
+                      <tr key={item.id} className="hover:bg-raised/50">
                         <td className="py-2.5 px-3">
                           <input
                             type="text"
                             value={item.username}
                             onChange={(e) => updateParsedClient(item.id, { username: e.target.value })}
-                            className="bg-[#0b0d10] border border-[#243041] rounded-lg px-2.5 py-1 text-xs text-white font-mono w-36"
+                            className="bg-canvas border border-line rounded-lg px-2.5 py-1 text-xs text-fg font-mono w-36"
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -967,7 +967,7 @@ export const CustomersMigration: React.FC = () => {
                             type="text"
                             value={item.password}
                             onChange={(e) => updateParsedClient(item.id, { password: e.target.value })}
-                            className="bg-[#0b0d10] border border-[#243041] rounded-lg px-2.5 py-1 text-xs text-white font-mono w-32"
+                            className="bg-canvas border border-line rounded-lg px-2.5 py-1 text-xs text-fg font-mono w-32"
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -976,7 +976,7 @@ export const CustomersMigration: React.FC = () => {
                             min={1}
                             value={item.days}
                             onChange={(e) => updateParsedClient(item.id, { days: Math.max(1, parseInt(e.target.value, 10) || 30) })}
-                            className="bg-[#0b0d10] border border-[#243041] rounded-lg px-2.5 py-1 text-xs text-white font-mono w-20"
+                            className="bg-canvas border border-line rounded-lg px-2.5 py-1 text-xs text-fg font-mono w-20"
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -984,20 +984,20 @@ export const CustomersMigration: React.FC = () => {
                             type="text"
                             value={item.notes}
                             onChange={(e) => updateParsedClient(item.id, { notes: e.target.value })}
-                            className="bg-[#0b0d10] border border-[#243041] rounded-lg px-2.5 py-1 text-xs text-white w-48"
+                            className="bg-canvas border border-line rounded-lg px-2.5 py-1 text-xs text-fg w-48"
                           />
                         </td>
                         <td className="py-2.5 px-3">
                           {item.status === 'pending' && (
-                            <span className="text-[11px] text-[#9aa8bc]">Aguardando</span>
+                            <span className="text-[11px] text-fg-muted">Aguardando</span>
                           )}
                           {item.status === 'success' && (
-                            <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1">
+                            <span className="text-[11px] text-ok font-semibold flex items-center gap-1">
                               <Check className="w-3.5 h-3.5" /> Migrado
                             </span>
                           )}
                           {item.status === 'error' && (
-                            <span className="text-[11px] text-red-400 font-semibold">
+                            <span className="text-[11px] text-danger font-semibold">
                               {item.errorMessage || 'Erro'}
                             </span>
                           )}
@@ -1012,16 +1012,16 @@ export const CustomersMigration: React.FC = () => {
                                   setCopiedId(item.id);
                                   setTimeout(() => setCopiedId(null), 2000);
                                 }}
-                                className="px-2 py-1 rounded bg-[#0b0d10] border border-[#243041] text-[11px] text-white hover:border-[#3b82f6] flex items-center gap-1 cursor-pointer"
+                                className="px-2 py-1 rounded bg-canvas border border-line text-[11px] text-fg hover:border-brand flex items-center gap-1 cursor-pointer"
                               >
-                                {copiedId === item.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                                {copiedId === item.id ? <Check className="w-3 h-3 text-ok" /> : <Copy className="w-3 h-3" />}
                                 <span>M3U</span>
                               </button>
                             )}
                             <button
                               type="button"
                               onClick={() => removeParsedClient(item.id)}
-                              className="p-1.5 rounded text-[#9aa8bc] hover:text-red-400 cursor-pointer"
+                              className="p-1.5 rounded text-fg-muted hover:text-danger cursor-pointer"
                               title="Remover linha"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

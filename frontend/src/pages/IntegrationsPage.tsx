@@ -213,18 +213,18 @@ export const IntegrationsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 text-[#9aa8bc] font-sans">
+    <div className="space-y-6 text-fg-muted font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#14181f] border border-[#243041] rounded-2xl p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-raised border border-line rounded-2xl p-5">
         <div className="flex items-start gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[#3b82f6]/15 border border-[#3b82f6]/30 flex items-center justify-center text-[#3b82f6] shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand shrink-0">
             <LayoutGrid className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">
+            <h1 className="text-lg font-semibold text-fg tracking-tight">
               Plugins de Parceria & Apps Smart TV
             </h1>
-            <p className="text-xs text-[#9aa8bc] mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               Configure suas próprias chaves de API ou login/senha para cada integração instalada no SSMedia. Cada usuário/painel opera de forma isolada com suas próprias credenciais.
             </p>
           </div>
@@ -233,17 +233,17 @@ export const IntegrationsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => refreshLiveData()}
-          className="px-3.5 py-2 rounded-xl bg-[#0b0d10] hover:bg-[#1a1f29] border border-[#243041] text-xs font-semibold text-white flex items-center gap-2 cursor-pointer shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-canvas hover:bg-raised border border-line text-xs font-semibold text-fg flex items-center gap-2 cursor-pointer shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLive ? 'animate-spin text-[#3b82f6]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLive ? 'animate-spin text-brand' : ''}`} />
           <span>Sincronizar Plugins</span>
         </button>
       </div>
 
       {/* Links de Instalação via GitHub no SSMedia */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
-          <Globe className="w-4 h-4 text-[#3b82f6]" />
+      <div className="bg-raised border border-line rounded-2xl p-5 space-y-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-fg uppercase tracking-wider">
+          <Globe className="w-4 h-4 text-brand" />
           <span>Links Oficiais do GitHub para Instalação no SSMedia (Aba Plugins → Importar via URL)</span>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
@@ -252,14 +252,14 @@ export const IntegrationsPage: React.FC = () => {
             { id: 'gerenciaapp', title: 'GerenciaApp (Multi-Apps)', active: hasGerenciaAppPlugin, url: GITHUB_URLS.gerenciaapp },
             { id: 'maxplayer', title: 'Max Player (API Oficial)', active: hasMaxPlayerPlugin, url: GITHUB_URLS.maxplayer }
           ].map((item) => (
-            <div key={item.id} className="p-3.5 rounded-xl bg-[#0b0d10] border border-[#243041] space-y-2">
+            <div key={item.id} className="p-3.5 rounded-xl bg-canvas border border-line space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-white">{item.title}</span>
+                <span className="font-semibold text-fg">{item.title}</span>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                  className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                     item.active
-                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-zinc-500/15 text-zinc-400 border border-zinc-500/30'
+                      ? 'bg-ok/15 text-ok border border-ok/30'
+                      : 'bg-zinc-500/15 text-fg-muted border border-zinc-500/30'
                   }`}
                 >
                   {item.active ? 'Instalado & Ativo' : 'Não Instalado'}
@@ -270,14 +270,14 @@ export const IntegrationsPage: React.FC = () => {
                   type="text"
                   readOnly
                   value={item.url}
-                  className="flex-1 bg-[#14181f] border border-[#243041] rounded-lg px-2.5 py-1.5 text-[10px] text-[#9aa8bc] font-mono outline-none"
+                  className="flex-1 bg-raised border border-line rounded-lg px-2.5 py-1.5 text-[10px] text-fg-muted tabular-nums outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => copyUrl(item.id, item.url)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1e293b] hover:bg-[#334155] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 rounded-lg bg-hover hover:bg-[#334155] text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
                 >
-                  {copiedUrl === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedUrl === item.id ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>Copiar</span>
                 </button>
               </div>
@@ -288,23 +288,23 @@ export const IntegrationsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* CARD 1: IBOSOL — ENVIO DE PLAYLIST (SEM ATIVAÇÃO) */}
-        <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-raised border border-line rounded-2xl p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-2 border-b border-[#243041] pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <div className="w-9 h-9 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand">
                   <Tv2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">IBOSOL — Envio de Playlist</h2>
-                  <p className="text-[11px] text-[#9aa8bc]">Envia lista p/ 24 apps (sem ativação)</p>
+                  <h2 className="text-sm font-semibold text-fg">IBOSOL — Envio de Playlist</h2>
+                  <p className="text-[11px] text-fg-muted">Envia lista p/ 24 apps (sem ativação)</p>
                 </div>
               </div>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                   hasIbosolPlaylistPlugin
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                    ? 'bg-ok/15 text-ok border border-ok/30'
+                    : 'bg-danger/15 text-danger border border-danger/30'
                 }`}
               >
                 {hasIbosolPlaylistPlugin ? 'Ativo' : 'Inativo'}
@@ -315,8 +315,8 @@ export const IntegrationsPage: React.FC = () => {
               <div
                 className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                   iboMsg.ok
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                    ? 'bg-ok/10 border-ok/30 text-ok'
+                    : 'bg-danger/10 border-danger/30 text-danger'
                 }`}
               >
                 {iboMsg.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -326,20 +326,20 @@ export const IntegrationsPage: React.FC = () => {
 
             <form id="ibo-form" onSubmit={handleSaveIbosol} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
-                  Seu Token Bearer IBOSOL {iboKeyPreview && <span className="text-emerald-400 font-mono">({iboKeyPreview})</span>}
+                <label className="block text-[11px] font-semibold text-fg mb-1">
+                  Seu Token Bearer IBOSOL {iboKeyPreview && <span className="text-ok tabular-nums">({iboKeyPreview})</span>}
                 </label>
                 <input
                   type="password"
                   value={iboToken}
                   onChange={(e) => setIboToken(e.target.value)}
                   placeholder="Cole seu Token Bearer IBOSOL (isolado por conta)"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   URL do Bridge IBOSOL (Opcional)
                 </label>
                 <input
@@ -347,38 +347,38 @@ export const IntegrationsPage: React.FC = () => {
                   value={iboBridgeUrl}
                   onChange={(e) => setIboBridgeUrl(e.target.value)}
                   placeholder="http://137.131.166.160:3456"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">Nome da Lista</label>
+                  <label className="block text-[11px] font-semibold text-fg mb-1">Nome da Lista</label>
                   <input
                     type="text"
                     value={iboPlaylistName}
                     onChange={(e) => setIboPlaylistName(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">PIN Padrão</label>
+                  <label className="block text-[11px] font-semibold text-fg mb-1">PIN Padrão</label>
                   <input
                     type="text"
                     value={iboPin}
                     onChange={(e) => setIboPin(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">DNS Padrão da Lista</label>
+                <label className="block text-[11px] font-semibold text-fg mb-1">DNS Padrão da Lista</label>
                 <input
                   type="text"
                   value={iboDns}
                   onChange={(e) => setIboDns(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
             </form>
@@ -388,7 +388,7 @@ export const IntegrationsPage: React.FC = () => {
             type="submit"
             form="ibo-form"
             disabled={iboBusy || !hasIbosolPlaylistPlugin}
-            className="w-full py-2.5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             {iboBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
             <span>Salvar Configurações IBOSOL</span>
@@ -396,23 +396,23 @@ export const IntegrationsPage: React.FC = () => {
         </div>
 
         {/* CARD 2: GERENCIAAPP (LOGIN E SENHA — INERTIA.JS) */}
-        <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-raised border border-line rounded-2xl p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-2 border-b border-[#243041] pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <div className="w-9 h-9 rounded-xl bg-ok/15 border border-ok/30 flex items-center justify-center text-ok">
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">GerenciaApp (Multi-Apps)</h2>
-                  <p className="text-[11px] text-[#9aa8bc]">Autenticação via Login e Senha</p>
+                  <h2 className="text-sm font-semibold text-fg">GerenciaApp (Multi-Apps)</h2>
+                  <p className="text-[11px] text-fg-muted">Autenticação via Login e Senha</p>
                 </div>
               </div>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                   hasGerenciaAppPlugin
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                    ? 'bg-ok/15 text-ok border border-ok/30'
+                    : 'bg-danger/15 text-danger border border-danger/30'
                 }`}
               >
                 {hasGerenciaAppPlugin ? 'Ativo' : 'Inativo'}
@@ -423,8 +423,8 @@ export const IntegrationsPage: React.FC = () => {
               <div
                 className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                   gerMsg.ok
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                    ? 'bg-ok/10 border-ok/30 text-ok'
+                    : 'bg-danger/10 border-danger/30 text-danger'
                 }`}
               >
                 {gerMsg.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -434,55 +434,55 @@ export const IntegrationsPage: React.FC = () => {
 
             <form id="ger-form" onSubmit={handleSaveGerenciaApp} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">URL do Painel GerenciaApp</label>
+                <label className="block text-[11px] font-semibold text-fg mb-1">URL do Painel GerenciaApp</label>
                 <input
                   type="url"
                   value={gerBaseUrl}
                   onChange={(e) => setGerBaseUrl(e.target.value)}
                   placeholder="https://gerenciaapp.top"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">E-mail (Login) no GerenciaApp</label>
+                <label className="block text-[11px] font-semibold text-fg mb-1">E-mail (Login) no GerenciaApp</label>
                 <input
                   type="email"
                   value={gerEmail}
                   onChange={(e) => setGerEmail(e.target.value)}
                   placeholder="suporte@seudominio.com"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">Senha no GerenciaApp</label>
+                <label className="block text-[11px] font-semibold text-fg mb-1">Senha no GerenciaApp</label>
                 <input
                   type="password"
                   value={gerPassword}
                   onChange={(e) => setGerPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">DNS Padrão</label>
+                  <label className="block text-[11px] font-semibold text-fg mb-1">DNS Padrão</label>
                   <input
                     type="text"
                     value={gerDns}
                     onChange={(e) => setGerDns(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">Título da Lista</label>
+                  <label className="block text-[11px] font-semibold text-fg mb-1">Título da Lista</label>
                   <input
                     type="text"
                     value={gerListTitle}
                     onChange={(e) => setGerListTitle(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
               </div>
@@ -494,7 +494,7 @@ export const IntegrationsPage: React.FC = () => {
               type="button"
               onClick={handleTestGerenciaApp}
               disabled={gerBusy || !hasGerenciaAppPlugin}
-              className="flex-1 py-2.5 rounded-xl bg-[#0b0d10] hover:bg-[#1a1f29] border border-[#243041] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl bg-canvas hover:bg-raised border border-line text-fg text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               Testar Login
             </button>
@@ -502,7 +502,7 @@ export const IntegrationsPage: React.FC = () => {
               type="submit"
               form="ger-form"
               disabled={gerBusy || !hasGerenciaAppPlugin}
-              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-ok/90 hover:bg-ok disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               {gerBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               <span>Salvar Login</span>
@@ -511,23 +511,23 @@ export const IntegrationsPage: React.FC = () => {
         </div>
 
         {/* CARD 3: MAX PLAYER (CHAVE DE API) */}
-        <div className="bg-[#14181f] border border-[#243041] rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-raised border border-line rounded-2xl p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
-            <div className="flex items-start justify-between gap-2 border-b border-[#243041] pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <div className="w-9 h-9 rounded-xl bg-warn/15 border border-warn/30 flex items-center justify-center text-warn">
                   <Key className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">Max Player Oficial</h2>
-                  <p className="text-[11px] text-[#9aa8bc]">Autenticação via Chave de API</p>
+                  <h2 className="text-sm font-semibold text-fg">Max Player Oficial</h2>
+                  <p className="text-[11px] text-fg-muted">Autenticação via Chave de API</p>
                 </div>
               </div>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
                   hasMaxPlayerPlugin
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-red-500/15 text-red-400 border border-red-500/30'
+                    ? 'bg-ok/15 text-ok border border-ok/30'
+                    : 'bg-danger/15 text-danger border border-danger/30'
                 }`}
               >
                 {hasMaxPlayerPlugin ? 'Ativo' : 'Inativo'}
@@ -538,8 +538,8 @@ export const IntegrationsPage: React.FC = () => {
               <div
                 className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
                   mpMsg.ok
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                    ? 'bg-ok/10 border-ok/30 text-ok'
+                    : 'bg-danger/10 border-danger/30 text-danger'
                 }`}
               >
                 {mpMsg.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -549,20 +549,20 @@ export const IntegrationsPage: React.FC = () => {
 
             <form id="mp-form" onSubmit={handleSaveMaxPlayer} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
-                  Chave de API (Api-Token) {mpKeyPreview && <span className="text-emerald-400 font-mono">({mpKeyPreview})</span>}
+                <label className="block text-[11px] font-semibold text-fg mb-1">
+                  Chave de API (Api-Token) {mpKeyPreview && <span className="text-ok tabular-nums">({mpKeyPreview})</span>}
                 </label>
                 <input
                   type="password"
                   value={mpApiKey}
                   onChange={(e) => setMpApiKey(e.target.value)}
                   placeholder="Cole sua Api-Token do Max Player"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   Domínio DNS Registrado no Max Player
                 </label>
                 <input
@@ -570,7 +570,7 @@ export const IntegrationsPage: React.FC = () => {
                   value={mpDefaultDomain}
                   onChange={(e) => setMpDefaultDomain(e.target.value)}
                   placeholder="fastcdn.fit"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
             </form>
@@ -581,7 +581,7 @@ export const IntegrationsPage: React.FC = () => {
               type="button"
               onClick={handleTestMaxPlayer}
               disabled={mpBusy || !hasMaxPlayerPlugin}
-              className="flex-1 py-2.5 rounded-xl bg-[#0b0d10] hover:bg-[#1a1f29] border border-[#243041] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl bg-canvas hover:bg-raised border border-line text-fg text-xs font-semibold cursor-pointer disabled:opacity-50"
             >
               Testar API
             </button>
@@ -589,7 +589,7 @@ export const IntegrationsPage: React.FC = () => {
               type="submit"
               form="mp-form"
               disabled={mpBusy || !hasMaxPlayerPlugin}
-              className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-warn/90 hover:bg-warn disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               {mpBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               <span>Salvar Chave</span>

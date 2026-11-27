@@ -40,18 +40,18 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0F1014] text-white flex flex-col items-center justify-center p-6 text-center select-none font-sans">
-          <div className="w-16 h-16 rounded-2xl bg-[#F1416C]/10 border border-[#F1416C]/30 flex items-center justify-center text-[#F1416C] mb-4 shadow-lg shadow-red-950/20">
+        <div className="min-h-screen bg-canvas text-fg flex flex-col items-center justify-center p-6 text-center select-none font-sans">
+          <div className="w-16 h-16 rounded-2xl bg-danger/10 border border-danger/30 flex items-center justify-center text-danger mb-4 shadow-lg">
             <AlertTriangle className="w-8 h-8" />
           </div>
 
-          <h2 className="text-xl font-bold mb-2">Ops! Algo inesperado aconteceu</h2>
-          <p className="text-xs text-[#92929F] max-w-md mb-6 leading-relaxed">
+          <h2 className="text-xl font-semibold mb-2">Ops! Algo inesperado aconteceu</h2>
+          <p className="text-xs text-fg-muted max-w-md mb-6 leading-relaxed">
             Ocorreu uma falha ao renderizar esta tela. Você pode recarregar o painel com segurança sem perder seus dados.
           </p>
 
           {this.state.error && (
-            <div className="w-full max-w-lg p-3 bg-[#151722] border border-[#232534] rounded-xl text-left font-mono text-[11px] text-[#F1416C] mb-6 overflow-x-auto select-text">
+            <div className="w-full max-w-lg p-3 bg-raised border border-line rounded-xl text-left tabular-nums text-[11px] text-danger mb-6 overflow-x-auto select-text">
               {this.state.error.message || String(this.state.error)}
             </div>
           )}
@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="flex items-center gap-3">
             <button
               onClick={this.handleReload}
-              className="px-5 py-2.5 rounded-xl bg-[#009EF7] hover:bg-[#0086D1] text-white text-xs font-bold flex items-center gap-2 shadow-lg transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center gap-2 shadow-lg transition-all cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Recarregar Painel
@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             <button
               onClick={this.handleReset}
-              className="px-4 py-2.5 rounded-xl bg-[#1A1C24] hover:bg-[#252834] text-[#92929F] hover:text-white text-xs font-semibold border border-[#262838] transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-raised hover:bg-hover text-fg-muted hover:text-fg text-xs font-semibold border border-line transition-all cursor-pointer"
             >
               Limpar Cache e Sair
             </button>

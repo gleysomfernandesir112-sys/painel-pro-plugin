@@ -16,7 +16,7 @@ export const MainLayout: React.FC = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex font-sans relative text-white bg-[#0a0c10]">
+    <div className="min-h-screen flex font-sans relative text-fg bg-canvas">
       {/* Sidebar: Desktop Static + Mobile Drawer */}
       <Sidebar
         isOpen={mobileMenuOpen}
@@ -24,21 +24,21 @@ export const MainLayout: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-[#0a0c10]">
+      <div className="flex-1 flex flex-col min-w-0 bg-canvas">
         {/* Topbar ALWAYS visible, exactly like Image 2 */}
         <Topbar onToggleMobileMenu={() => setMobileMenuOpen(prev => !prev)} />
         
         {/* Banner de Avisos configurado no Plugin */}
         {brand.announcementEnabled && brand.announcementText && (
-          <div className="bg-[#3b82f6]/10 border-b border-[#3b82f6]/30 px-4 py-2.5 flex items-center justify-between text-xs text-blue-200 animate-fade-in">
+          <div className="bg-brand/[0.08] border-b border-line px-6 py-2 flex items-center justify-between text-[13px] text-fg animate-fade-in">
             <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-[#3b82f6] shrink-0" />
+              <Bell className="w-4 h-4 text-brand shrink-0" strokeWidth={1.75} />
               <span className="font-medium">{brand.announcementText}</span>
             </div>
           </div>
         )}
 
-        <main className="flex-1 p-3 sm:p-4 md:p-6 pb-20 md:pb-6 w-full max-w-[1600px] mx-auto overflow-x-hidden">
+        <main className="flex-1 px-3 py-4 sm:px-5 md:px-8 md:py-7 pb-20 md:pb-8 w-full max-w-[1520px] mx-auto overflow-x-hidden">
           <Outlet />
         </main>
       </div>

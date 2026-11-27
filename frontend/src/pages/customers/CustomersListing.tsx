@@ -67,10 +67,10 @@ const STATUS_TABS = [
 ];
 
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string; label: string }> = {
-  ACTIVE:  { bg: 'bg-[#22c55e]/15', text: 'text-[#22c55e]', border: 'border-[#22c55e]/30', label: 'ATIVO' },
-  TRIAL:   { bg: 'bg-[#3b82f6]/15', text: 'text-[#93c5fd]', border: 'border-[#3b82f6]/30', label: 'TESTE' },
-  EXPIRED: { bg: 'bg-[#ef4444]/15', text: 'text-[#ef4444]', border: 'border-[#ef4444]/30', label: 'VENCIDO' },
-  BLOCKED: { bg: 'bg-[#6b7a90]/15', text: 'text-[#9aa8bc]', border: 'border-[#6b7a90]/30', label: 'BLOQUEADO' },
+  ACTIVE:  { bg: 'bg-ok/15', text: 'text-ok', border: 'border-ok/30', label: 'ATIVO' },
+  TRIAL:   { bg: 'bg-brand/15', text: 'text-brand-fg', border: 'border-brand/30', label: 'TESTE' },
+  EXPIRED: { bg: 'bg-danger/15', text: 'text-danger', border: 'border-danger/30', label: 'VENCIDO' },
+  BLOCKED: { bg: 'bg-[#6b7a90]/15', text: 'text-fg-muted', border: 'border-line-strong/30', label: 'BLOQUEADO' },
 };
 
 const PAGE_SIZE = 20;
@@ -681,31 +681,31 @@ export const CustomersListing: React.FC = () => {
   const getStatusBadge = (status: Customer['status'], isExpired?: boolean) => {
     if (status === 'BLOCKED') {
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#1e293b] text-[#94a3b8] border border-[#334155] inline-flex items-center gap-1.5">
-          <Ban className="w-2.5 h-2.5 text-[#64748b] shrink-0" />
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-hover text-fg-muted border border-line-strong inline-flex items-center gap-1.5">
+          <Ban className="w-2.5 h-2.5 text-fg-subtle shrink-0" />
           <span>Bloqueado</span>
         </span>
       );
     }
     if (isExpired || status === 'EXPIRED') {
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#1e293b] text-rose-400 border border-rose-500/20 inline-flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-hover text-danger border border-danger/20 inline-flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0" />
           <span>Vencido</span>
         </span>
       );
     }
     if (status === 'TRIAL') {
       return (
-        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#1e293b] text-[#94a3b8] border border-[#334155] inline-flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400/70 shrink-0" />
+        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-hover text-fg-muted border border-line-strong inline-flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-warn/70 shrink-0" />
           <span>Teste</span>
         </span>
       );
     }
     return (
-      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-ok/10 text-ok border border-ok/20 inline-flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-ok shrink-0" />
         <span>Ativo</span>
       </span>
     );
@@ -720,7 +720,7 @@ export const CustomersListing: React.FC = () => {
 
     if (isExp) {
       return (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-rose-400 bg-rose-500/10 border border-rose-500/20">
+        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-danger bg-danger/10 border border-danger/20">
           Vencido
         </span>
       );
@@ -731,29 +731,29 @@ export const CustomersListing: React.FC = () => {
 
     if (diffHours <= 12) {
       return (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-amber-300 bg-[#1e293b] border border-amber-500/20 inline-flex items-center gap-1">
-          <span className="w-1 h-1 rounded-full bg-amber-400" />
+        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-warn bg-hover border border-warn/20 inline-flex items-center gap-1">
+          <span className="w-1 h-1 rounded-full bg-warn" />
           <span>{Math.max(1, diffHours)}h restantes</span>
         </span>
       );
     }
     if (diffHours <= 24) {
       return (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-amber-300 bg-[#1e293b] border border-amber-500/20">
+        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-warn bg-hover border border-warn/20">
           Vence hoje
         </span>
       );
     }
     if (diffDays <= 2) {
       return (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#cbd5e1] bg-[#1e293b] border border-[#334155]">
+        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-fg bg-hover border border-line-strong">
           1 dia restante
         </span>
       );
     }
     if (diffDays <= 5) {
       return (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-[#94a3b8] bg-[#111827] border border-[#1f2937]">
+        <span className="px-1.5 py-0.5 rounded text-[10px] tabular-nums text-fg-muted bg-raised border border-line">
           {diffDays} dias
         </span>
       );
@@ -901,31 +901,31 @@ export const CustomersListing: React.FC = () => {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#14181f] border border-[#ef4444]/30 rounded-[10px] p-6 shadow-2xl max-w-sm w-full animate-fade-in">
+          <div className="bg-raised border border-danger/30 rounded-[10px] p-6 shadow-2xl max-w-sm w-full animate-fade-in">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-[10px] bg-[#ef4444]/20 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-[#ef4444]" />
+              <div className="w-10 h-10 rounded-[10px] bg-danger/20 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5 text-danger" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Confirmar Exclusão</h3>
-                <p className="text-xs text-[#9aa8bc]">Esta ação não pode ser desfeita.</p>
+                <h3 className="text-sm font-semibold text-fg">Confirmar Exclusão</h3>
+                <p className="text-xs text-fg-muted">Esta ação não pode ser desfeita.</p>
               </div>
             </div>
-            <p className="text-xs text-[#9aa8bc] mb-5 leading-relaxed">
+            <p className="text-xs text-fg-muted mb-5 leading-relaxed">
               Tem certeza que deseja excluir o cliente{' '}
-              <span className="text-white font-bold font-mono">{deleteConfirm.username}</span>?
+              <span className="text-fg font-semibold font-mono">{deleteConfirm.username}</span>?
               O cliente será removido do servidor e movido para a lixeira.
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="flex-1 py-2.5 rounded-[10px] bg-[#0b0d10] hover:bg-[#243041] text-white text-xs font-semibold border border-[#243041] transition-all"
+                className="flex-1 py-2.5 rounded-[10px] bg-canvas hover:bg-hover text-fg text-xs font-semibold border border-line transition-all"
               >
                 Cancelar
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirm)}
-                className="flex-1 py-2.5 rounded-[10px] bg-[#ef4444] hover:bg-[#e0385f] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+                className="flex-1 py-2.5 rounded-[10px] bg-danger hover:bg-danger text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Excluir
               </button>
@@ -937,14 +937,14 @@ export const CustomersListing: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Clientes & Testes</h1>
-          <p className="text-xs text-[#9aa8bc] mt-0.5">
+          <h1 className="text-xl font-semibold text-fg tracking-tight">Clientes & Testes</h1>
+          <p className="text-xs text-fg-muted mt-0.5">
             {resellerFilter ? (
-              <>Revendedor: <span className="text-[#3b82f6] font-semibold">{resellerFilter}</span> — {counts.ALL} clientes • {counts.ACTIVE} ativos</>
+              <>Revendedor: <span className="text-brand font-semibold">{resellerFilter}</span> — {counts.ALL} clientes • {counts.ACTIVE} ativos</>
             ) : scopeFilter === 'DIRECT' ? (
-              <><span className="text-white font-semibold">Carteira Direta:</span> {totalDirect} clientes • {counts.ACTIVE} ativos • {counts.EXPIRED} vencidos</>
+              <><span className="text-fg font-semibold">Carteira Direta:</span> {totalDirect} clientes • {counts.ACTIVE} ativos • {counts.EXPIRED} vencidos</>
             ) : scopeFilter === 'RESELLERS' ? (
-              <><span className="text-white font-semibold">Clientes de Revendas:</span> {totalResellers} clientes • {counts.ACTIVE} ativos • {counts.EXPIRED} vencidos{hasResellerData && ` • ${uniqueResellers.length} revendedores`}</>
+              <><span className="text-fg font-semibold">Clientes de Revendas:</span> {totalResellers} clientes • {counts.ACTIVE} ativos • {counts.EXPIRED} vencidos{hasResellerData && ` • ${uniqueResellers.length} revendedores`}</>
             ) : (
               <>{totalAll} clientes no total • {counts.ACTIVE} ativos • {counts.EXPIRED} vencidos{hasResellerData && ` • ${uniqueResellers.length} revendedores`}</>
             )}
@@ -954,34 +954,33 @@ export const CustomersListing: React.FC = () => {
           <button
             onClick={() => refreshLiveData()}
             disabled={isLoadingLive}
-            className="p-2 bg-[#0b0d10] hover:bg-[#243041] text-[#9aa8bc] hover:text-white border border-[#243041] rounded-lg transition-all disabled:opacity-50"
+            className="p-2 bg-canvas hover:bg-hover text-fg-muted hover:text-fg border border-line rounded-lg transition-all disabled:opacity-50"
             title="Recarregar"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`} />
           </button>
           <button
             onClick={() => setQuickTestOpen(true)}
-            className="px-3.5 py-2 bg-[#0b0d10] hover:bg-[#243041] text-white border border-[#243041] text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all"
+            className="px-3.5 py-2 bg-canvas hover:bg-hover text-fg border border-line text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all"
           >
             <Sparkles className="w-3.5 h-3.5" style={{ color: APP_CONFIG.primaryColor }} />
             <span className="hidden sm:inline">Teste Rápido</span>
           </button>
           <Link
             to="/customers/add"
-            className="px-4 py-2 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-md transition-all hover:brightness-110"
+            className="px-4 py-2 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-md transition-all hover:brightness-110"
             style={{ backgroundColor: APP_CONFIG.primaryColor }}
           >
             <Plus className="w-4 h-4" />
             <span>Adicionar</span>
           </Link>
           {/* View mode toggle com destaque */}
-          <div className="flex items-center bg-[#0b0d10] border border-[#243041] rounded-[10px] p-1 shrink-0">
+          <div className="flex items-center bg-canvas border border-line rounded-[10px] p-1 shrink-0">
             <button
               onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'cards' ? 'text-white shadow-sm' : 'text-[#9aa8bc] hover:text-white'
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === 'cards' ? 'bg-tint/[0.08] text-fg' : 'text-fg-muted hover:text-fg'
               }`}
-              style={viewMode === 'cards' ? { backgroundColor: franchisePrimary } : undefined}
               title="Visualização em Cards"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -989,10 +988,9 @@ export const CustomersListing: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'table' ? 'text-white shadow-sm' : 'text-[#9aa8bc] hover:text-white'
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === 'table' ? 'bg-tint/[0.08] text-fg' : 'text-fg-muted hover:text-fg'
               }`}
-              style={viewMode === 'table' ? { backgroundColor: franchisePrimary } : undefined}
               title="Visualização em Tabela"
             >
               <List className="w-3.5 h-3.5" />
@@ -1003,60 +1001,57 @@ export const CustomersListing: React.FC = () => {
       </div>
 
       {/* Barra Unificada de Filtros e Modos de Operação (Compacta no Topo) */}
-      <div className="bg-[#14181f] border border-[#243041] rounded-[10px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-2.5">
+      <div className="bg-raised border border-line rounded-[10px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-2.5">
         {/* Linha 1 (Mobile) / Esquerda (Desktop): Abas de Carteira + Status + Fila Operacional */}
         <div className="flex items-center gap-2 w-full lg:w-auto min-w-0 flex-1">
           {/* Scroll horizontal único contendo Carteira e Status */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none flex-1 min-w-0 py-0.5">
             {/* 1. Abas de Escopo: Meus Clientes / Revendas / Toda a Rede */}
-            <div className="flex items-center gap-1 bg-[#0b0d10] p-1 rounded-lg border border-[#243041] shrink-0">
+            <div className="flex items-center gap-1 bg-canvas p-1 rounded-lg border border-line shrink-0">
               <button
                 onClick={() => { setScopeFilter('DIRECT'); setResellerFilter(''); }}
                 className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   scopeFilter === 'DIRECT' && !resellerFilter
-                    ? 'text-white shadow-xs'
-                    : 'text-[#9aa8bc] hover:text-white'
+                    ? 'bg-tint/[0.08] text-fg'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
-                style={scopeFilter === 'DIRECT' && !resellerFilter ? { backgroundColor: APP_CONFIG.primaryColor } : undefined}
               >
                 <UserCheck className="w-3.5 h-3.5" />
                 <span><span className="hidden sm:inline">Meus </span>Clientes</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 font-mono font-bold">{totalDirect}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 tabular-nums font-semibold">{totalDirect}</span>
               </button>
 
               <button
                 onClick={() => { setScopeFilter('RESELLERS'); }}
                 className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   scopeFilter === 'RESELLERS'
-                    ? 'text-white shadow-xs'
-                    : 'text-[#9aa8bc] hover:text-white'
+                    ? 'bg-tint/[0.08] text-fg'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
-                style={scopeFilter === 'RESELLERS' ? { backgroundColor: APP_CONFIG.primaryColor } : undefined}
               >
                 <Users className="w-3.5 h-3.5" />
                 <span>Revendas</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 font-mono font-bold">{totalResellers}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 tabular-nums font-semibold">{totalResellers}</span>
               </button>
 
               <button
                 onClick={() => { setScopeFilter('ALL'); setResellerFilter(''); }}
                 className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   scopeFilter === 'ALL' && !resellerFilter
-                    ? 'text-white shadow-xs'
-                    : 'text-[#9aa8bc] hover:text-white'
+                    ? 'bg-tint/[0.08] text-fg'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
-                style={scopeFilter === 'ALL' && !resellerFilter ? { backgroundColor: APP_CONFIG.primaryColor } : undefined}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span><span className="hidden sm:inline">Toda a </span>Rede</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 font-mono font-bold">{totalAll}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] bg-black/40 tabular-nums font-semibold">{totalAll}</span>
               </button>
             </div>
 
-            <div className="h-6 w-px bg-[#243041] shrink-0" />
+            <div className="h-6 w-px bg-hover shrink-0" />
 
             {/* 2. Abas de Status Clássico: Todos / Ativos / Vencidos / Testes / Bloqueados */}
-            <div className="flex items-center gap-1 bg-[#0b0d10] p-1 rounded-lg border border-[#243041] shrink-0">
+            <div className="flex items-center gap-1 bg-canvas p-1 rounded-lg border border-line shrink-0">
               {STATUS_TABS.map(tab => {
                 const isSelected = statusFilter === tab.key;
                 const countVal = counts[tab.key as keyof typeof counts] || 0;
@@ -1066,13 +1061,12 @@ export const CustomersListing: React.FC = () => {
                     onClick={() => setStatusFilter(tab.key)}
                     className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? 'text-white shadow-xs'
-                        : 'text-[#9aa8bc] hover:text-white'
+                        ? 'bg-tint/[0.08] text-fg'
+                        : 'text-fg-muted hover:text-fg'
                     }`}
-                    style={isSelected ? { backgroundColor: APP_CONFIG.primaryColor } : undefined}
                   >
                     <span>{tab.label === 'Bloqueados' ? <>Bloq<span className="hidden sm:inline">ueados</span></> : tab.label}</span>
-                    <span className={`font-mono text-[10px] px-1 py-0.2 rounded ${isSelected ? 'bg-black/30 text-white' : 'bg-black/20 text-[#6b7a90]'}`}>
+                    <span className={`font-mono text-[10px] px-1 py-0.2 rounded ${isSelected ? 'bg-tint/[0.07] text-fg' : 'bg-tint/[0.07] text-fg-subtle'}`}>
                       {countVal}
                     </span>
                   </button>
@@ -1081,7 +1075,7 @@ export const CustomersListing: React.FC = () => {
             </div>
           </div>
 
-          <div className="h-6 w-px bg-[#243041] shrink-0" />
+          <div className="h-6 w-px bg-hover shrink-0" />
 
           {/* 3. Botão Popover Compacto: Fila Operacional & Modos de Trabalho (Fixado na ponta direita) */}
           <div className="relative shrink-0" ref={filterDropdownRef}>
@@ -1090,36 +1084,36 @@ export const CustomersListing: React.FC = () => {
               onClick={() => setFilterMenuOpen(prev => !prev)}
               className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 ${
                 activeOperationalFilters.size > 0
-                  ? 'bg-[#3b82f6]/15 text-[#93c5fd] border-[#3b82f6]/40'
-                  : 'bg-[#0b0d10] text-[#9aa8bc] border-[#243041] hover:text-white hover:bg-[#1a1f29]'
+                  ? 'bg-brand/15 text-brand-fg border-brand/40'
+                  : 'bg-canvas text-fg-muted border-line hover:text-fg hover:bg-raised'
               }`}
               title="Fila operacional do dia e filtros de organização"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#3b82f6]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-brand" />
               <span className="hidden sm:inline">Filtros Rápidos</span>
               <span className="sm:hidden">Fila</span>
               {operationalCounts.totalPending > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/25 text-amber-300 font-mono font-bold">
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-warn/25 text-warn tabular-nums font-semibold">
                   {operationalCounts.totalPending}
                 </span>
               )}
               {activeOperationalFilters.size > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-primary text-white font-mono font-bold" style={{ backgroundColor: APP_CONFIG.primaryColor }}>
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-primary text-white tabular-nums font-semibold" style={{ backgroundColor: APP_CONFIG.primaryColor }}>
                   {activeOperationalFilters.size}
                 </span>
               )}
-              <ChevronDown className={`w-3 h-3 text-[#6b7a90] transition-transform ${filterMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3 h-3 text-fg-subtle transition-transform ${filterMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Menu Popover suspenso posicionado à direita para nunca estourar a tela no mobile */}
             {filterMenuOpen && (
-              <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-[#14181f] border border-[#243041] rounded-[10px] shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-100">
-                <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[#243041]">
+              <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-raised border border-line rounded-[10px] shadow-2xl p-3 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-line">
                   <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#3b82f6]" />
+                    <SlidersHorizontal className="w-4 h-4 text-brand" />
                     <div>
-                      <h4 className="text-xs font-bold text-white">Filtros Rápidos</h4>
-                      <p className="text-[10px] text-[#9aa8bc]">{operationalCounts.totalPending} clientes com ação recomendada</p>
+                      <h4 className="text-xs font-semibold text-fg">Filtros Rápidos</h4>
+                      <p className="text-[10px] text-fg-muted">{operationalCounts.totalPending} clientes com ação recomendada</p>
                     </div>
                   </div>
                   <Link
@@ -1133,8 +1127,8 @@ export const CustomersListing: React.FC = () => {
 
                 {/* Seção 1: Cobrança */}
                 <div className="mb-3">
-                  <div className="text-[10px] font-bold text-[#6b7a90] uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-amber-400" />
+                  <div className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-warn" />
                     Rotina de Cobrança
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1143,15 +1137,15 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('EXPIRING_TODAY')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('EXPIRING_TODAY')
-                          ? 'bg-rose-500/20 text-rose-200 border-rose-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-danger/20 text-danger border-danger/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 " />
+                        <span className="w-1.5 h-1.5 rounded-full bg-danger " />
                         Vence hoje
                       </span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-rose-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-danger">
                         {operationalCounts.today}
                       </span>
                     </button>
@@ -1161,12 +1155,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('EXPIRING_3')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('EXPIRING_3')
-                          ? 'bg-rose-500/20 text-rose-200 border-rose-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-danger/20 text-danger border-danger/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Vence em 3d</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-rose-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-danger">
                         {operationalCounts.in3d}
                       </span>
                     </button>
@@ -1176,12 +1170,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('EXPIRING_7')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('EXPIRING_7')
-                          ? 'bg-amber-500/20 text-amber-200 border-amber-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-warn/20 text-warn border-warn/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Vence em 7d</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-amber-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-warn">
                         {operationalCounts.in7d}
                       </span>
                     </button>
@@ -1191,12 +1185,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('EXPIRED')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('EXPIRED')
-                          ? 'bg-red-500/20 text-red-200 border-red-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-danger/20 text-danger border-danger/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Já vencidos</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-red-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-danger">
                         {operationalCounts.expired}
                       </span>
                     </button>
@@ -1205,8 +1199,8 @@ export const CustomersListing: React.FC = () => {
 
                 {/* Seção 2: Organização */}
                 <div className="mb-2">
-                  <div className="text-[10px] font-bold text-[#6b7a90] uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                    <SlidersHorizontal className="w-3 h-3 text-cyan-400" />
+                  <div className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                    <SlidersHorizontal className="w-3 h-3 text-brand" />
                     Organização da Base
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -1215,12 +1209,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('NO_WHATSAPP')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('NO_WHATSAPP')
-                          ? 'bg-purple-500/20 text-purple-200 border-purple-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-brand/20 text-brand border-brand/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Sem WhatsApp</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-purple-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-brand">
                         {operationalCounts.noZap}
                       </span>
                     </button>
@@ -1230,12 +1224,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('NO_NAME')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('NO_NAME')
-                          ? 'bg-blue-500/20 text-blue-200 border-blue-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-brand/20 text-brand border-brand/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Sem nome</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-blue-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-brand">
                         {operationalCounts.noName}
                       </span>
                     </button>
@@ -1245,12 +1239,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('MULTI_SCREEN')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('MULTI_SCREEN')
-                          ? 'bg-indigo-500/20 text-indigo-200 border-indigo-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-brand/20 text-brand border-brand/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Multi-telas (2+)</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-indigo-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-brand">
                         {operationalCounts.multi}
                       </span>
                     </button>
@@ -1260,12 +1254,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('NO_PRICE')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('NO_PRICE')
-                          ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-ok/20 text-ok border-ok/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Sem valor</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-emerald-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-ok">
                         {operationalCounts.noPrice}
                       </span>
                     </button>
@@ -1275,12 +1269,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('NEVER_CONNECTED')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer col-span-2 ${
                         activeOperationalFilters.has('NEVER_CONNECTED')
-                          ? 'bg-zinc-500/20 text-zinc-200 border-zinc-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-zinc-500/20 text-zinc-200 border-zinc-500/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Sem conexões</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-zinc-300">
+                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-fg">
                         {operationalCounts.never}
                       </span>
                     </button>
@@ -1289,8 +1283,8 @@ export const CustomersListing: React.FC = () => {
 
                 {/* Seção 3: Conexões & Status */}
                 <div className="mb-2">
-                  <div className="text-[10px] font-bold text-[#6b7a90] uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                    <Smartphone className="w-3 h-3 text-emerald-400" />
+                  <div className="text-[10px] font-semibold text-fg-subtle uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                    <Smartphone className="w-3 h-3 text-ok" />
                     Conexões em Tempo Real
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
@@ -1299,12 +1293,12 @@ export const CustomersListing: React.FC = () => {
                       onClick={() => toggleOperationalFilter('ACTIVE_ONLY')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between border transition-all cursor-pointer ${
                         activeOperationalFilters.has('ACTIVE_ONLY')
-                          ? 'bg-teal-500/20 text-teal-200 border-teal-500/50 font-bold'
-                          : 'bg-[#1a1f29] text-gray-400 border-[#243041] hover:text-white'
+                          ? 'bg-ok/20 text-ok border-ok/50 font-semibold'
+                          : 'bg-raised text-fg-muted border-line hover:text-fg'
                       }`}
                     >
                       <span>Apenas Conectados</span>
-                      <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-black/40 text-teal-300">
+                      <span className="tabular-nums text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-ok">
                         {operationalCounts.activeOnly}
                       </span>
                     </button>
@@ -1313,14 +1307,14 @@ export const CustomersListing: React.FC = () => {
 
                 {/* Footer do Dropdown */}
                 {activeOperationalFilters.size > 0 && (
-                  <div className="pt-2 border-t border-[#243041] flex items-center justify-between">
-                    <span className="text-[11px] text-[#9aa8bc]">
+                  <div className="pt-2 border-t border-line flex items-center justify-between">
+                    <span className="text-[11px] text-fg-muted">
                       {activeOperationalFilters.size} filtro{activeOperationalFilters.size > 1 ? 's' : ''} ativo{activeOperationalFilters.size > 1 ? 's' : ''}
                     </span>
                     <button
                       type="button"
                       onClick={() => setActiveOperationalFilters(new Set())}
-                      className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                      className="text-[11px] text-danger hover:text-danger font-semibold cursor-pointer"
                     >
                       Limpar filtros
                     </button>
@@ -1334,20 +1328,20 @@ export const CustomersListing: React.FC = () => {
         {/* Linha 2 (Mobile) / Direita (Desktop): Campo de Busca Rápida + Filtro por Revendedor + Limpeza Geral */}
         <div className="flex items-center gap-2 w-full lg:w-auto lg:min-w-[260px] lg:max-w-xs shrink-0">
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-[#6b7a90] absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-2.5" />
             <input
               type="text"
               placeholder="Buscar ou comandos: vence:3, sem:zap..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#0b0d10] border border-[#243041] rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none transition-colors"
+              className="w-full bg-canvas border border-line rounded-lg pl-8 pr-7 py-1.5 text-xs text-fg placeholder-fg-subtle focus:outline-none transition-colors"
               style={{ borderColor: searchTerm ? APP_CONFIG.primaryColor : undefined }}
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-2 text-[#6b7a90] hover:text-white cursor-pointer"
+                className="absolute right-2 top-2 text-fg-subtle hover:text-fg cursor-pointer"
                 title="Limpar busca"
               >
                 <X className="w-3 h-3" />
@@ -1363,7 +1357,7 @@ export const CustomersListing: React.FC = () => {
                 setResellerFilter(e.target.value);
                 if (e.target.value) setScopeFilter('RESELLERS');
               }}
-              className="bg-[#0b0d10] border border-[#243041] text-xs text-white rounded-lg px-2 py-1.5 focus:outline-none max-w-[130px] cursor-pointer shrink-0"
+              className="bg-canvas border border-line text-xs text-fg rounded-lg px-2 py-1.5 focus:outline-none max-w-[130px] cursor-pointer shrink-0"
               title="Filtrar por revendedor específico"
             >
               <option value="">Todas revendas</option>
@@ -1382,7 +1376,7 @@ export const CustomersListing: React.FC = () => {
           {(searchTerm || resellerFilter || activeOperationalFilters.size > 0 || statusFilter !== 'ALL' || scopeFilter !== 'DIRECT') && (
             <button
               onClick={clearAllFilters}
-              className="p-1.5 rounded-lg text-xs text-[#9aa8bc] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg text-xs text-fg-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer shrink-0"
               title="Limpar todos os filtros"
             >
               <X className="w-3.5 h-3.5" />
@@ -1393,17 +1387,17 @@ export const CustomersListing: React.FC = () => {
 
       {/* Barra de Pills para Filtrar Revenda Específica (Zero Emojis) */}
       {scopeFilter === 'RESELLERS' && uniqueResellers.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto p-2 bg-[#14181f] rounded-[10px] border border-[#243041] scrollbar-none">
-          <span className="text-[11px] text-[#9aa8bc] font-semibold px-1 shrink-0 flex items-center gap-1">
-            <Filter className="w-3 h-3 text-[#6b7a90]" />
+        <div className="flex items-center gap-1.5 overflow-x-auto p-2 bg-raised rounded-[10px] border border-line scrollbar-none">
+          <span className="text-[11px] text-fg-muted font-semibold px-1 shrink-0 flex items-center gap-1">
+            <Filter className="w-3 h-3 text-fg-subtle" />
             Revenda:
           </span>
           <button
             onClick={() => setResellerFilter('')}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
               !resellerFilter
-                ? 'bg-[#243041] text-white border border-[#3F4254]'
-                : 'text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10]'
+                ? 'bg-hover text-fg border border-line-strong'
+                : 'text-fg-muted hover:text-fg hover:bg-canvas'
             }`}
           >
             Todas ({totalResellers})
@@ -1418,13 +1412,13 @@ export const CustomersListing: React.FC = () => {
                 onClick={() => setResellerFilter(isSelected ? '' : r)}
                 className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#243041] text-white border border-[#3F4254]'
-                    : 'text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10]'
+                    ? 'bg-hover text-fg border border-line-strong'
+                    : 'text-fg-muted hover:text-fg hover:bg-canvas'
                 }`}
               >
-                <Users className="w-3 h-3 text-[#6b7a90]" />
+                <Users className="w-3 h-3 text-fg-subtle" />
                 <span>{r}</span>
-                <span className="text-[10px] px-1 py-0.2 rounded bg-black/40 text-[#9aa8bc]">{rCount}</span>
+                <span className="text-[10px] px-1 py-0.2 rounded bg-tint/[0.07] text-fg-muted">{rCount}</span>
               </button>
             );
           })}
@@ -1433,13 +1427,13 @@ export const CustomersListing: React.FC = () => {
 
       {/* Banner de filtro ativo por revendedor */}
       {resellerFilter && (
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0b0d10] border border-[#243041] rounded-[10px] text-xs">
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-canvas border border-line rounded-[10px] text-xs">
           <Filter className="w-3.5 h-3.5" style={{ color: APP_CONFIG.primaryColor }} />
-          <span className="text-[#9aa8bc]">Filtrando revenda:</span>
-          <span className="text-white font-bold font-mono">{resellerFilter}</span>
+          <span className="text-fg-muted">Filtrando revenda:</span>
+          <span className="text-fg font-semibold font-mono">{resellerFilter}</span>
           <button
             onClick={() => setResellerFilter('')}
-            className="ml-auto text-[#9aa8bc] hover:text-white p-0.5 cursor-pointer"
+            className="ml-auto text-fg-muted hover:text-fg p-0.5 cursor-pointer"
             title="Remover filtro de revendedor"
           >
             <X className="w-3.5 h-3.5" />
@@ -1450,83 +1444,83 @@ export const CustomersListing: React.FC = () => {
       {/* Tags de Filtros Operacionais Ativos (Ultra-compacto) */}
       {activeOperationalFilters.size > 0 && (
         <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-xs">
-          <span className="text-[11px] text-[#6b7a90] font-semibold px-1 shrink-0">Filtros ativos:</span>
+          <span className="text-[11px] text-fg-subtle font-semibold px-1 shrink-0">Filtros ativos:</span>
           {activeOperationalFilters.has('EXPIRING_TODAY') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-danger/20 text-danger border border-danger/40 text-[11px] font-semibold">
               Vence hoje ({operationalCounts.today})
-              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_TODAY')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_TODAY')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('EXPIRING_3') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-danger/20 text-danger border border-danger/40 text-[11px] font-semibold">
               Vence em 3d ({operationalCounts.in3d})
-              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_3')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_3')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('EXPIRING_7') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-warn/20 text-warn border border-warn/40 text-[11px] font-semibold">
               Vence em 7d ({operationalCounts.in7d})
-              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_7')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('EXPIRING_7')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('EXPIRED') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-danger/20 text-danger border border-danger/40 text-[11px] font-semibold">
               Vencidos ({operationalCounts.expired})
-              <button type="button" onClick={() => toggleOperationalFilter('EXPIRED')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('EXPIRED')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('NO_WHATSAPP') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-brand/20 text-brand border border-brand/40 text-[11px] font-semibold">
               Sem WhatsApp ({operationalCounts.noZap})
-              <button type="button" onClick={() => toggleOperationalFilter('NO_WHATSAPP')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('NO_WHATSAPP')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('NO_NAME') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-brand/20 text-brand border border-brand/40 text-[11px] font-semibold">
               Sem nome ({operationalCounts.noName})
-              <button type="button" onClick={() => toggleOperationalFilter('NO_NAME')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('NO_NAME')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('MULTI_SCREEN') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-brand/20 text-brand border border-brand/40 text-[11px] font-semibold">
               Multi-telas ({operationalCounts.multi})
-              <button type="button" onClick={() => toggleOperationalFilter('MULTI_SCREEN')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('MULTI_SCREEN')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('NO_PRICE') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ok/20 text-ok border border-ok/40 text-[11px] font-semibold">
               Sem valor ({operationalCounts.noPrice})
-              <button type="button" onClick={() => toggleOperationalFilter('NO_PRICE')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('NO_PRICE')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('NEVER_CONNECTED') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-500/20 text-zinc-300 border border-zinc-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-500/20 text-fg border border-zinc-500/40 text-[11px] font-semibold">
               Nunca conectou ({operationalCounts.never})
-              <button type="button" onClick={() => toggleOperationalFilter('NEVER_CONNECTED')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('NEVER_CONNECTED')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('WITH_PARTNER_APP') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ok/20 text-ok border border-ok/40 text-[11px] font-semibold">
               Com App Parceiro ({operationalCounts.withPartner})
-              <button type="button" onClick={() => toggleOperationalFilter('WITH_PARTNER_APP')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('WITH_PARTNER_APP')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('WITHOUT_PARTNER_APP') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-500/20 text-zinc-300 border border-zinc-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-zinc-500/20 text-fg border border-zinc-500/40 text-[11px] font-semibold">
               Sem App Parceiro ({operationalCounts.withoutPartner})
-              <button type="button" onClick={() => toggleOperationalFilter('WITHOUT_PARTNER_APP')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('WITHOUT_PARTNER_APP')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           {activeOperationalFilters.has('ACTIVE_ONLY') && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/40 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ok/20 text-ok border border-ok/40 text-[11px] font-semibold">
               Apenas Ativos ({operationalCounts.activeOnly})
-              <button type="button" onClick={() => toggleOperationalFilter('ACTIVE_ONLY')} className="hover:text-white cursor-pointer"><X className="w-2.5 h-2.5" /></button>
+              <button type="button" onClick={() => toggleOperationalFilter('ACTIVE_ONLY')} className="hover:text-fg cursor-pointer"><X className="w-2.5 h-2.5" /></button>
             </span>
           )}
           <button
             type="button"
             onClick={() => setActiveOperationalFilters(new Set())}
-            className="text-[11px] text-[#9aa8bc] hover:text-rose-400 underline ml-1 cursor-pointer"
+            className="text-[11px] text-fg-muted hover:text-danger underline ml-1 cursor-pointer"
           >
             Limpar todos
           </button>
@@ -1535,36 +1529,36 @@ export const CustomersListing: React.FC = () => {
 
       {/* Results count */}
       {filtered.length === 0 ? (
-        <div className="bg-[#14181f] border border-[#243041] rounded-[10px] p-10 text-center">
-          <Search className="w-8 h-8 text-[#6b7a90] mx-auto mb-3" />
-          <p className="text-sm font-semibold text-white">Nenhum cliente encontrado</p>
-          <p className="text-xs text-[#9aa8bc] mt-1">Tente ajustar os filtros de busca.</p>
+        <div className="bg-raised border border-line rounded-[10px] p-10 text-center">
+          <Search className="w-8 h-8 text-fg-subtle mx-auto mb-3" />
+          <p className="text-sm font-semibold text-fg">Nenhum cliente encontrado</p>
+          <p className="text-xs text-fg-muted mt-1">Tente ajustar os filtros de busca.</p>
         </div>
       ) : (
         <>
-          <p className="text-xs text-[#6b7a90]">
-            Exibindo <span className="text-white font-semibold">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)}</span> de <span className="text-white font-semibold">{filtered.length}</span> clientes
+          <p className="text-xs text-fg-subtle">
+            Exibindo <span className="text-fg font-semibold">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)}</span> de <span className="text-fg font-semibold">{filtered.length}</span> clientes
           </p>
 
           {/* CARDS VIEW (default for mobile & responsive) */}
           {viewMode === 'cards' && (
             <div className="space-y-3">
               {/* Barra de Selecionar Todos da Página no Modo Cards */}
-              <div className="flex items-center justify-between px-1 text-xs text-gray-400">
+              <div className="flex items-center justify-between px-1 text-xs text-fg-muted">
                 <button
                   type="button"
                   onClick={handleSelectAllPaged}
-                  className="flex items-center gap-2 hover:text-white font-semibold transition-colors cursor-pointer bg-[#14181f] px-3 py-1.5 rounded-lg border border-[#243041]"
+                  className="flex items-center gap-2 hover:text-fg font-semibold transition-colors cursor-pointer bg-raised px-3 py-1.5 rounded-lg border border-line"
                 >
                   {paged.length > 0 && paged.every((c: any) => selectedCustomerIds.has(c.id)) ? (
-                    <CheckSquare className="w-4 h-4 text-[#3b82f6]" />
+                    <CheckSquare className="w-4 h-4 text-brand" />
                   ) : (
-                    <Square className="w-4 h-4 text-gray-500" />
+                    <Square className="w-4 h-4 text-fg-subtle" />
                   )}
                   <span>Selecionar todos da página ({paged.length})</span>
                 </button>
                 {selectedCustomerIds.size > 0 && (
-                  <span className="text-[#3b82f6] font-semibold text-xs">
+                  <span className="text-brand font-semibold text-xs">
                     {selectedCustomerIds.size} cliente(s) selecionado(s)
                   </span>
                 )}
@@ -1577,10 +1571,10 @@ export const CustomersListing: React.FC = () => {
                 return (
                 <div
                   key={c.id}
-                  className={`bg-[#14181f] border rounded-[10px] p-4 transition-all group relative ${
+                  className={`bg-raised border rounded-[10px] p-4 transition-all group relative ${
                     isSelected
-                      ? 'border-[#3b82f6] bg-[#161a25]'
-                      : 'border-[#243041] hover:border-[#324155]'
+                      ? 'border-brand bg-raised'
+                      : 'border-line hover:border-line-strong'
                   }`}
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -1592,25 +1586,25 @@ export const CustomersListing: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => handleToggleSelectCustomer(c.id, e)}
-                          className="p-0.5 rounded text-gray-400 hover:text-white transition-colors cursor-pointer"
+                          className="p-0.5 rounded text-fg-muted hover:text-fg transition-colors cursor-pointer"
                           title={isSelected ? "Desmarcar cliente" : "Selecionar cliente"}
                         >
                           {isSelected ? (
-                            <CheckSquare className="w-4 h-4 text-[#3b82f6]" />
+                            <CheckSquare className="w-4 h-4 text-brand" />
                           ) : (
-                            <Square className="w-4 h-4 text-gray-500 hover:text-gray-300" />
+                            <Square className="w-4 h-4 text-fg-subtle hover:text-fg" />
                           )}
                         </button>
-                        <span className="font-bold text-white font-mono text-sm truncate">{c.username}</span>
+                        <span className="font-semibold text-fg font-mono text-sm truncate">{c.username}</span>
                         {getStatusBadge(c.status, isExp)}
                         {/* Badge IPTV Ativo */}
                         {Boolean(c.partnerApp?.mac || c.partner_app?.mac) && (
                           <div
-                            className="px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 bg-[#1e293b] text-[#93c5fd] border border-[#334155] shadow-xs"
+                            className="px-2 py-0.5 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 bg-hover text-brand-fg border border-line-strong shadow-xs"
                             title={`Aplicativo IPTV Ativo: ${(c.partnerApp || c.partner_app)?.appName || 'IBO Play'} (MAC: ${(c.partnerApp || c.partner_app)?.mac})`}
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                            <Tv2 className="w-3 h-3 text-blue-400" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand"></span>
+                            <Tv2 className="w-3 h-3 text-brand" />
                             <span>{(c.partnerApp || c.partner_app)?.appName || 'IPTV'}</span>
                           </div>
                         )}
@@ -1618,19 +1612,19 @@ export const CustomersListing: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setNotesTarget(c); }}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105 ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105 ${
                             c.notes && c.notes.trim()
-                              ? 'bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 text-[#f59e0b] border border-[#f59e0b]/30 shadow-xs'
-                              : 'bg-[#0b0d10] hover:bg-[#243041] text-[#9aa8bc] hover:text-white border border-[#243041]'
+                              ? 'bg-warn/15 hover:bg-warn/25 text-warn border border-warn/30 shadow-xs'
+                              : 'bg-canvas hover:bg-hover text-fg-muted hover:text-fg border border-line'
                           }`}
                           title={c.notes && c.notes.trim() ? "Ver códigos de acesso remoto e notas internas" : "Adicionar códigos de acesso remoto / notas"}
                         >
-                          <FileText className={`w-3 h-3 ${c.notes && c.notes.trim() ? 'text-[#f59e0b]' : 'text-[#9aa8bc]'}`} />
+                          <FileText className={`w-3 h-3 ${c.notes && c.notes.trim() ? 'text-warn' : 'text-fg-muted'}`} />
                           <span>{c.notes && c.notes.trim() ? 'Acessos / Notas' : '+ Notas'}</span>
                         </button>
                         {c.reseller_username && (
                           isDirectCustomer(c, profile) ? (
-                            <span className="px-2 py-0.5 rounded bg-[#0b0d10] text-white text-[10px] font-semibold border border-[#243041] inline-flex items-center gap-1 font-mono" title="Cliente Direto">
+                            <span className="px-2 py-0.5 rounded bg-canvas text-fg text-[10px] font-semibold border border-line inline-flex items-center gap-1 tabular-nums" title="Cliente Direto">
                               <ShieldCheck className="w-3 h-3" style={{ color: APP_CONFIG.primaryColor }} />
                               <span>{profile?.username || 'Andre2056'}</span>
                             </span>
@@ -1641,17 +1635,17 @@ export const CustomersListing: React.FC = () => {
                                 setResellerFilter(c.reseller_username);
                                 setScopeFilter('RESELLERS');
                               }}
-                              className="px-2 py-0.5 rounded bg-[#0b0d10] hover:bg-[#243041] text-[#9aa8bc] hover:text-white text-[10px] font-semibold border border-[#243041] hover:border-[#3F4254] transition-all inline-flex items-center gap-1 cursor-pointer font-mono"
+                              className="px-2 py-0.5 rounded bg-canvas hover:bg-hover text-fg-muted hover:text-fg text-[10px] font-semibold border border-line hover:border-line-strong transition-all inline-flex items-center gap-1 cursor-pointer tabular-nums"
                               title="Filtrar clientes deste revendedor"
                             >
-                              <Users className="w-2.5 h-2.5 text-[#9aa8bc]" />
+                              <Users className="w-2.5 h-2.5 text-fg-muted" />
                               <span>{c.reseller_username}</span>
                             </button>
                           )
                         )}
                       </div>
                       {c.name && c.name !== c.username && (
-                        <p className="text-xs text-[#9aa8bc] truncate mt-0.5">{c.name}</p>
+                        <p className="text-xs text-fg-muted truncate mt-0.5">{c.name}</p>
                       )}
                     </div>
                     {/* Action menu */}
@@ -1670,61 +1664,61 @@ export const CustomersListing: React.FC = () => {
                             });
                           }
                         }}
-                        className="p-1.5 rounded-lg text-[#9aa8bc] hover:text-white hover:bg-[#1f2937] border border-[#374151] transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-hover border border-line-strong transition-all cursor-pointer"
                         title="Mais opções"
                       >
                         <MoreVertical className="w-4 h-4" />
                       </button>
                       {actionMenuOpenId === c.id && (
-                        <div className="absolute right-0 top-8 w-52 bg-[#14181f] border border-[#243041] rounded-[10px] shadow-2xl z-50 py-1.5 text-left">
+                        <div className="absolute right-0 top-8 w-52 bg-raised border border-line rounded-[10px] shadow-2xl z-50 py-1.5 text-left">
                           <button onClick={() => { setDiagnosticTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#0b0d10] flex items-center gap-2 font-medium border-b border-[#243041]/50">
-                            <Activity className="w-3.5 h-3.5 text-[#94a3b8]" /> Diagnostico
+                            className="w-full px-3 py-2 text-xs text-fg hover:text-fg hover:bg-canvas flex items-center gap-2 font-medium border-b border-line/50">
+                            <Activity className="w-3.5 h-3.5 text-fg-muted" /> Diagnostico
                           </button>
                           <button onClick={() => { setEditTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-white hover:bg-[#0b0d10] flex items-center gap-2 font-medium">
-                            <Edit2 className="w-3.5 h-3.5 text-[#3b82f6]" /> Editar Cliente
+                            className="w-full px-3 py-2 text-xs text-fg hover:bg-canvas flex items-center gap-2 font-medium">
+                            <Edit2 className="w-3.5 h-3.5 text-brand" /> Editar Cliente
                           </button>
                           <button onClick={() => { setPlaylistTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10] flex items-center gap-2">
-                            <Tv className="w-3.5 h-3.5 text-[#3b82f6]" /> Detalhes do Cliente / Acesso
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            <Tv className="w-3.5 h-3.5 text-brand" /> Detalhes do Cliente / Acesso
                           </button>
                           <button onClick={() => { setNotesTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#f59e0b] hover:bg-[#f59e0b]/10 flex items-center gap-2 font-medium">
+                            className="w-full px-3 py-2 text-xs text-warn hover:bg-warn/10 flex items-center gap-2 font-medium">
                             <KeyRound className="w-3.5 h-3.5" /> Acessos Remotos & Notas
                           </button>
-                          <div className="my-1 border-t border-[#243041]" />
+                          <div className="my-1 border-t border-line" />
                           <button onClick={(e) => { handleCopyM3u(c, e); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#E6A800] hover:bg-[#E6A800]/10 flex items-center gap-2 font-medium">
+                            className="w-full px-3 py-2 text-xs text-warn hover:bg-warn/10 flex items-center gap-2 font-medium">
                             <Copy className="w-3.5 h-3.5" /> Copiar M3U Completa
                           </button>
                           <button onClick={(e) => { handleCopyShortM3u(c, e); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#00B074] hover:bg-[#00B074]/10 flex items-center gap-2 font-medium">
+                            className="w-full px-3 py-2 text-xs text-ok hover:bg-ok/10 flex items-center gap-2 font-medium">
                             <Copy className="w-3.5 h-3.5" /> Copiar M3U Curta
                           </button>
-                          <div className="my-1 border-t border-[#243041]" />
+                          <div className="my-1 border-t border-line" />
                           <button onClick={() => { setCourtesyTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10] flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-[#22c55e]" /> Adicionar Cortesia / Confiança
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            <Calendar className="w-3.5 h-3.5 text-ok" /> Adicionar Cortesia / Confiança
                           </button>
                           <button onClick={() => { setPackageTarget(c); setActionMenuOpenId(null); }}
-                            className="w-full px-3 py-2 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10] flex items-center gap-2">
-                            <Package className="w-3.5 h-3.5 text-[#f59e0b]" /> Alterar Pacote / Conexões
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2">
+                            <Package className="w-3.5 h-3.5 text-warn" /> Alterar Pacote / Conexões
                           </button>
 
-                          <div className="my-1 border-t border-[#243041]" />
+                          <div className="my-1 border-t border-line" />
                           <button
                             onClick={() => handleToggleBlock(c)}
                             disabled={blockingId === c.id}
-                            className="w-full px-3 py-2 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#0b0d10] flex items-center gap-2 disabled:opacity-50"
+                            className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-canvas flex items-center gap-2 disabled:opacity-50"
                           >
-                            {blockingId === c.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5 text-[#f59e0b]" />}
+                            {blockingId === c.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5 text-warn" />}
                             {(c.status === 'BLOCKED' || c.status === 'EXPIRED') ? 'Desbloquear e Reativar' : 'Bloquear'}
                           </button>
                           <button
                             onClick={() => { setDeleteConfirm(c); setActionMenuOpenId(null); }}
                             disabled={deletingId === c.id}
-                            className="w-full px-3 py-2 text-xs text-[#ef4444] hover:bg-[#ef4444]/10 flex items-center gap-2 disabled:opacity-50"
+                            className="w-full px-3 py-2 text-xs text-danger hover:bg-danger/10 flex items-center gap-2 disabled:opacity-50"
                           >
                             {deletingId === c.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                             Excluir Cliente
@@ -1735,37 +1729,37 @@ export const CustomersListing: React.FC = () => {
                   </div>
 
                   {/* Card Info */}
-                  <div className="space-y-1.5 text-[11px] text-[#9aa8bc]">
+                  <div className="space-y-1.5 text-[11px] text-fg-muted">
                     <div className="flex items-center justify-between">
                       <span>Vencimento:</span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-white font-semibold">{c.expires_at}</span>
+                        <span className="text-fg font-semibold">{c.expires_at}</span>
                         {getExpiryBadge(c)}
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Pacote:</span>
-                      <span className="text-white truncate max-w-[60%] text-right">{c.package_name || c.package}</span>
+                      <span className="text-fg truncate max-w-[60%] text-right">{c.package_name || c.package}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Telas:</span>
                       <span className="font-mono flex items-center gap-1.5">
                         {Number(c.connections_count || 0) > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-400 font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 " />
+                          <span className="inline-flex items-center gap-1 text-ok font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-ok " />
                             {c.connections_count}/{c.connections_max}
                           </span>
                         ) : (
-                          <span className="text-[#9aa8bc]">
+                          <span className="text-fg-muted">
                             {c.connections_count}/{c.connections_max}
                           </span>
                         )}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[#9aa8bc]">Pacote:</span>
-                      <span className="text-[#e2e8f0] font-semibold flex items-center gap-1 text-[11px]">
-                        <Tv className="w-3 h-3 text-[#3b82f6] shrink-0" />
+                      <span className="text-fg-muted">Pacote:</span>
+                      <span className="text-fg font-semibold flex items-center gap-1 text-[11px]">
+                        <Tv className="w-3 h-3 text-brand shrink-0" />
                         {c.package_name || c.package || 'Padrão'}
                       </span>
                     </div>
@@ -1776,7 +1770,7 @@ export const CustomersListing: React.FC = () => {
                           href={`https://wa.me/${c.whatsapp}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[#22c55e] flex items-center gap-1 hover:underline"
+                          className="text-ok flex items-center gap-1 hover:underline"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Phone className="w-3 h-3" /> {c.whatsapp}
@@ -1790,22 +1784,22 @@ export const CustomersListing: React.FC = () => {
                     const partner = c.partnerApp || c.partner_app;
                     const isExpClient = isCustomerExpired(c);
                     return (
-                      <div className="mt-2.5 p-2.5 rounded-[10px] border border-[#334155] bg-[#1e293b]/50 flex items-center justify-between gap-2.5">
+                      <div className="mt-2.5 p-2.5 rounded-[10px] border border-line-strong bg-hover/50 flex items-center justify-between gap-2.5">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#93c5fd]">
-                            <span className={`w-1.5 h-1.5 rounded-full ${isExpClient ? 'bg-amber-400' : 'bg-blue-400'}`}></span>
-                            <Tv2 className="w-3.5 h-3.5 text-blue-400" />
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-fg">
+                            <span className={`w-1.5 h-1.5 rounded-full ${isExpClient ? 'bg-warn' : 'bg-brand'}`}></span>
+                            <Tv2 className="w-3.5 h-3.5 text-brand" />
                             <span>{partner.appName || 'IBO Play'} {isExpClient ? '(Expirado)' : 'Ativo'}</span>
                           </div>
-                          <div className="text-[11px] text-[#94a3b8] font-mono mt-0.5 flex items-center gap-2 flex-wrap">
-                            <span>MAC: <strong className="text-white font-bold">{partner.mac}</strong></span>
+                          <div className="text-[11px] text-fg-muted font-mono mt-0.5 flex items-center gap-2 flex-wrap">
+                            <span>MAC: <strong className="text-fg font-semibold">{partner.mac}</strong></span>
                             {partner.deviceKey && (
-                              <span>Key: <strong className="text-white font-bold">{partner.deviceKey}</strong></span>
+                              <span>Key: <strong className="text-fg font-semibold">{partner.deviceKey}</strong></span>
                             )}
                           </div>
                         </div>
                         <div className="shrink-0">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#111827] text-[#93c5fd] border border-[#374151]">
+                          <span className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-raised text-brand-fg border border-line-strong">
                             IPTV
                           </span>
                         </div>
@@ -1814,12 +1808,12 @@ export const CustomersListing: React.FC = () => {
                   })()}
 
                   {/* AÇÕES PRINCIPAIS RÁPIDAS (5 AÇÕES) */}
-                  <div className="mt-3 pt-3 border-t border-[#243041]/80 flex items-center justify-between gap-1.5">
+                  <div className="mt-3 pt-3 border-t border-line/80 flex items-center justify-between gap-1.5">
                     {/* 1. Copiar Dados (Destaque Principal com cor da franquia) */}
                     <button
                       type="button"
                       onClick={(e) => handleCopyCredentials(c, e)}
-                      className="flex-1 py-2 px-2.5 rounded-[10px] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 hover:opacity-90 cursor-pointer"
+                      className="flex-1 py-2 px-2.5 rounded-[10px] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 hover:opacity-90 cursor-pointer"
                       style={{
                         backgroundColor: franchisePrimary,
                         
@@ -1838,7 +1832,7 @@ export const CustomersListing: React.FC = () => {
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setRenewTarget(c); }}
-                      className="p-2 rounded-[10px] bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 hover:border-amber-500/50 transition-all flex items-center justify-center active:scale-95 cursor-pointer shrink-0"
+                      className="p-2 rounded-[10px] bg-warn/15 hover:bg-warn/25 text-warn border border-warn/30 hover:border-warn/50 transition-all flex items-center justify-center active:scale-95 cursor-pointer shrink-0"
                       title="Renovar assinatura com créditos"
                     >
                       <CalendarPlus className="w-4 h-4" />
@@ -1860,7 +1854,7 @@ export const CustomersListing: React.FC = () => {
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); setEditTarget(c); }}
-                      className="p-2 rounded-[10px] bg-[#0b0d10] hover:bg-[#243041] text-gray-300 hover:text-white border border-[#243041] transition-all flex items-center justify-center active:scale-95 cursor-pointer shrink-0"
+                      className="p-2 rounded-[10px] bg-canvas hover:bg-hover text-fg hover:text-fg border border-line transition-all flex items-center justify-center active:scale-95 cursor-pointer shrink-0"
                       title="Editar dados cadastrais do cliente"
                     >
                       <Pencil className="w-4 h-4" />
@@ -1873,8 +1867,8 @@ export const CustomersListing: React.FC = () => {
                       disabled={blockingId === c.id}
                       className={`p-2 rounded-[10px] border transition-all flex items-center justify-center active:scale-95 cursor-pointer shrink-0 disabled:opacity-50 ${
                         (c.status === 'BLOCKED' || c.status === 'EXPIRED')
-                          ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border-rose-500/30'
-                          : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border-emerald-500/30'
+                          ? 'bg-danger/15 hover:bg-danger/25 text-danger border-danger/30'
+                          : 'bg-ok/15 hover:bg-ok/25 text-ok border-ok/30'
                       }`}
                       title={(c.status === 'BLOCKED' || c.status === 'EXPIRED') ? 'Clique para desbloquear e reativar cliente' : 'Clique para bloquear acesso do cliente'}
                     >
@@ -1897,20 +1891,20 @@ export const CustomersListing: React.FC = () => {
           {/* TABLE VIEW */}
           {/* TABLE VIEW */}
           {viewMode === 'table' && (
-            <div className="bg-[#14181f] border border-[#243041] rounded-[10px] overflow-visible relative">
+            <div className="bg-raised border border-line rounded-[10px] overflow-visible relative">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#243041] text-[#9aa8bc] text-[11px] uppercase tracking-wider bg-[#14181f]">
+                    <tr className="border-b border-line text-fg-muted text-[11px] uppercase tracking-wider bg-raised">
                       <th className="py-3 px-3 w-10 text-center">
                         <button
                           type="button"
                           onClick={handleSelectAllPaged}
-                          className="text-[#9aa8bc] hover:text-white transition-colors cursor-pointer"
+                          className="text-fg-muted hover:text-fg transition-colors cursor-pointer"
                           title="Selecionar todos os clientes desta página"
                         >
                           {paged.length > 0 && paged.every((c: any) => selectedCustomerIds.has(c.id)) ? (
-                            <CheckSquare className="w-4 h-4 text-emerald-400" />
+                            <CheckSquare className="w-4 h-4 text-ok" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
@@ -1922,16 +1916,16 @@ export const CustomersListing: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSortExpiryOrder(prev => prev === 'asc' ? 'desc' : prev === 'desc' ? null : 'asc')}
-                          className="flex items-center gap-1.5 hover:text-white transition-colors uppercase tracking-wider font-semibold cursor-pointer"
+                          className="flex items-center gap-1.5 hover:text-fg transition-colors uppercase tracking-wider font-semibold cursor-pointer"
                           title="Alternar ordenação por data de vencimento"
                         >
                           <span>Vencimento</span>
                           {sortExpiryOrder === 'asc' ? (
-                            <ArrowUp className="w-3.5 h-3.5 text-emerald-400" />
+                            <ArrowUp className="w-3.5 h-3.5 text-ok" />
                           ) : sortExpiryOrder === 'desc' ? (
-                            <ArrowDown className="w-3.5 h-3.5 text-amber-400" />
+                            <ArrowDown className="w-3.5 h-3.5 text-warn" />
                           ) : (
-                            <ArrowUpDown className="w-3 h-3 text-[#6b7a90]" />
+                            <ArrowUpDown className="w-3 h-3 text-fg-subtle" />
                           )}
                         </button>
                       </th>
@@ -1940,7 +1934,7 @@ export const CustomersListing: React.FC = () => {
                       <th className="py-3 px-4 font-semibold text-right">Ações Rápidas</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#243041]/60">
+                  <tbody className="divide-y divide-line/60">
                     {paged.map((c: any) => {
                       const isExp = isCustomerExpired(c);
                       const isSelected = selectedCustomerIds.has(c.id);
@@ -1948,17 +1942,17 @@ export const CustomersListing: React.FC = () => {
                       return (
                       <tr
                         key={c.id}
-                        className={`hover:bg-[#0b0d10]/50 transition-colors group ${isSelected ? 'bg-emerald-500/5' : ''}`}
+                        className={`hover:bg-canvas/50 transition-colors group ${isSelected ? 'bg-ok/5' : ''}`}
                         onClick={(e) => e.stopPropagation()}
                       >
                         <td className="py-3 px-3 text-center">
                           <button
                             type="button"
                             onClick={(e) => handleToggleSelectCustomer(c.id, e)}
-                            className="text-[#9aa8bc] hover:text-white transition-colors cursor-pointer"
+                            className="text-fg-muted hover:text-fg transition-colors cursor-pointer"
                           >
                             {isSelected ? (
-                              <CheckSquare className="w-4 h-4 text-emerald-400" />
+                              <CheckSquare className="w-4 h-4 text-ok" />
                             ) : (
                               <Square className="w-4 h-4" />
                             )}
@@ -1966,20 +1960,20 @@ export const CustomersListing: React.FC = () => {
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-white font-mono text-xs">{c.username}</span>
-                            <div className="inline-flex items-center gap-1 bg-[#0b0e14] border border-[#243041] px-1.5 py-0.5 rounded text-[11px] font-mono text-[#cbd5e1]">
+                            <span className="font-semibold text-fg font-mono text-xs">{c.username}</span>
+                            <div className="inline-flex items-center gap-1 bg-canvas border border-line px-1.5 py-0.5 rounded text-[11px] font-mono text-fg">
                               <span>{revealedPasswords[c.id] || '••••••••'}</span>
                               <button
                                 type="button"
                                 onClick={(e) => toggleRevealPassword(c, e)}
                                 disabled={revealingIds[c.id]}
-                                className="text-[#9aa8bc] hover:text-white transition-colors cursor-pointer p-0.5 ml-0.5"
+                                className="text-fg-muted hover:text-fg transition-colors cursor-pointer p-0.5 ml-0.5"
                                 title={revealedPasswords[c.id] ? "Ocultar senha" : "Ver senha sob demanda (Auditado)"}
                               >
                                 {revealingIds[c.id] ? (
-                                  <span className="w-2.5 h-2.5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin inline-block" />
+                                  <span className="w-2.5 h-2.5 border-2 border-ok border-t-transparent rounded-full animate-spin inline-block" />
                                 ) : revealedPasswords[c.id] ? (
-                                  <EyeOff className="w-3 h-3 text-amber-400" />
+                                  <EyeOff className="w-3 h-3 text-warn" />
                                 ) : (
                                   <Eye className="w-3 h-3" />
                                 )}
@@ -1990,62 +1984,62 @@ export const CustomersListing: React.FC = () => {
                               onClick={(e) => { e.stopPropagation(); setNotesTarget(c); }}
                               className={`px-2 py-0.5 rounded-md text-[10px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
                                 c.notes && c.notes.trim()
-                                  ? 'bg-[#1e293b] hover:bg-[#334155] text-[#cbd5e1] border border-[#334155]'
-                                  : 'bg-[#111827] hover:bg-[#1f2937] text-[#64748b] hover:text-[#94a3b8] border border-[#1f2937]'
+                                  ? 'bg-hover hover:bg-[#334155] text-fg border border-line-strong'
+                                  : 'bg-raised hover:bg-hover text-fg-subtle hover:text-fg-muted border border-line'
                               }`}
                               title={c.notes && c.notes.trim() ? "Ver notas internas e códigos" : "Adicionar notas"}
                             >
-                              <FileText className="w-3 h-3 text-[#64748b]" />
+                              <FileText className="w-3 h-3 text-fg-subtle" />
                               <span>{c.notes && c.notes.trim() ? 'Notas' : '+'}</span>
                             </button>
                             {/* IPTV Smart TV Badge */}
                             {Boolean(c.partnerApp?.mac || c.partner_app?.mac) && (
                               <span
-                                className="px-1.5 py-0.5 rounded text-[10px] font-bold inline-flex items-center gap-1 border bg-[#1e293b] text-[#93c5fd] border-[#334155]"
+                                className="px-1.5 py-0.5 rounded text-[10px] font-semibold inline-flex items-center gap-1 border bg-hover text-brand-fg border-line-strong"
                                 title={`App IPTV: ${(c.partnerApp || c.partner_app)?.appName || 'IBO Play'} - MAC: ${(c.partnerApp || c.partner_app)?.mac}`}
                               >
-                                <Tv2 className="w-2.5 h-2.5 text-blue-400" />
+                                <Tv2 className="w-2.5 h-2.5 text-brand" />
                                 <span>{(c.partnerApp || c.partner_app)?.appName || 'IPTV'}</span>
                                 <span className="font-mono text-[9px] opacity-75">{(c.partnerApp || c.partner_app)?.mac?.slice(-5)}</span>
                               </span>
                             )}
                           </div>
                           {c.name && c.name !== c.username && (
-                            <p className="text-[11px] text-[#9aa8bc] truncate">{c.name}</p>
+                            <p className="text-[11px] text-fg-muted truncate">{c.name}</p>
                           )}
                           {c.whatsapp && (
-                            <div className="text-[11px] text-[#22c55e] flex items-center gap-1 mt-0.5">
+                            <div className="text-[11px] text-ok flex items-center gap-1 mt-0.5">
                               <Phone className="w-3 h-3" /><span>{c.whatsapp}</span>
                             </div>
                           )}
                         </td>
                         <td className="py-3.5 px-4">{getStatusBadge(c.status, isExp)}</td>
-                        <td className="py-3.5 px-4 font-semibold text-white">
+                        <td className="py-3.5 px-4 font-semibold text-fg">
                           <div className="flex items-center gap-2">
                             <span>{c.expires_at}</span>
                             {getExpiryBadge(c)}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <span className={`px-2 py-0.5 rounded text-[11px] font-mono border inline-flex items-center gap-1.5 ${
+                          <span className={`px-2 py-0.5 rounded text-[11px] tabular-nums border inline-flex items-center gap-1.5 ${
                             Number(c.connections_count || 0) > 0
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 font-bold'
-                              : 'bg-[#0b0d10] text-[#9aa8bc] border-[#243041]'
+                              ? 'bg-ok/10 text-ok border-ok/30 font-semibold'
+                              : 'bg-canvas text-fg-muted border-line'
                           }`}>
                             {Number(c.connections_count || 0) > 0 && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 " />
+                              <span className="w-1.5 h-1.5 rounded-full bg-ok " />
                             )}
                             {c.connections_count}/{c.connections_max}
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
                           <div className="flex flex-col gap-0.5">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#e2e8f0]">
-                              <Tv className="w-3 h-3 text-[#3b82f6] shrink-0" />
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg">
+                              <Tv className="w-3 h-3 text-brand shrink-0" />
                               {c.package_name || c.package || 'Padrão'}
                             </span>
                             {(c.server_name || c.server) && (
-                              <span className="text-[10px] text-[#6b7a90] font-mono">
+                              <span className="text-[10px] text-fg-subtle tabular-nums">
                                 {c.server_name || c.server}
                               </span>
                             )}
@@ -2057,10 +2051,10 @@ export const CustomersListing: React.FC = () => {
                             <button
                               type="button"
                               onClick={(e) => handleCopyCredentials(c, e)}
-                              className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-[#cbd5e1] hover:text-white border border-[#374151] text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                              className="px-2.5 py-1 rounded-lg bg-raised hover:bg-hover text-fg hover:text-fg border border-line-strong text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                               title="Copiar dados de acesso completos"
                             >
-                              <Copy className="w-3 h-3 text-[#94a3b8]" />
+                              <Copy className="w-3 h-3 text-fg-muted" />
                               <span className="hidden sm:inline">Copiar</span>
                             </button>
 
@@ -2068,10 +2062,10 @@ export const CustomersListing: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setRenewTarget(c)}
-                              className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-amber-300 hover:text-amber-200 border border-[#374151] text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                              className="px-2.5 py-1 rounded-lg bg-raised hover:bg-hover text-warn hover:text-warn border border-line-strong text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                               title="Renovar assinatura com créditos"
                             >
-                              <CalendarPlus className="w-3 h-3 text-amber-400/80" />
+                              <CalendarPlus className="w-3 h-3 text-warn/80" />
                               <span className="hidden md:inline">Renovar</span>
                             </button>
 
@@ -2080,10 +2074,10 @@ export const CustomersListing: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setPartnerModalTarget({ customer: c })}
-                                className="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-[#60a5fa] hover:text-blue-200 border border-[#374151] text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                                className="px-2.5 py-1 rounded-lg bg-raised hover:bg-hover text-brand hover:text-brand border border-line-strong text-[11px] font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
                                 title="Enviar Playlist p/ TV ou Ativar App Parceiro"
                               >
-                                <Tv2 className="w-3 h-3 text-[#3b82f6]" />
+                                <Tv2 className="w-3 h-3 text-brand" />
                                 <span className="hidden lg:inline">TV / App</span>
                               </button>
                             )}
@@ -2092,7 +2086,7 @@ export const CustomersListing: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleOpenReminder(c)}
-                              className="px-2 py-1 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-[#22c55e] border border-[#374151] text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                              className="px-2 py-1 rounded-lg bg-raised hover:bg-hover text-ok border border-line-strong text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
                               title="Enviar aviso ou mensagem no WhatsApp"
                             >
                               <svg className="w-3 h-3 fill-current shrink-0" viewBox="0 0 24 24">
@@ -2104,7 +2098,7 @@ export const CustomersListing: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setEditTarget(c)}
-                              className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-[#94a3b8] hover:text-white border border-[#374151] transition-colors cursor-pointer shadow-xs"
+                              className="p-1.5 rounded-lg bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line-strong transition-colors cursor-pointer shadow-xs"
                               title="Editar cliente"
                             >
                               <Pencil className="w-3.5 h-3.5" />
@@ -2126,7 +2120,7 @@ export const CustomersListing: React.FC = () => {
                                   });
                                 }
                               }}
-                              className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#1f2937] text-[#94a3b8] hover:text-white border border-[#374151] transition-colors cursor-pointer shadow-xs"
+                              className="p-1.5 rounded-lg bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line-strong transition-colors cursor-pointer shadow-xs"
                               title="Mais opções"
                             >
                               <MoreVertical className="w-3.5 h-3.5" />
@@ -2143,19 +2137,19 @@ export const CustomersListing: React.FC = () => {
 
           {/* Floating Bulk Action Bar */}
           {selectedCustomerIds.size > 0 && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#14181f] border border-[#324155] rounded-[10px] px-4 py-2.5 shadow-2xl flex items-center gap-3 flex-wrap max-w-[95vw]">
-              <div className="text-xs text-white font-medium flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 "></span>
-                <span><strong className="text-white font-bold">{selectedCustomerIds.size}</strong> selecionado(s)</span>
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-raised border border-line-strong rounded-[10px] px-4 py-2.5 shadow-2xl flex items-center gap-3 flex-wrap max-w-[95vw]">
+              <div className="text-xs text-fg font-medium flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-ok "></span>
+                <span><strong className="text-fg font-semibold">{selectedCustomerIds.size}</strong> selecionado(s)</span>
               </div>
-              <div className="h-4 w-px bg-white/10 hidden sm:block" />
+              <div className="h-4 w-px bg-tint/10 hidden sm:block" />
               <div className="flex items-center gap-2 flex-wrap">
                 {/* 1. RENOVAR EM MASSA */}
                 <button
                   type="button"
                   onClick={() => setBulkRenewOpen(true)}
                   disabled={bulkActionLoading}
-                  className="px-3 py-1.5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   title="Renovar todos os clientes selecionados debitando créditos"
                 >
                   <CalendarPlus className="w-4 h-4" />
@@ -2167,7 +2161,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={() => setBulkCourtesyOpen(true)}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#e8edf5] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-fg border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   title="Adicionar dias de cortesia ou tolerância sem custo de créditos"
                 >
                   <CalendarClock className="w-3.5 h-3.5" />
@@ -2179,7 +2173,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={() => setBulkPackageOpen(true)}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#e8edf5] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-fg border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   title="Alterar pacote/bouquet de todos os clientes selecionados"
                 >
                   <Package className="w-3.5 h-3.5" />
@@ -2191,7 +2185,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={() => setBulkScreensOpen(true)}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#e8edf5] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-fg border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   title="Alterar limite de telas simultâneas de todos os clientes selecionados"
                 >
                   <Tv className="w-3.5 h-3.5" />
@@ -2203,7 +2197,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={() => setBulkPriceOpen(true)}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#e8edf5] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-fg border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                   title="Definir mensalidade em R$ de todos os clientes selecionados"
                 >
                   <DollarSign className="w-3.5 h-3.5" />
@@ -2214,7 +2208,7 @@ export const CustomersListing: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleBulkExportWhatsApp}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#22c55e] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-ok border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Copiar lista dos selecionados formatada para o WhatsApp"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -2224,21 +2218,21 @@ export const CustomersListing: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleBulkExportCsv}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-[#9aa8bc] border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-fg-muted border border-line text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Exportar arquivo CSV com os clientes selecionados"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">CSV</span>
                 </button>
 
-                <div className="h-4 w-px bg-white/10 hidden md:block" />
+                <div className="h-4 w-px bg-tint/10 hidden md:block" />
 
                 {/* 4. BLOQUEAR */}
                 <button
                   type="button"
                   onClick={handleBulkBlock}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#1a1f29] hover:bg-[#243041] text-amber-400 border border-[#243041] text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-raised hover:bg-hover text-warn border border-line text-xs font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Ban className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Bloquear</span>
@@ -2249,7 +2243,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={handleBulkUnblock}
                   disabled={bulkActionLoading}
-                  className="px-3 py-1.5 rounded-[10px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-3 py-1.5 rounded-[10px] bg-ok/20 hover:bg-ok/30 text-ok border border-ok/40 text-xs font-semibold flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Desbloquear</span>
@@ -2260,7 +2254,7 @@ export const CustomersListing: React.FC = () => {
                   type="button"
                   onClick={handleBulkDelete}
                   disabled={bulkActionLoading}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#ef4444] border border-[#ef4444]/30 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg bg-danger/15 hover:bg-danger/25 text-danger border border-danger/30 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Excluir</span>
@@ -2270,7 +2264,7 @@ export const CustomersListing: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedCustomerIds(new Set())}
-                  className="px-2.5 py-1.5 rounded-[10px] bg-[#202330] hover:bg-[#282C3D] text-gray-400 hover:text-white text-xs font-semibold transition-all cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-[10px] bg-hover hover:bg-hover text-fg-muted hover:text-fg text-xs font-semibold transition-all cursor-pointer"
                 >
                   Limpar
                 </button>
@@ -2280,8 +2274,8 @@ export const CustomersListing: React.FC = () => {
 
           {/* Global Toast */}
           {globalToast && (
-            <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-[#14181f] border border-emerald-500/40 text-white rounded-[10px] shadow-2xl animate-in fade-in slide-in-from-bottom-2">
-              <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-raised border border-ok/40 text-fg rounded-[10px] shadow-2xl animate-in fade-in slide-in-from-bottom-2">
+              <div className="w-6 h-6 rounded-lg bg-ok/20 text-ok flex items-center justify-center shrink-0">
                 <Check className="w-4 h-4 stroke-[3]" />
               </div>
               <span className="text-xs font-semibold">{globalToast}</span>
@@ -2294,17 +2288,17 @@ export const CustomersListing: React.FC = () => {
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg bg-[#14181f] border border-[#243041] text-[#9aa8bc] hover:text-white disabled:opacity-40 transition-all"
+                className="p-2 rounded-lg bg-raised border border-line text-fg-muted hover:text-fg disabled:opacity-40 transition-all"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs text-[#9aa8bc]">
-                Página <span className="text-white font-semibold">{page}</span> de <span className="text-white font-semibold">{totalPages}</span>
+              <span className="text-xs text-fg-muted">
+                Página <span className="text-fg font-semibold">{page}</span> de <span className="text-fg font-semibold">{totalPages}</span>
               </span>
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="p-2 rounded-lg bg-[#14181f] border border-[#243041] text-[#9aa8bc] hover:text-white disabled:opacity-40 transition-all"
+                className="p-2 rounded-lg bg-raised border border-line text-fg-muted hover:text-fg disabled:opacity-40 transition-all"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -2403,7 +2397,7 @@ export const CustomersListing: React.FC = () => {
             onClick={() => setMenuAnchor(null)}
           />
           <div
-            className="fixed z-[9999] w-56 bg-[#111827] border border-[#374151] rounded-xl shadow-2xl py-1 text-xs text-[#cbd5e1] font-sans animate-in fade-in zoom-in-95 duration-100"
+            className="fixed z-[9999] w-56 bg-raised border border-line-strong rounded-xl shadow-2xl py-1 text-xs text-fg font-sans animate-in fade-in zoom-in-95 duration-100"
             style={{
               top: `${Math.max(12, Math.min(menuAnchor.y + 4, window.innerHeight - 480))}px`,
               left: `${Math.max(16, menuAnchor.x - 224)}px`
@@ -2412,70 +2406,70 @@ export const CustomersListing: React.FC = () => {
           >
             <button
               onClick={() => { setDiagnosticTarget(menuAnchor.customer); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium border-b border-[#1f2937]"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium border-b border-line"
             >
-              <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Activity className="w-4 h-4 text-ok shrink-0" />
               <span>Diagnóstico de Linha</span>
             </button>
 
             <button
               onClick={() => { setPlaylistTarget(menuAnchor.customer); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <Tv className="w-4 h-4 text-blue-400 shrink-0" />
+              <Tv className="w-4 h-4 text-brand shrink-0" />
               <span>Detalhes / Dados de Acesso</span>
             </button>
 
             <button
               onClick={() => { setNotesTarget(menuAnchor.customer); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+              <KeyRound className="w-4 h-4 text-warn shrink-0" />
               <span>Acessos Remotos & Notas</span>
             </button>
 
-            <div className="my-1 border-t border-[#1f2937]" />
+            <div className="my-1 border-t border-line" />
 
             <button
               onClick={(e) => { handleCopyM3u(menuAnchor.customer, e); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <Copy className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Copy className="w-4 h-4 text-ok shrink-0" />
               <span>Copiar M3U Completa</span>
             </button>
 
             <button
               onClick={(e) => { handleCopyShortM3u(menuAnchor.customer, e); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <Copy className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Copy className="w-4 h-4 text-ok shrink-0" />
               <span>Copiar M3U Curta</span>
             </button>
 
-            <div className="my-1 border-t border-[#1f2937]" />
+            <div className="my-1 border-t border-line" />
 
             <button
               onClick={() => { setCourtesyTarget(menuAnchor.customer); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <Calendar className="w-4 h-4 text-blue-400 shrink-0" />
+              <Calendar className="w-4 h-4 text-brand shrink-0" />
               <span>Adicionar Cortesia / Dias</span>
             </button>
 
             <button
               onClick={() => { setPackageTarget(menuAnchor.customer); setMenuAnchor(null); }}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
-              <Package className="w-4 h-4 text-indigo-400 shrink-0" />
+              <Package className="w-4 h-4 text-brand shrink-0" />
               <span>Alterar Pacote / Lista</span>
             </button>
 
             {hasIbosolPlaylistPlugin && (
               <button
                 onClick={() => { setPartnerModalTarget({ customer: menuAnchor.customer, initialPlugin: 'ibosol-playlist' }); setMenuAnchor(null); }}
-                className="w-full px-3.5 py-2 text-xs text-[#93c5fd] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
+                className="w-full px-3.5 py-2 text-xs text-brand-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
               >
-                <Tv2 className="w-4 h-4 text-[#3b82f6] shrink-0" />
+                <Tv2 className="w-4 h-4 text-brand shrink-0" />
                 <span>Enviar Playlist p/ TV (IBOSOL)</span>
               </button>
             )}
@@ -2483,9 +2477,9 @@ export const CustomersListing: React.FC = () => {
             {hasGerenciaAppPlugin && (
               <button
                 onClick={() => { setPartnerModalTarget({ customer: menuAnchor.customer, initialPlugin: 'gerenciaapp' }); setMenuAnchor(null); }}
-                className="w-full px-3.5 py-2 text-xs text-emerald-300 hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
+                className="w-full px-3.5 py-2 text-xs text-ok hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
               >
-                <Tv2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Tv2 className="w-4 h-4 text-ok shrink-0" />
                 <span>Ativar App (GerenciaApp)</span>
               </button>
             )}
@@ -2493,14 +2487,14 @@ export const CustomersListing: React.FC = () => {
             {hasMaxPlayerPlugin && (
               <button
                 onClick={() => { setPartnerModalTarget({ customer: menuAnchor.customer, initialPlugin: 'maxplayer' }); setMenuAnchor(null); }}
-                className="w-full px-3.5 py-2 text-xs text-amber-300 hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
+                className="w-full px-3.5 py-2 text-xs text-warn hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left font-medium"
               >
-                <Tv2 className="w-4 h-4 text-amber-400 shrink-0" />
+                <Tv2 className="w-4 h-4 text-warn shrink-0" />
                 <span>Ativar Conta (Max Player)</span>
               </button>
             )}
 
-            <div className="my-1 border-t border-[#1f2937]" />
+            <div className="my-1 border-t border-line" />
 
             <button
               onClick={() => {
@@ -2509,9 +2503,9 @@ export const CustomersListing: React.FC = () => {
                 handleToggleBlock(target);
               }}
               disabled={blockingId === menuAnchor.customer.id}
-              className="w-full px-3.5 py-2 text-xs text-[#cbd5e1] hover:text-white hover:bg-[#1e293b] flex items-center gap-2.5 transition-colors cursor-pointer text-left disabled:opacity-50"
+              className="w-full px-3.5 py-2 text-xs text-fg hover:text-fg hover:bg-hover flex items-center gap-2.5 transition-colors cursor-pointer text-left disabled:opacity-50"
             >
-              <Ban className="w-4 h-4 text-amber-400 shrink-0" />
+              <Ban className="w-4 h-4 text-warn shrink-0" />
               <span>{(menuAnchor.customer.status === 'BLOCKED' || menuAnchor.customer.status === 'EXPIRED') ? 'Desbloquear e Reativar' : 'Bloquear Cliente'}</span>
             </button>
 
@@ -2521,7 +2515,7 @@ export const CustomersListing: React.FC = () => {
                 setMenuAnchor(null);
                 setDeleteConfirm(target);
               }}
-              className="w-full px-3.5 py-2 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+              className="w-full px-3.5 py-2 text-xs text-danger hover:text-danger hover:bg-danger/10 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
             >
               <Trash2 className="w-4 h-4 shrink-0" />
               <span>Excluir Cliente</span>

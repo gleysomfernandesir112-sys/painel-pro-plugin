@@ -296,25 +296,25 @@ export const AccountSettings: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-fg tracking-tight flex items-center gap-2">
             <User className="w-5 h-5" style={{ color: franchisePrimary }} />
             Minha Conta & Perfil
           </h1>
-          <p className="text-xs text-[#9aa8bc] mt-1">
+          <p className="text-xs text-fg-muted mt-1">
             Gerencie seus dados de acesso, nome público, alteração de senha e preferências de cobrança.
           </p>
         </div>
 
         {/* Status Pill */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className={`px-2.5 py-1 rounded-xl text-xs font-bold uppercase tracking-wider border ${
+          <span className={`px-2.5 py-1 rounded-xl text-xs font-semibold uppercase tracking-wider border ${
             isMaster
-              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-              : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+              ? 'bg-warn/15 text-warn border-warn/30'
+              : 'bg-ok/15 text-ok border-ok/25'
           }`}>
             {isMaster ? 'Master Geral' : 'Revendedor'}
           </span>
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold font-mono">
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-ok/10 border border-ok/30 text-ok text-xs font-semibold tabular-nums">
             <Wallet className="w-3.5 h-3.5" />
             <span>
               {profile.unlimited_credits || profile.creditos_ilimitados || profile.credits === 'ilimitado'
@@ -329,28 +329,28 @@ export const AccountSettings: React.FC = () => {
         {/* COLUNA 1: DADOS DO PERFIL & INFORMAÇÕES */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card: Dados Cadastrais */}
-          <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#1a1f29] pb-4">
+          <div className="bg-canvas border border-line rounded-2xl p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-[#14181f] border border-[#262833]">
-                  <User className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-raised border border-line">
+                  <User className="w-4 h-4 text-fg" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">Dados Pessoais & Cadastrais</h2>
-                  <p className="text-[11px] text-[#9aa8bc]">Informações exibidas para a sua rede e no painel</p>
+                  <h2 className="text-sm font-semibold text-fg">Dados Pessoais & Cadastrais</h2>
+                  <p className="text-[11px] text-fg-muted">Informações exibidas para a sua rede e no painel</p>
                 </div>
               </div>
             </div>
 
             {profileSuccess && (
-              <div className="p-3.5 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs text-emerald-400 flex items-center gap-2 animate-fade-in">
+              <div className="p-3.5 bg-ok/15 border border-ok/30 rounded-xl text-xs text-ok flex items-center gap-2 animate-fade-in">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{profileSuccess}</span>
               </div>
             )}
 
             {profileError && (
-              <div className="p-3.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-400 flex items-center gap-2 animate-fade-in">
+              <div className="p-3.5 bg-danger/15 border border-danger/30 rounded-xl text-xs text-danger flex items-center gap-2 animate-fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{profileError}</span>
               </div>
@@ -360,35 +360,35 @@ export const AccountSettings: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Usuário (Fixo) */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Nome de Usuário (Login)
                   </label>
                   <input
                     type="text"
                     value={profile.username}
                     disabled
-                    className="w-full bg-[#14181f] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-gray-300 font-mono font-bold cursor-not-allowed select-none opacity-80"
+                    className="w-full bg-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg font-mono font-semibold cursor-not-allowed select-none opacity-80"
                   />
-                  <span className="text-[10px] text-[#6b7a90] mt-1 block">O identificador de login é fixo no sistema.</span>
+                  <span className="text-[10px] text-fg-subtle mt-1 block">O identificador de login é fixo no sistema.</span>
                 </div>
 
                 {/* Cargo */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Tipo de Acesso / Nível
                   </label>
                   <input
                     type="text"
                     value={isMaster ? 'Administrador Master' : 'Revendedor Oficial'}
                     disabled
-                    className="w-full bg-[#14181f] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-amber-300 font-bold cursor-not-allowed select-none opacity-80"
+                    className="w-full bg-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-warn font-semibold cursor-not-allowed select-none opacity-80"
                   />
-                  <span className="text-[10px] text-[#6b7a90] mt-1 block">Hierarquia da sua conta no servidor.</span>
+                  <span className="text-[10px] text-fg-subtle mt-1 block">Hierarquia da sua conta no servidor.</span>
                 </div>
 
                 {/* Nome de Exibição (Editável) */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Nome de Exibição / Nome Completo
                   </label>
                   <input
@@ -396,13 +396,13 @@ export const AccountSettings: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Carlos Silva ou Minha Revenda"
-                    className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all"
+                    className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all"
                   />
                 </div>
 
                 {/* WhatsApp de Contato (Editável) */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     WhatsApp Comercial / Contato
                   </label>
                   <input
@@ -412,14 +412,14 @@ export const AccountSettings: React.FC = () => {
                     onPaste={(e) => handlePhoneInputPaste(e, setWhatsapp)}
                     onBlur={() => handlePhoneInputBlur(whatsapp, setWhatsapp)}
                     placeholder="Ex: (51) 99336-1718 ou 5551999998888"
-                    className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none transition-all font-mono"
+                    className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg placeholder-fg-subtle focus:outline-none transition-all font-mono"
                   />
                 </div>
               </div>
 
               {/* Link de Assinatura Clientes */}
-              <div className="pt-2 border-t border-[#1a1f29]">
-                <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+              <div className="pt-2 border-t border-line">
+                <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                   Seu Link de Cadastro / Assinatura de Clientes
                 </label>
                 <div className="flex items-center gap-2">
@@ -427,12 +427,12 @@ export const AccountSettings: React.FC = () => {
                     type="text"
                     readOnly
                     value={referralLink}
-                    className="w-full bg-[#14181f] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-[#3b82f6] font-mono select-all truncate"
+                    className="w-full bg-raised border border-line rounded-xl px-3.5 py-2.5 text-xs text-brand tabular-nums select-all truncate"
                   />
                   <button
                     type="button"
                     onClick={handleCopyReferral}
-                    className="px-4 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer active:scale-95"
+                    className="px-4 py-2.5 rounded-xl border font-semibold text-xs flex items-center gap-1.5 shrink-0 transition-all cursor-pointer active:scale-95"
                     style={{
                       backgroundColor: `${franchisePrimary}20`,
                       borderColor: `${franchisePrimary}50`,
@@ -444,7 +444,7 @@ export const AccountSettings: React.FC = () => {
                     <span>{copiedLink ? 'Copiado!' : 'Copiar'}</span>
                   </button>
                 </div>
-                <span className="text-[10px] text-[#6b7a90] mt-1 block">
+                <span className="text-[10px] text-fg-subtle mt-1 block">
                   Clientes que se cadastrarem através deste link serão vinculados à sua revenda.
                 </span>
               </div>
@@ -453,7 +453,7 @@ export const AccountSettings: React.FC = () => {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-md active:scale-95"
+                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-md active:scale-95"
                   style={{ backgroundColor: franchisePrimary }}
                 >
                   {savingProfile ? (
@@ -473,28 +473,28 @@ export const AccountSettings: React.FC = () => {
           </div>
 
           {/* Card: Alteração de Senha */}
-          <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#1a1f29] pb-4">
+          <div className="bg-canvas border border-line rounded-2xl p-5 sm:p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-amber-500/10 border border-amber-500/25">
-                  <KeyRound className="w-4 h-4 text-amber-400" />
+                <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-warn/10 border border-warn/25">
+                  <KeyRound className="w-4 h-4 text-warn" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-white">Alterar Senha de Acesso</h2>
-                  <p className="text-[11px] text-[#9aa8bc]">Mantenha sua conta protegida com uma senha forte</p>
+                  <h2 className="text-sm font-semibold text-fg">Alterar Senha de Acesso</h2>
+                  <p className="text-[11px] text-fg-muted">Mantenha sua conta protegida com uma senha forte</p>
                 </div>
               </div>
             </div>
 
             {passwordSuccess && (
-              <div className="p-3.5 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs text-emerald-400 flex items-center gap-2 animate-fade-in">
+              <div className="p-3.5 bg-ok/15 border border-ok/30 rounded-xl text-xs text-ok flex items-center gap-2 animate-fade-in">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{passwordSuccess}</span>
               </div>
             )}
 
             {passwordError && (
-              <div className="p-3.5 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-400 flex items-center gap-2 animate-fade-in">
+              <div className="p-3.5 bg-danger/15 border border-danger/30 rounded-xl text-xs text-danger flex items-center gap-2 animate-fade-in">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{passwordError}</span>
               </div>
@@ -504,7 +504,7 @@ export const AccountSettings: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Senha Atual */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Senha Atual
                   </label>
                   <div className="relative">
@@ -513,12 +513,12 @@ export const AccountSettings: React.FC = () => {
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Sua senha atual"
-                      className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none transition-all pr-10"
+                      className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg placeholder-fg-subtle focus:outline-none transition-all pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowCurrentPass(!showCurrentPass)}
-                      className="absolute right-3 top-2.5 text-[#6b7a90] hover:text-white transition-colors"
+                      className="absolute right-3 top-2.5 text-fg-subtle hover:text-fg transition-colors"
                       tabIndex={-1}
                     >
                       {showCurrentPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -528,7 +528,7 @@ export const AccountSettings: React.FC = () => {
 
                 {/* Nova Senha */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Nova Senha
                   </label>
                   <div className="relative">
@@ -537,12 +537,12 @@ export const AccountSettings: React.FC = () => {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Mínimo 3 caracteres"
-                      className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none transition-all pr-10"
+                      className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg placeholder-fg-subtle focus:outline-none transition-all pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPass(!showNewPass)}
-                      className="absolute right-3 top-2.5 text-[#6b7a90] hover:text-white transition-colors"
+                      className="absolute right-3 top-2.5 text-fg-subtle hover:text-fg transition-colors"
                       tabIndex={-1}
                     >
                       {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -552,7 +552,7 @@ export const AccountSettings: React.FC = () => {
 
                 {/* Confirmar Nova Senha */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+                  <label className="block text-xs font-semibold text-fg-muted mb-1.5">
                     Confirmar Nova Senha
                   </label>
                   <input
@@ -560,7 +560,7 @@ export const AccountSettings: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repita a nova senha"
-                    className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-[#6b7a90] focus:outline-none transition-all"
+                    className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-xs text-fg placeholder-fg-subtle focus:outline-none transition-all"
                   />
                 </div>
               </div>
@@ -569,7 +569,7 @@ export const AccountSettings: React.FC = () => {
                 <button
                   type="submit"
                   disabled={savingPassword || !newPassword}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-md active:scale-95"
+                  className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-warn hover:bg-warn/90 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-md active:scale-95"
                 >
                   {savingPassword ? (
                     <>
@@ -591,14 +591,14 @@ export const AccountSettings: React.FC = () => {
         {/* COLUNA 2: TEMPLATES WHATSAPP, PIX & ATALHOS DE SEGURANÇA */}
         <div className="space-y-6">
           {/* Card: Configuração de PIX e Modelos */}
-          <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 space-y-4">
-            <div className="flex items-center gap-2 border-b border-[#1a1f29] pb-3">
-              <DollarSign className="w-4 h-4 text-emerald-400" />
-              <h2 className="text-sm font-bold text-white">Recebimento PIX & Cobrança</h2>
+          <div className="bg-canvas border border-line rounded-2xl p-5 space-y-4">
+            <div className="flex items-center gap-2 border-b border-line pb-3">
+              <DollarSign className="w-4 h-4 text-ok" />
+              <h2 className="text-sm font-semibold text-fg">Recebimento PIX & Cobrança</h2>
             </div>
 
             {pixSuccess && (
-              <div className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs text-emerald-400 flex items-center gap-2 animate-fade-in">
+              <div className="p-3 bg-ok/15 border border-ok/30 rounded-xl text-xs text-ok flex items-center gap-2 animate-fade-in">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Preferências de PIX salvas!</span>
               </div>
@@ -606,7 +606,7 @@ export const AccountSettings: React.FC = () => {
 
             <form onSubmit={handleSavePix} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-[#9aa8bc] mb-1">
+                <label className="block text-xs font-medium text-fg-muted mb-1">
                   Chave PIX para Faturas
                 </label>
                 <input
@@ -614,12 +614,12 @@ export const AccountSettings: React.FC = () => {
                   value={pixKey}
                   onChange={(e) => setPixKey(e.target.value)}
                   placeholder="Ex: CPF, CNPJ, E-mail ou Telefone"
-                  className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] font-mono"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#9aa8bc] mb-1">
+                <label className="block text-xs font-medium text-fg-muted mb-1">
                   Nome do Titular da Conta PIX
                 </label>
                 <input
@@ -627,39 +627,39 @@ export const AccountSettings: React.FC = () => {
                   value={pixName}
                   onChange={(e) => setPixName(e.target.value)}
                   placeholder="Ex: João da Silva"
-                  className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div className="pt-2 space-y-3.5">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Nome da Marca (Área Cliente)</label>
-                    <input type="text" value={caBrand} onChange={(e) => setCaBrand(e.target.value)} placeholder="Ex: Minha TV" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+                    <label className="block text-xs font-medium text-fg-muted mb-1">Nome da Marca (Área Cliente)</label>
+                    <input type="text" value={caBrand} onChange={(e) => setCaBrand(e.target.value)} placeholder="Ex: Minha TV" className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg" />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Cidade PIX</label>
-                    <input type="text" value={caCity} onChange={(e) => setCaCity(e.target.value)} placeholder="SAO PAULO" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+                    <label className="block text-xs font-medium text-fg-muted mb-1">Cidade PIX</label>
+                    <input type="text" value={caCity} onChange={(e) => setCaCity(e.target.value)} placeholder="SAO PAULO" className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Plano 30 dias (R$)</label>
-                    <input type="number" step="0.01" min="1" value={caP30} onChange={(e) => setCaP30(e.target.value)} className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                    <label className="block text-xs font-medium text-fg-muted mb-1">Plano 30 dias (R$)</label>
+                    <input type="number" step="0.01" min="1" value={caP30} onChange={(e) => setCaP30(e.target.value)} className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono" />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Plano 90 dias (R$)</label>
-                    <input type="number" step="0.01" min="1" value={caP90} onChange={(e) => setCaP90(e.target.value)} className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                    <label className="block text-xs font-medium text-fg-muted mb-1">Plano 90 dias (R$)</label>
+                    <input type="number" step="0.01" min="1" value={caP90} onChange={(e) => setCaP90(e.target.value)} className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Access Token Mercado Pago (Opcional — PIX automático)</label>
-                  <input type="password" value={caMp} onChange={(e) => setCaMp(e.target.value)} placeholder="APP_USR-... (deixe vazio para PIX manual)" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                  <label className="block text-xs font-medium text-fg-muted mb-1">Access Token Mercado Pago (Opcional — PIX automático)</label>
+                  <input type="password" value={caMp} onChange={(e) => setCaMp(e.target.value)} placeholder="APP_USR-... (deixe vazio para PIX manual)" className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono" />
                 </div>
-                <div className="p-3 rounded-xl bg-[#0F1014] border border-[#243041] flex items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-canvas border border-line flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-white">Link Único da Área do Cliente</div>
-                    <div className="text-[11px] font-mono text-blue-400 truncate">{clientAreaLink}</div>
+                    <div className="text-[11px] font-semibold text-fg">Link Único da Área do Cliente</div>
+                    <div className="text-[11px] tabular-nums text-brand truncate">{clientAreaLink}</div>
                   </div>
                   <button
                     type="button"
@@ -668,20 +668,20 @@ export const AccountSettings: React.FC = () => {
                       setCaCopied(true);
                       setTimeout(() => setCaCopied(false), 2500);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-[#1e293b] text-xs font-semibold text-white shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-hover text-xs font-semibold text-fg shrink-0"
                   >
                     {caCopied ? 'Copiado!' : 'Copiar Link'}
                   </button>
                 </div>
                 <div>
-                <label className="block text-xs font-medium text-[#9aa8bc] mb-1">
+                <label className="block text-xs font-medium text-fg-muted mb-1">
                   Modelo de Notificação WhatsApp
                 </label>
                 <textarea
                   rows={4}
                   value={resellerTemplate}
                   onChange={(e) => setResellerTemplate(e.target.value)}
-                  className="w-full bg-[#0F1014] border border-[#243041] rounded-xl p-3 text-[11px] text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] font-mono leading-relaxed resize-none"
+                  className="w-full bg-canvas border border-line rounded-xl p-3 text-[11px] text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono leading-relaxed resize-none"
                 />
                 </div>
               </div>
@@ -689,7 +689,7 @@ export const AccountSettings: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingPix}
-                className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md active:scale-95"
+                className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-ok/90 hover:bg-ok transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Salvar Dados de Cobrança</span>
@@ -698,36 +698,36 @@ export const AccountSettings: React.FC = () => {
           </div>
 
           {/* Card: Central de Segurança & Sessões */}
-          <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-cyan-400" />
+          <div className="bg-canvas border border-line rounded-2xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-brand" />
               Segurança & Auditoria
             </h2>
-            <p className="text-[11px] text-[#9aa8bc] leading-relaxed">
+            <p className="text-[11px] text-fg-muted leading-relaxed">
               Monitore os acessos simultâneos e gerencie as chaves de verificação em duas etapas (2FA).
             </p>
 
             <div className="space-y-2 pt-2">
               <Link
                 to="/account-security"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#14181f] hover:bg-[#243041] border border-[#262833] text-xs font-semibold text-white flex items-center justify-between transition-all group"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-raised hover:bg-hover border border-line text-xs font-semibold text-fg flex items-center justify-between transition-all group"
               >
                 <span className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand" />
                   Segurança da Conta & 2FA
                 </span>
-                <span className="text-[11px] text-[#9aa8bc] group-hover:translate-x-0.5 transition-transform">➔</span>
+                <span className="text-[11px] text-fg-muted group-hover:translate-x-0.5 transition-transform">➔</span>
               </Link>
 
               <Link
                 to="/active-sessions"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#14181f] hover:bg-[#243041] border border-[#262833] text-xs font-semibold text-white flex items-center justify-between transition-all group"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-raised hover:bg-hover border border-line text-xs font-semibold text-fg flex items-center justify-between transition-all group"
               >
                 <span className="flex items-center gap-2">
-                  <Smartphone className="w-3.5 h-3.5 text-amber-400" />
+                  <Smartphone className="w-3.5 h-3.5 text-warn" />
                   Sessões Ativas & Conexões
                 </span>
-                <span className="text-[11px] text-[#9aa8bc] group-hover:translate-x-0.5 transition-transform">➔</span>
+                <span className="text-[11px] text-fg-muted group-hover:translate-x-0.5 transition-transform">➔</span>
               </Link>
             </div>
           </div>
@@ -735,32 +735,32 @@ export const AccountSettings: React.FC = () => {
       </div>
 
       {isMaster && (
-        <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 space-y-4">
+        <div className="bg-canvas border border-line rounded-2xl p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-white">Apps da Área do Cliente (Apenas Admin)</h3>
-            <p className="text-xs text-[#6b7a90]">
+            <h3 className="text-sm font-semibold text-fg">Apps da Área do Cliente (Apenas Admin)</h3>
+            <p className="text-xs text-fg-subtle">
               Cadastre aqui os aplicativos que aparecerão para os clientes de todos os revendedores na Área do Cliente.
             </p>
           </div>
           <form onSubmit={addCaApp} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <input required placeholder="Nome do App" value={appName} onChange={(e) => setAppName(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
-            <input placeholder="Plataforma (ex: Android)" value={appPlat} onChange={(e) => setAppPlat(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
-            <input placeholder="Código Downloader" value={appCode} onChange={(e) => setAppCode(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
-            <input placeholder="Link de Download (URL)" value={appUrl} onChange={(e) => setAppUrl(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
-            <button type="submit" disabled={appBusy} className="px-3 py-2 rounded-xl bg-[#3b82f6] text-xs font-bold text-white disabled:opacity-50">
+            <input required placeholder="Nome do App" value={appName} onChange={(e) => setAppName(e.target.value)} className="bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg" />
+            <input placeholder="Plataforma (ex: Android)" value={appPlat} onChange={(e) => setAppPlat(e.target.value)} className="bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg" />
+            <input placeholder="Código Downloader" value={appCode} onChange={(e) => setAppCode(e.target.value)} className="bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono" />
+            <input placeholder="Link de Download (URL)" value={appUrl} onChange={(e) => setAppUrl(e.target.value)} className="bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg" />
+            <button type="submit" disabled={appBusy} className="px-3 py-2 rounded-xl bg-brand text-xs font-semibold text-white disabled:opacity-50">
               {appBusy ? 'Salvando...' : '+ Adicionar App'}
             </button>
           </form>
           {caApps.length > 0 && (
-            <div className="divide-y divide-[#1a1f29]">
+            <div className="divide-y divide-line">
               {caApps.map((a) => (
                 <div key={a.id} className="py-2 flex items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="font-bold text-white">{a.name}</span>{' '}
-                    <span className="text-[#6b7a90]">{`(${a.platform})`}</span>
-                    {a.downloader_code && <span className="ml-2 font-mono text-emerald-400">Cód: {a.downloader_code}</span>}
+                    <span className="font-semibold text-fg">{a.name}</span>{' '}
+                    <span className="text-fg-subtle">{`(${a.platform})`}</span>
+                    {a.downloader_code && <span className="ml-2 tabular-nums text-ok">Cód: {a.downloader_code}</span>}
                   </div>
-                  <button type="button" onClick={() => delCaApp(a.id)} className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 text-[11px]">
+                  <button type="button" onClick={() => delCaApp(a.id)} className="px-2.5 py-1 rounded-lg bg-danger/15 text-danger text-[11px]">
                     Remover
                   </button>
                 </div>

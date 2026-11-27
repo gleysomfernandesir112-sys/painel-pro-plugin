@@ -1,43 +1,140 @@
 @import "tailwindcss";
 
+/* ───────────────────────────────────────────────────────────────────────────
+   Painel PRO · tokens de interface
+   Toda a UI lê estes tokens. Os temas de franquia só trocam --theme-*;
+   superfícies, linhas e textos derivam deles (inclusive no modo claro).
+   ─────────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --theme-primary: #009EF7;
   --theme-primary-hover: #0086D1;
   --theme-accent: #50CD89;
   --logo-gradient-from: #E91E63;
   --logo-gradient-to: #9C27B0;
-  --theme-bg: #0F1014;
-  --theme-card: #14151C;
-  --theme-sidebar: #111217;
+  --theme-bg: #0b0d11;
+  --theme-card: #12151b;
+  --theme-sidebar: #0e1015;
+
+  --ui-canvas: var(--theme-bg);
+  --ui-sidebar: var(--theme-sidebar);
+  --ui-panel: var(--theme-card);
+  --ui-raised: color-mix(in oklab, var(--ui-panel) 95%, white);
+  --ui-hover: color-mix(in oklab, var(--ui-panel) 90%, white);
+  --ui-line: color-mix(in oklab, var(--ui-panel) 90%, white);
+  --ui-line-strong: color-mix(in oklab, var(--ui-panel) 81%, white);
+  --ui-fg: #e7eaf0;
+  --ui-tint: #ffffff;
+  --ui-fg-muted: #9ba3b1;
+  --ui-fg-subtle: #7a8292;
+  --ui-brand: var(--theme-primary);
+  --ui-brand-hover: var(--theme-primary-hover);
+  --ui-brand-fg: color-mix(in oklab, var(--ui-brand) 55%, white);
+  --ui-ok: #2fbf71;
+  --ui-warn: #e5a50a;
+  --ui-danger: #e5484d;
+  color-scheme: dark;
 }
 
-@theme {
-  --color-sigma-bg: #0F1014;
-  --color-sigma-card: #1E1E2D;
-  --color-sigma-cardHover: #232336;
-  --color-sigma-border: #2B2B40;
-  --color-sigma-darker: #151521;
-  --color-sigma-primary: #009EF7;
-  --color-sigma-primaryHover: #0086D1;
-  --color-sigma-success: #50CD89;
-  --color-sigma-warning: #FFC700;
-  --color-sigma-danger: #F1416C;
+/* Modo claro (Sigma claro, Xtream clássico claro, Minimalista) */
+html:is(.theme-xtream-classic, .theme-default).mode-light,
+html.theme-minimalist-light {
+  --ui-raised: color-mix(in oklab, var(--ui-panel) 97%, #0f172a);
+  --ui-hover: color-mix(in oklab, var(--ui-panel) 94%, #0f172a);
+  --ui-line: color-mix(in oklab, var(--ui-panel) 90%, #0f172a);
+  --ui-line-strong: color-mix(in oklab, var(--ui-panel) 82%, #0f172a);
+  --ui-fg: #0f172a;
+  --ui-tint: #0f172a;
+  --ui-fg-muted: #475569;
+  --ui-fg-subtle: #64748b;
+  --ui-brand-fg: color-mix(in oklab, var(--ui-brand) 80%, black);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --color-canvas: var(--ui-canvas);
+  --color-sidebar: var(--ui-sidebar);
+  --color-panel: var(--ui-panel);
+  --color-raised: var(--ui-raised);
+  --color-hover: var(--ui-hover);
+  --color-line: var(--ui-line);
+  --color-line-strong: var(--ui-line-strong);
+  --color-fg: var(--ui-fg);
+  --color-tint: var(--ui-tint);
+  --color-fg-muted: var(--ui-fg-muted);
+  --color-fg-subtle: var(--ui-fg-subtle);
+  --color-brand: var(--ui-brand);
+  --color-brand-hover: var(--ui-brand-hover);
+  --color-brand-fg: var(--ui-brand-fg);
+  --color-ok: var(--ui-ok);
+  --color-warn: var(--ui-warn);
+  --color-danger: var(--ui-danger);
+
+  /* compat: nomes antigos */
+  --color-sigma-bg: var(--ui-canvas);
+  --color-sigma-card: var(--ui-panel);
+  --color-sigma-cardHover: var(--ui-hover);
+  --color-sigma-border: var(--ui-line);
+  --color-sigma-darker: var(--ui-canvas);
+  --color-sigma-primary: var(--ui-brand);
+  --color-sigma-primaryHover: var(--ui-brand-hover);
+  --color-sigma-success: var(--ui-ok);
+  --color-sigma-warning: var(--ui-warn);
+  --color-sigma-danger: var(--ui-danger);
   --color-sigma-info: #7239EA;
   --color-sigma-cyan: #00D2FF;
-  --color-sigma-text: #FFFFFF;
-  --color-sigma-textMuted: #92929F;
-  --color-sigma-textSub: #6D6D80;
+  --color-sigma-text: var(--ui-fg);
+  --color-sigma-textMuted: var(--ui-fg-muted);
+  --color-sigma-textSub: var(--ui-fg-subtle);
+
+  /* cantos mais contidos e consistentes */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+
+  /* sombras discretas, com deslocamento real */
+  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.12);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.18);
+  --shadow-md: 0 2px 6px -1px rgb(0 0 0 / 0.22);
+  --shadow-lg: 0 8px 20px -6px rgb(0 0 0 / 0.35);
+  --shadow-xl: 0 14px 32px -10px rgb(0 0 0 / 0.45);
+  --shadow-2xl: 0 24px 56px -16px rgb(0 0 0 / 0.55);
 }
 
 body {
-  background-color: var(--theme-bg, #0F1014);
-  color: #FFFFFF;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ui-canvas);
+  color: var(--ui-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Superfícies do navegador */
+::selection { background: color-mix(in oklab, var(--ui-brand) 35%, transparent); color: inherit; }
+input, textarea { caret-color: var(--ui-brand); }
+:focus-visible { outline: 2px solid color-mix(in oklab, var(--ui-brand) 70%, transparent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+table, td, th, .tabular { font-variant-numeric: tabular-nums; }
+a { text-underline-offset: 3px; }
+button:disabled { cursor: not-allowed; }
 
 /* Dynamic theme classes that respond to franchise configuration */
 .bg-theme-primary {
@@ -93,15 +190,16 @@ body {
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #111217;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232530;
+  background: var(--ui-line-strong);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-primary, #009EF7);
+  background: var(--ui-fg-subtle);
 }
+* { scrollbar-color: var(--ui-line-strong) transparent; scrollbar-width: thin; }
 
 /* Mobile utilities */
 .scrollbar-none::-webkit-scrollbar {

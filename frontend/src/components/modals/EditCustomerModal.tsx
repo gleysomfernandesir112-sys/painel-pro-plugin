@@ -182,22 +182,22 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 select-none animate-fade-in">
-      <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-scale-up">
+      <div className="bg-canvas border border-line rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-scale-up">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#1a1f29] flex items-center justify-between shrink-0 bg-[#11151c]">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between shrink-0 bg-panel">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#3b82f6]/15 flex items-center justify-center text-[#3b82f6]">
+            <div className="w-8 h-8 rounded-lg bg-brand/15 flex items-center justify-center text-brand">
               <UserCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-white font-bold text-sm">Editar Cliente</h3>
-              <p className="text-[11px] text-[#9aa8bc]">Atualize as credenciais e configurações da conta</p>
+              <h3 className="text-fg font-semibold text-sm">Editar Cliente</h3>
+              <p className="text-[11px] text-fg-muted">Atualize as credenciais e configurações da conta</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#9aa8bc] hover:text-white p-1 rounded-lg hover:bg-[#14181f] transition-colors cursor-pointer"
+            className="text-fg-muted hover:text-fg p-1 rounded-lg hover:bg-raised transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -206,12 +206,12 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
         {/* Content */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           {/* Customer Badge */}
-          <div className="bg-[#14181f] border border-[#243041] p-3 rounded-xl flex items-center justify-between text-xs">
+          <div className="bg-raised border border-line p-3 rounded-xl flex items-center justify-between text-xs">
             <div>
-              <div className="text-[11px] text-[#9aa8bc]">Usuário do Cliente</div>
-              <div className="text-white font-mono font-bold text-sm">{customer.username}</div>
+              <div className="text-[11px] text-fg-muted">Usuário do Cliente</div>
+              <div className="text-fg font-mono font-semibold text-sm">{customer.username}</div>
             </div>
-            <span className="px-2.5 py-1 rounded bg-[#3b82f6]/15 text-[#3b82f6] text-[10px] font-bold border border-[#3b82f6]/30 uppercase">
+            <span className="px-2.5 py-1 rounded bg-brand/15 text-brand text-[10px] font-semibold border border-brand/30 uppercase">
               {customer.status}
             </span>
           </div>
@@ -222,23 +222,23 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
             const currentAppName = ((customer as any).partnerApp || (customer as any).partner_app)?.appName || 'IBO Player';
             const appId = 13; // Suporta catálogo ou padrão
             return (
-              <div className="bg-[#0b101b] border border-blue-500/30 p-3.5 rounded-xl text-xs space-y-3 animate-fade-in">
+              <div className="bg-panel border border-brand/30 p-3.5 rounded-xl text-xs space-y-3 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Tv className="w-4 h-4 text-blue-400 shrink-0" />
+                    <Tv className="w-4 h-4 text-brand shrink-0" />
                     <div>
-                      <span className="text-white font-semibold block">
+                      <span className="text-fg font-semibold block">
                         {currentAppName}
                       </span>
-                      <span className="text-[#9ca3af] text-[11px] font-mono block">
-                        MAC Atual: <strong className="text-white">{currentMac}</strong>
+                      <span className="text-fg-muted text-[11px] font-mono block">
+                        MAC Atual: <strong className="text-fg">{currentMac}</strong>
                       </span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowSwitchForm(!showSwitchForm)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[11px] font-semibold transition-colors"
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand/20 hover:bg-brand/30 text-brand border border-brand/30 text-[11px] font-semibold transition-colors"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" />
                     Migrar MAC
@@ -246,8 +246,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                 </div>
 
                 {showSwitchForm && (
-                  <div className="pt-2 border-t border-[#1e2736] space-y-2">
-                    <p className="text-[11px] text-gray-400">
+                  <div className="pt-2 border-t border-line space-y-2">
+                    <p className="text-[11px] text-fg-muted">
                       Transfira a anuidade e as listas deste cliente para um aparelho novo sem custos adicionais:
                     </p>
                     <div className="flex gap-2">
@@ -256,13 +256,13 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                         placeholder="Novo MAC (ex: 00:1A:79:XX:YY:ZZ)"
                         value={newMacInput}
                         onChange={(e) => setNewMacInput(e.target.value)}
-                        className="flex-1 bg-[#121720] border border-[#2b3547] rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 font-mono focus:outline-none focus:border-blue-500"
+                        className="flex-1 bg-raised border border-line rounded-lg px-3 py-1.5 text-xs text-fg placeholder-gray-500 font-mono focus:outline-none focus:border-brand"
                       />
                       <button
                         type="button"
                         disabled={switchingMac || !newMacInput.trim()}
                         onClick={() => handlePerformSwitchMac(currentMac, appId)}
-                        className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 transition-colors"
+                        className="bg-brand/90 hover:bg-brand disabled:opacity-50 text-white font-semibold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 transition-colors"
                       >
                         {switchingMac ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Confirmar'}
                       </button>
@@ -273,8 +273,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                 {switchMacMsg && (
                   <div className={`p-2 rounded-lg text-[11px] flex items-center gap-1.5 ${
                     switchMacMsg?.type === 'success'
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                      : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      ? 'bg-ok/10 text-ok border border-ok/20'
+                      : 'bg-danger/10 text-danger border border-danger/20'
                   }`}>
                     {switchMacMsg?.type === 'success' ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
                     {switchMacMsg?.text}
@@ -286,7 +286,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
           {/* Nome de Exibição */}
           <div>
-            <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">
+            <label className="block text-xs font-semibold text-fg-muted mb-1.5">
               Nome do Cliente
             </label>
             <input
@@ -294,15 +294,15 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex.: João Silva"
-              className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all"
+              className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all"
             />
           </div>
 
           {/* Redefinir Senha */}
           <div>
-            <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center justify-between">
+            <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center justify-between">
               <span>Nova Senha</span>
-              <span className="text-[10px] text-[#6b7a90] font-normal">Deixe em branco para manter a atual</span>
+              <span className="text-[10px] text-fg-subtle font-normal">Deixe em branco para manter a atual</span>
             </label>
             <div className="relative">
               <input
@@ -310,12 +310,12 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Digite a nova senha se desejar alterar"
-                className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all pr-10 font-mono"
+                className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all pr-10 font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7a90] hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -325,8 +325,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
           {/* WhatsApp & Telas em 2 Colunas */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-[#22c55e]" />
+              <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center gap-1">
+                <Phone className="w-3.5 h-3.5 text-ok" />
                 <span>WhatsApp</span>
               </label>
               <input
@@ -336,17 +336,17 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                 onPaste={(e) => handlePhoneInputPaste(e, setWhatsapp)}
                 onBlur={() => handlePhoneInputBlur(whatsapp, setWhatsapp)}
                 placeholder="Ex: (51) 99336-1718 ou 5551999998888"
-                className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all font-mono"
+                className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1">
-                  <Tv className="w-3.5 h-3.5 text-[#3b82f6]" />
+                  <Tv className="w-3.5 h-3.5 text-brand" />
                   <span>Conexões Simultâneas (Telas)</span>
                 </span>
-                <span className="text-[10px] text-[#3b82f6] font-mono">
+                <span className="text-[10px] text-brand tabular-nums">
                   Máx: {maxAllowedScreens}
                 </span>
               </label>
@@ -359,9 +359,9 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                   const v = parseInt(e.target.value, 10);
                   if (!isNaN(v)) setConnections(Math.min(maxAllowedScreens, Math.max(1, v)));
                 }}
-                className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white focus:outline-none focus:border-[#3b82f6] transition-all font-mono"
+                className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg focus:outline-none focus:border-brand transition-all font-mono"
               />
-              <p className="text-[10px] text-[#6b7a90] mt-1">
+              <p className="text-[10px] text-fg-subtle mt-1">
                 {isMaster ? 'Admin: permitido de 1 até 9999 telas.' : 'Revenda: permitido de 1 até 5 telas.'}
               </p>
             </div>
@@ -370,7 +370,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
           {/* Servidor */}
           {srvList.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">Servidor</label>
+              <label className="block text-xs font-semibold text-fg-muted mb-1.5">Servidor</label>
               <select
                 value={serverId}
                 onChange={(ev) => {
@@ -379,7 +379,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                   const bqMatch = (storeBouquets as any[]).find((b) => String(b.server_id || '') === nextSrv);
                   if (bqMatch) setSelectedBouquet(String(bqMatch.id));
                 }}
-                className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white focus:outline-none focus:border-[#3b82f6]"
+                className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg focus:outline-none focus:border-brand"
               >
                 {!serverId && <option value="">Selecionar servidor...</option>}
                 {srvList.map((sv: any) => (
@@ -391,23 +391,23 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
           {/* Servidor fixo / "Trocar só para" (só admin) */}
           {isMaster && srvList.length > 0 && (
-            <div className="p-3 rounded-xl border border-[#243041] bg-[#0b0d10] space-y-2">
+            <div className="p-3 rounded-xl border border-line bg-canvas space-y-2">
               <label className="flex items-center justify-between gap-3 cursor-pointer text-xs">
                 <span className="flex flex-col">
-                  <span className="font-semibold text-[#e8edf5]">Servidor fixo</span>
-                  <span className="text-[10px] text-[#6b7a90]">Nunca trocar este cliente de Servidor, mesmo lotado.</span>
+                  <span className="font-semibold text-fg">Servidor fixo</span>
+                  <span className="text-[10px] text-fg-subtle">Nunca trocar este cliente de Servidor, mesmo lotado.</span>
                 </span>
                 <input
                   type="checkbox"
                   checked={serverLock}
                   onChange={(ev) => setServerLock(ev.target.checked)}
-                  className="w-4 h-4 accent-[#3b82f6] cursor-pointer"
+                  className="w-4 h-4 accent-brand cursor-pointer"
                 />
               </label>
               {!serverLock && (
-                <div className="pt-2 border-t border-[#243041] space-y-1.5">
-                  <div className="text-[11px] font-semibold text-[#9aa8bc]">Trocar só para</div>
-                  <div className="text-[10px] text-[#6b7a90]">Nenhum marcado = qualquer Servidor compatível.</div>
+                <div className="pt-2 border-t border-line space-y-1.5">
+                  <div className="text-[11px] font-semibold text-fg-muted">Trocar só para</div>
+                  <div className="text-[10px] text-fg-subtle">Nenhum marcado = qualquer Servidor compatível.</div>
                   <div className="flex flex-wrap gap-1.5">
                     {(srvList as any[])
                       .filter((sv) => String(sv.id) !== String(serverId || '') && !sv.merged_into_server_id)
@@ -418,7 +418,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                             key={sv.id}
                             type="button"
                             onClick={() => setBalanceServerIds((prev) => (on ? prev.filter((x) => x !== String(sv.id)) : [...prev, String(sv.id)]))}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] border transition-all ${on ? 'bg-[#3b82f6]/15 border-[#3b82f6] text-white' : 'bg-[#14181f] border-[#243041] text-[#9aa8bc] hover:text-white'}`}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] border transition-all ${on ? 'bg-brand/15 border-brand text-fg' : 'bg-raised border-line text-fg-muted hover:text-fg'}`}
                           >
                             {sv.name}
                           </button>
@@ -432,10 +432,10 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
           {/* Ajustar validade (só admin) */}
           {isMaster && (
-            <div className="p-3 rounded-xl border border-[#243041] bg-[#14181f]/60 space-y-2">
+            <div className="p-3 rounded-xl border border-line bg-raised/60 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#9aa8bc]">Ajustar Validade (dias)</span>
-                <span className="text-[11px] text-[#6b7a90] font-mono">Atual: {(customer as any).vencimento || '-'}</span>
+                <span className="font-semibold text-fg-muted">Ajustar Validade (dias)</span>
+                <span className="text-[11px] text-fg-subtle font-mono">Atual: {(customer as any).vencimento || '-'}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {([[-15, '-15d'], [-5, '-5d'], [-1, '-1d'], [1, '+1d'], [5, '+5d'], [15, '+15d'], [30, '+30d']] as [number, string][]).map(([dVal, dLbl]) => (
@@ -443,7 +443,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                     key={dLbl}
                     type="button"
                     onClick={() => setAdjustDays((prev) => Number(prev || 0) + dVal)}
-                    className={`px-2 py-1 rounded-lg border text-[11px] font-mono cursor-pointer ${dVal < 0 ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'}`}
+                    className={`px-2 py-1 rounded-lg border text-[11px] tabular-nums cursor-pointer ${dVal < 0 ? 'border-danger/30 bg-danger/10 text-danger hover:bg-danger/20' : 'border-ok/30 bg-ok/10 text-ok hover:bg-ok/20'}`}
                   >
                     {dLbl}
                   </button>
@@ -454,9 +454,9 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                   type="number"
                   value={adjustDays}
                   onChange={(ev) => setAdjustDays(parseInt(ev.target.value || '0', 10) || 0)}
-                  className="w-28 px-3 py-1.5 bg-[#0b0d10] border border-[#243041] rounded-lg text-xs text-white font-mono focus:outline-none focus:border-[#3b82f6]"
+                  className="w-28 px-3 py-1.5 bg-canvas border border-line rounded-lg text-xs text-fg font-mono focus:outline-none focus:border-brand"
                 />
-                <span className="text-[11px] text-[#6b7a90]">
+                <span className="text-[11px] text-fg-subtle">
                   {adjustDays === 0 ? 'Sem alteração (não altera créditos)' : adjustDays > 0 ? `+${adjustDays} dia(s) sem gastar créditos` : `${adjustDays} dia(s) sem devolver créditos`}
                 </span>
               </div>
@@ -465,8 +465,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
           {/* Pacote / Bouquet */}
           <div>
-            <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-[#f59e0b]" />
+            <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5 text-warn" />
               <span>Pacote de Conteúdo (Bouquet)</span>
             </label>
             <div className="space-y-1.5">
@@ -476,16 +476,16 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
                   onClick={() => setSelectedBouquet(pkg.id)}
                   className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
                     selectedBouquet === pkg.id
-                      ? 'bg-[#3b82f6]/10 border-[#3b82f6] text-white'
-                      : 'bg-[#0b0d10] border-[#243041] text-[#9aa8bc] hover:text-white hover:bg-[#14181f]'
+                      ? 'bg-brand/10 border-brand text-fg'
+                      : 'bg-canvas border-line text-fg-muted hover:text-fg hover:bg-raised'
                   }`}
                 >
                   <div className="text-xs font-semibold">{pkg.nome}</div>
                   <div
                     className={`w-4 h-4 rounded-full border flex items-center justify-center ${
                       selectedBouquet === pkg.id
-                        ? 'border-[#3b82f6] bg-[#3b82f6] text-white'
-                        : 'border-[#243041]'
+                        ? 'border-brand bg-brand/10 text-fg'
+                        : 'border-line'
                     }`}
                   >
                     {selectedBouquet === pkg.id && <Check className="w-3 h-3" />}
@@ -497,8 +497,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
 
           {/* Notas Internas */}
           <div>
-            <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5 text-[#9aa8bc]" />
+            <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center gap-1">
+              <FileText className="w-3.5 h-3.5 text-fg-muted" />
               <span>Observações / Notas Internas</span>
             </label>
             <textarea
@@ -506,14 +506,14 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex.: Dispositivo Smart TV na sala, preferência por canais de esporte..."
-              className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all resize-none"
+              className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all resize-none"
             />
           </div>
 
           {/* Valor de Assinatura */}
           <div>
-            <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center gap-1">
-              <DollarSign className="w-3.5 h-3.5 text-[#22c55e]" />
+            <label className="block text-xs font-semibold text-fg-muted mb-1.5 flex items-center gap-1">
+              <DollarSign className="w-3.5 h-3.5 text-ok" />
               <span>Valor da Assinatura (R$)</span>
             </label>
             <input
@@ -523,9 +523,9 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
               value={subscriptionValue}
               onChange={(e) => setSubscriptionValue(Number(e.target.value))}
               placeholder="0.00"
-              className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] transition-all font-mono"
+              className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all font-mono"
             />
-            <p className="text-[10px] text-[#6b7a90] mt-1">Valor mensal que este cliente paga. Usado no cálculo de receita.</p>
+            <p className="text-[10px] text-fg-subtle mt-1">Valor mensal que este cliente paga. Usado no cálculo de receita.</p>
           </div>
 
           {/* Feedback message */}
@@ -533,8 +533,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
             <div
               className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                 statusMsg.success
-                  ? 'bg-[#22c55e]/15 border border-[#22c55e]/30 text-[#22c55e]'
-                  : 'bg-[#ef4444]/15 border border-[#ef4444]/30 text-[#ef4444]'
+                  ? 'bg-ok/15 border border-ok/30 text-ok'
+                  : 'bg-danger/15 border border-danger/30 text-danger'
               }`}
             >
               {statusMsg.success ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -543,18 +543,18 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#1a1f29]">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#9aa8bc] hover:text-white bg-[#14181f] hover:bg-[#243041] transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-fg-muted hover:text-fg bg-raised hover:bg-hover transition-all cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#3b82f6] hover:bg-[#2563eb] shadow-md shadow-blue-500/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand shadow-md flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? (
                 <>

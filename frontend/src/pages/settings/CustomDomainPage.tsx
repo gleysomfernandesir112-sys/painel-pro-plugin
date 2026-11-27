@@ -247,27 +247,27 @@ export const CustomDomainPage: React.FC = () => {
   return (
     <div className="space-y-6 select-none max-w-4xl">
       <div>
-        <h1 className="text-xl font-bold text-white tracking-tight">Domínios do Painel Web</h1>
-        <p className="text-xs text-[#92929F] mt-1">
+        <h1 className="text-xl font-semibold text-fg tracking-tight">Domínios do Painel Web</h1>
+        <p className="text-xs text-fg-muted mt-1">
           Hospedagem 100% independente no GitHub Pages com SSL automático, subdomínio padrão gratuito e suporte a domínio personalizado.
         </p>
       </div>
 
       {/* CARD 1: Domínio Padrão Gratuito (*.sigmast.site) - Sempre Ativo */}
-      <div className="bg-[#14151C] border border-[#1E202B] rounded-2xl p-6 space-y-4 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E202B] pb-4">
+      <div className="bg-panel border border-line rounded-2xl p-6 space-y-4 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#50CD89]/15 flex items-center justify-center text-[#50CD89]">
+            <div className="w-10 h-10 rounded-xl bg-ok/15 flex items-center justify-center text-ok">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-white">Domínio Padrão da Franquia</h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#50CD89]/15 text-[#50CD89] border border-[#50CD89]/30 flex items-center gap-1">
+                <h2 className="text-sm font-semibold text-fg">Domínio Padrão da Franquia</h2>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-ok/15 text-ok border border-ok/30 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Sempre Ativo (SSL Grátis)
                 </span>
               </div>
-              <p className="text-xs text-[#38bdf8] font-mono mt-0.5 font-semibold">
+              <p className="text-xs text-brand tabular-nums mt-0.5 font-semibold">
                 https://{defaultDomain}
               </p>
             </div>
@@ -276,49 +276,49 @@ export const CustomDomainPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => copyText(`https://${defaultDomain}`, 'default_url')}
-              className="px-3 py-2 rounded-xl text-xs font-semibold text-[#92929F] hover:text-white bg-[#0F1014] border border-[#232530] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl text-xs font-semibold text-fg-muted hover:text-fg bg-canvas border border-line transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              {copied === 'default_url' ? <Check className="w-3.5 h-3.5 text-[#50CD89]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied === 'default_url' ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied === 'default_url' ? 'Copiado!' : 'Copiar Link'}</span>
             </button>
             <a
               href={`https://${defaultDomain}`}
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1A1C24] hover:bg-[#232530] border border-[#232530] transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 rounded-xl text-xs font-semibold text-fg bg-raised hover:bg-hover border border-line transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#38bdf8]" />
+              <ExternalLink className="w-3.5 h-3.5 text-brand" />
               <span>Abrir Endereço</span>
             </a>
           </div>
         </div>
 
-        <p className="text-xs text-[#92929F] leading-relaxed">
-          ⚡ <strong>Ativação Imediata:</strong> Este endereço foi provisionado automaticamente para sua franquia via wildcard DNS (<code className="text-[#38bdf8] font-mono">*.sigmast.site</code>). Ele já conta com certificado SSL/HTTPS Let's Encrypt ativo e <strong>nunca expira</strong>. Mesmo se você definir um domínio personalizado abaixo, este endereço continuará funcionando normalmente!
+        <p className="text-xs text-fg-muted leading-relaxed">
+          ⚡ <strong>Ativação Imediata:</strong> Este endereço foi provisionado automaticamente para sua franquia via wildcard DNS (<code className="text-brand tabular-nums">*.sigmast.site</code>). Ele já conta com certificado SSL/HTTPS Let's Encrypt ativo e <strong>nunca expira</strong>. Mesmo se você definir um domínio personalizado abaixo, este endereço continuará funcionando normalmente!
         </p>
       </div>
 
       {/* CARD 2: Domínio Customizado Próprio (Opcional) */}
-      <div className="bg-[#14151C] border border-[#1E202B] rounded-2xl p-6 space-y-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E202B] pb-4">
+      <div className="bg-panel border border-line rounded-2xl p-6 space-y-6 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#009EF7]/15 flex items-center justify-center text-[#009EF7]">
+            <div className="w-10 h-10 rounded-xl bg-brand/15 flex items-center justify-center text-brand">
               <Globe className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-white">Domínio Personalizado Próprio</h2>
+                <h2 className="text-sm font-semibold text-fg">Domínio Personalizado Próprio</h2>
                 {customDomain ? (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#50CD89]/15 text-[#50CD89] border border-[#50CD89]/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-ok/15 text-ok border border-ok/30">
                     🟢 Domínio Próprio Ativo
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#92929F]/15 text-[#92929F] border border-[#92929F]/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#92929F]/15 text-fg-muted border border-line-strong/30">
                     Opcional
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#92929F] font-mono mt-0.5">
+              <p className="text-xs text-fg-muted font-mono mt-0.5">
                 {customDomain ? `https://${customDomain}` : 'Nenhum domínio próprio configurado (usando endereço padrão)'}
               </p>
             </div>
@@ -328,18 +328,18 @@ export const CustomDomainPage: React.FC = () => {
             <button
               onClick={loadDomainConfig}
               title="Atualizar status do domínio"
-              className="p-2.5 rounded-xl text-[#92929F] hover:text-white bg-[#0F1014] border border-[#232530] transition-all cursor-pointer"
+              className="p-2.5 rounded-xl text-fg-muted hover:text-fg bg-canvas border border-line transition-all cursor-pointer"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#009EF7]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-brand' : ''}`} />
             </button>
             {customDomain && (
               <a
                 href={`https://${customDomain}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1A1C24] hover:bg-[#232530] border border-[#232530] transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-fg bg-raised hover:bg-hover border border-line transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#009EF7]" />
+                <ExternalLink className="w-3.5 h-3.5 text-brand" />
                 <span>Abrir Domínio Próprio</span>
               </a>
             )}
@@ -350,8 +350,8 @@ export const CustomDomainPage: React.FC = () => {
         {isMaster ? (
           <form onSubmit={handleSaveDomain} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-white mb-1.5 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#FF9900]" />
+              <label className="block text-xs font-semibold text-fg mb-1.5 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-warn" />
                 <span>Definir ou Alterar Domínio Personalizado</span>
               </label>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -360,21 +360,21 @@ export const CustomDomainPage: React.FC = () => {
                   value={inputDomain}
                   onChange={(e) => setInputDomain(e.target.value)}
                   placeholder="Ex: painel.minhamarca.com ou gestorvip.com"
-                  className="flex-1 px-4 py-3 bg-[#0F1014] border border-[#232530] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#009EF7] font-mono transition-all"
+                  className="flex-1 px-4 py-3 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono transition-all"
                 />
                 <button
                   type="button"
                   onClick={testDnsResolution}
                   disabled={testingDns}
-                  className="px-4 py-3 rounded-xl text-xs font-semibold text-[#92929F] hover:text-white bg-[#1A1C24] hover:bg-[#232530] border border-[#232530] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  className="px-4 py-3 rounded-xl text-xs font-semibold text-fg-muted hover:text-fg bg-raised hover:bg-hover border border-line transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${testingDns ? 'animate-spin text-[#009EF7]' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${testingDns ? 'animate-spin text-brand' : ''}`} />
                   <span>{testingDns ? 'Testando...' : 'Testar DNS'}</span>
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl text-xs font-bold text-white bg-[#009EF7] hover:bg-[#0095E8] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20"
+                  className="px-6 py-3 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand-hover transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
                 >
                   {saving ? (
                     <>
@@ -389,8 +389,8 @@ export const CustomDomainPage: React.FC = () => {
                   )}
                 </button>
               </div>
-              <p className="text-[11px] text-[#92929F] mt-1.5">
-                💡 Ao configurar seu domínio próprio, o endereço padrão (<code className="text-[#38bdf8] font-mono">https://{defaultDomain}</code>) <strong>permanece ativo</strong> e redireciona automaticamente quem o acessar. Para remover o domínio próprio e voltar a usar 100% o padrão, deixe o campo em branco e clique em <strong>Salvar Domínio</strong>.
+              <p className="text-[11px] text-fg-muted mt-1.5">
+                💡 Ao configurar seu domínio próprio, o endereço padrão (<code className="text-brand tabular-nums">https://{defaultDomain}</code>) <strong>permanece ativo</strong> e redireciona automaticamente quem o acessar. Para remover o domínio próprio e voltar a usar 100% o padrão, deixe o campo em branco e clique em <strong>Salvar Domínio</strong>.
               </p>
             </div>
 
@@ -398,11 +398,11 @@ export const CustomDomainPage: React.FC = () => {
               <div
                 className={`p-3.5 rounded-xl text-xs space-y-1 ${
                   dnsTestResult.ok
-                    ? 'bg-[#50CD89]/10 border border-[#50CD89]/30 text-[#50CD89]'
-                    : 'bg-[#FF9900]/10 border border-[#FF9900]/30 text-[#FF9900]'
+                    ? 'bg-ok/10 border border-ok/30 text-ok'
+                    : 'bg-warn/10 border border-warn/30 text-warn'
                 }`}
               >
-                <div className="flex items-center gap-2 font-bold">
+                <div className="flex items-center gap-2 font-semibold">
                   {dnsTestResult.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
                   <span>{dnsTestResult.message}</span>
                 </div>
@@ -416,8 +416,8 @@ export const CustomDomainPage: React.FC = () => {
               <div
                 className={`p-3.5 rounded-xl text-xs flex items-center gap-2.5 ${
                   statusMsg.success
-                    ? 'bg-[#50CD89]/10 border border-[#50CD89]/30 text-[#50CD89]'
-                    : 'bg-[#F1416C]/10 border border-[#F1416C]/30 text-[#F1416C]'
+                    ? 'bg-ok/10 border border-ok/30 text-ok'
+                    : 'bg-danger/10 border border-danger/30 text-danger'
                 }`}
               >
                 {statusMsg.success ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -426,7 +426,7 @@ export const CustomDomainPage: React.FC = () => {
             )}
           </form>
         ) : (
-          <div className="p-4 bg-[#0F1014] rounded-xl border border-[#232530] text-xs text-[#92929F]">
+          <div className="p-4 bg-canvas rounded-xl border border-line text-xs text-fg-muted">
             O domínio customizado do painel é administrado pelo Franqueador Master.
           </div>
         )}
@@ -434,15 +434,15 @@ export const CustomDomainPage: React.FC = () => {
         {/* Tabela de Registros DNS para Apontamento */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">Como Apontar no seu Provedor de DNS (Cloudflare, etc.)</h3>
-            <span className="text-[11px] text-[#50CD89] font-medium flex items-center gap-1">
+            <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">Como Apontar no seu Provedor de DNS (Cloudflare, etc.)</h3>
+            <span className="text-[11px] text-ok font-medium flex items-center gap-1">
               <Lock className="w-3 h-3" /> SSL/HTTPS Automático Gratuito
             </span>
           </div>
 
-          <div className="bg-[#0F1014] border border-[#232530] rounded-xl overflow-hidden text-xs">
+          <div className="bg-canvas border border-line rounded-xl overflow-hidden text-xs">
             <table className="w-full text-left">
-              <thead className="bg-[#16171F] border-b border-[#232530] text-[#92929F] text-[10px] uppercase tracking-wider">
+              <thead className="bg-raised border-b border-line text-fg-muted text-[10px] uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Cenário</th>
                   <th className="py-3 px-4">Tipo</th>
@@ -451,48 +451,48 @@ export const CustomDomainPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232530]/60">
+              <tbody className="divide-y divide-line/60">
                 <tr>
-                  <td className="py-3 px-4 text-white font-medium">Subdomínio do Painel (Recomendado)</td>
-                  <td className="py-3 px-4 font-bold text-[#009EF7] font-mono">CNAME</td>
-                  <td className="py-3 px-4 font-mono text-white">painel (ou o seu subdomínio)</td>
-                  <td className="py-3 px-4 font-mono font-bold text-[#50CD89]">{defaultDomain || githubTargetHost}</td>
+                  <td className="py-3 px-4 text-fg font-medium">Subdomínio do Painel (Recomendado)</td>
+                  <td className="py-3 px-4 font-semibold text-brand tabular-nums">CNAME</td>
+                  <td className="py-3 px-4 font-mono text-fg">painel (ou o seu subdomínio)</td>
+                  <td className="py-3 px-4 tabular-nums font-semibold text-ok">{defaultDomain || githubTargetHost}</td>
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => copyText(defaultDomain || githubTargetHost, 'cname_gh')}
-                      className="px-3 py-1 rounded-lg bg-[#1A1C24] hover:bg-[#232530] text-white text-[11px] font-semibold border border-[#232530] transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1 rounded-lg bg-raised hover:bg-hover text-fg text-[11px] font-semibold border border-line transition-all cursor-pointer inline-flex items-center gap-1"
                     >
-                      {copied === 'cname_gh' ? <Check className="w-3 h-3 text-[#50CD89]" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'cname_gh' ? <Check className="w-3 h-3 text-ok" /> : <Copy className="w-3 h-3" />}
                       <span>{copied === 'cname_gh' ? 'Copiado!' : 'Copiar Destino'}</span>
                     </button>
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 text-white font-medium">Domínio Raiz (Apex)</td>
-                  <td className="py-3 px-4 font-bold text-[#009EF7] font-mono">A</td>
-                  <td className="py-3 px-4 font-mono text-white">@ (ou em branco)</td>
-                  <td className="py-3 px-4 font-mono font-bold text-white">185.199.108.153</td>
+                  <td className="py-3 px-4 text-fg font-medium">Domínio Raiz (Apex)</td>
+                  <td className="py-3 px-4 font-semibold text-brand tabular-nums">A</td>
+                  <td className="py-3 px-4 font-mono text-fg">@ (ou em branco)</td>
+                  <td className="py-3 px-4 font-mono font-semibold text-fg">185.199.108.153</td>
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => copyText('185.199.108.153', 'a_gh')}
-                      className="px-3 py-1 rounded-lg bg-[#1A1C24] hover:bg-[#232530] text-white text-[11px] font-semibold border border-[#232530] transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1 rounded-lg bg-raised hover:bg-hover text-fg text-[11px] font-semibold border border-line transition-all cursor-pointer inline-flex items-center gap-1"
                     >
-                      {copied === 'a_gh' ? <Check className="w-3 h-3 text-[#50CD89]" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'a_gh' ? <Check className="w-3 h-3 text-ok" /> : <Copy className="w-3 h-3" />}
                       <span>{copied === 'a_gh' ? 'Copiado!' : 'Copiar IP'}</span>
                     </button>
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-3 px-4 text-white font-medium">Servidor da API / Streaming</td>
-                  <td className="py-3 px-4 font-bold text-[#009EF7] font-mono">CNAME</td>
-                  <td className="py-3 px-4 font-mono text-white">api (ou dns)</td>
-                  <td className="py-3 px-4 font-mono font-bold text-[#FF9900]">{APP_CONFIG.defaultDns || 'dnspro.tv-fast.com'}</td>
+                  <td className="py-3 px-4 text-fg font-medium">Servidor da API / Streaming</td>
+                  <td className="py-3 px-4 font-semibold text-brand tabular-nums">CNAME</td>
+                  <td className="py-3 px-4 font-mono text-fg">api (ou dns)</td>
+                  <td className="py-3 px-4 tabular-nums font-semibold text-warn">{APP_CONFIG.defaultDns || 'dnspro.tv-fast.com'}</td>
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => copyText(APP_CONFIG.defaultDns || 'dnspro.tv-fast.com', 'cname_api')}
-                      className="px-3 py-1 rounded-lg bg-[#1A1C24] hover:bg-[#232530] text-white text-[11px] font-semibold border border-[#232530] transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1 rounded-lg bg-raised hover:bg-hover text-fg text-[11px] font-semibold border border-line transition-all cursor-pointer inline-flex items-center gap-1"
                     >
-                      {copied === 'cname_api' ? <Check className="w-3 h-3 text-[#50CD89]" /> : <Copy className="w-3 h-3" />}
+                      {copied === 'cname_api' ? <Check className="w-3 h-3 text-ok" /> : <Copy className="w-3 h-3" />}
                       <span>{copied === 'cname_api' ? 'Copiado!' : 'Copiar Destino'}</span>
                     </button>
                   </td>
@@ -504,22 +504,22 @@ export const CustomDomainPage: React.FC = () => {
 
         {/* Guia Rápido Cloudflare */}
         <div className="space-y-3">
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">Passo a Passo na Cloudflare</h3>
+          <h3 className="text-xs font-semibold text-fg uppercase tracking-wider">Passo a Passo na Cloudflare</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-[#0F1014] border border-[#232530] p-4 rounded-xl space-y-2">
-              <div className="w-6 h-6 rounded-full bg-[#009EF7]/15 text-[#009EF7] flex items-center justify-center font-bold text-xs">1</div>
-              <h4 className="text-xs font-bold text-white">Criar Apontamento CNAME</h4>
-              <p className="text-[11px] text-[#92929F]">No painel DNS do seu domínio, crie um registro <strong>CNAME</strong> apontando seu subdomínio para <code className="text-[#009EF7] font-mono">{defaultDomain || githubTargetHost}</code>.</p>
+            <div className="bg-canvas border border-line p-4 rounded-xl space-y-2">
+              <div className="w-6 h-6 rounded-full bg-brand/15 text-brand flex items-center justify-center font-semibold text-xs">1</div>
+              <h4 className="text-xs font-semibold text-fg">Criar Apontamento CNAME</h4>
+              <p className="text-[11px] text-fg-muted">No painel DNS do seu domínio, crie um registro <strong>CNAME</strong> apontando seu subdomínio para <code className="text-brand tabular-nums">{defaultDomain || githubTargetHost}</code>.</p>
             </div>
-            <div className="bg-[#0F1014] border border-[#232530] p-4 rounded-xl space-y-2">
-              <div className="w-6 h-6 rounded-full bg-[#50CD89]/15 text-[#50CD89] flex items-center justify-center font-bold text-xs">2</div>
-              <h4 className="text-xs font-bold text-white">Salvar o Domínio Acima</h4>
-              <p className="text-[11px] text-[#92929F]">Digite o endereço no formulário acima e clique em <strong>Salvar Domínio</strong> para registrar e ativar os dois links.</p>
+            <div className="bg-canvas border border-line p-4 rounded-xl space-y-2">
+              <div className="w-6 h-6 rounded-full bg-ok/15 text-ok flex items-center justify-center font-semibold text-xs">2</div>
+              <h4 className="text-xs font-semibold text-fg">Salvar o Domínio Acima</h4>
+              <p className="text-[11px] text-fg-muted">Digite o endereço no formulário acima e clique em <strong>Salvar Domínio</strong> para registrar e ativar os dois links.</p>
             </div>
-            <div className="bg-[#0F1014] border border-[#232530] p-4 rounded-xl space-y-2">
-              <div className="w-6 h-6 rounded-full bg-[#FF9900]/15 text-[#FF9900] flex items-center justify-center font-bold text-xs">3</div>
-              <h4 className="text-xs font-bold text-white">Ambos os Links Ativos</h4>
-              <p className="text-[11px] text-[#92929F]">Seus clientes poderão acessar pelo domínio próprio ou pelo link gratuito <code className="text-[#38bdf8] font-mono">{defaultDomain}</code> com HTTPS automático!</p>
+            <div className="bg-canvas border border-line p-4 rounded-xl space-y-2">
+              <div className="w-6 h-6 rounded-full bg-warn/15 text-warn flex items-center justify-center font-semibold text-xs">3</div>
+              <h4 className="text-xs font-semibold text-fg">Ambos os Links Ativos</h4>
+              <p className="text-[11px] text-fg-muted">Seus clientes poderão acessar pelo domínio próprio ou pelo link gratuito <code className="text-brand tabular-nums">{defaultDomain}</code> com HTTPS automático!</p>
             </div>
           </div>
         </div>

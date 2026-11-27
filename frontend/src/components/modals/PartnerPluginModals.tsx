@@ -330,24 +330,24 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-fade-in">
-      <div className="bg-[#14181f] border border-[#243041] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-raised border border-line rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#243041] bg-[#0b0d10]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-canvas">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#3b82f6]/15 border border-[#3b82f6]/30 flex items-center justify-center text-[#3b82f6]">
+            <div className="w-9 h-9 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand">
               <Tv2 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-white">Apps Parceiros & Envio de Playlist p/ TV</h2>
-              <p className="text-[11px] text-[#9aa8bc]">
-                Cliente: <strong className="text-white font-mono">{customer.username}</strong>
+              <h2 className="text-sm font-semibold text-fg">Apps Parceiros & Envio de Playlist p/ TV</h2>
+              <p className="text-[11px] text-fg-muted">
+                Cliente: <strong className="text-fg font-mono">{customer.username}</strong>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#9aa8bc] hover:text-white hover:bg-white/5 cursor-pointer"
+            className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-tint/5 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -355,7 +355,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
         {/* Seletor de Plugin Parceiro Ativo */}
         {availableTabs.length > 1 && (
-          <div className="px-5 pt-3 bg-[#0b0d10]/60 border-b border-[#243041] flex gap-1.5 overflow-x-auto pb-3">
+          <div className="px-5 pt-3 bg-canvas/60 border-b border-line flex gap-1.5 overflow-x-auto pb-3">
             {availableTabs.map((t) => (
               <button
                 key={t.id}
@@ -366,8 +366,8 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${
                   activeTab === t.id
-                    ? 'bg-[#3b82f6] text-white shadow-xs'
-                    : 'bg-[#14181f] text-[#9aa8bc] hover:text-white border border-[#243041]'
+                    ? 'bg-tint/[0.08] text-fg'
+                    : 'bg-raised text-fg-muted hover:text-fg border border-line'
                 }`}
               >
                 {t.label}
@@ -376,13 +376,13 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
           </div>
         )}
 
-        <div className="p-5 overflow-y-auto space-y-4 text-xs text-[#9aa8bc]">
+        <div className="p-5 overflow-y-auto space-y-4 text-xs text-fg-muted">
           {feedback && (
             <div
               className={`p-3.5 rounded-xl border flex items-start gap-2 ${
                 feedback.ok
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                  : 'bg-red-500/10 border-red-500/30 text-red-300'
+                  ? 'bg-ok/10 border-ok/30 text-ok'
+                  : 'bg-danger/10 border-danger/30 text-danger'
               }`}
             >
               {feedback.ok ? (
@@ -397,15 +397,15 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
           {/* ABA 1: IBOSOL — APENAS ENVIO DE PLAYLIST */}
           {activeTab === 'ibosol-playlist' && hasIbosolPlaylistPlugin && (
             <form onSubmit={handleSendIbosolPlaylist} className="space-y-3.5">
-              <div className="p-3 rounded-xl bg-[#0b0d10] border border-[#243041] flex items-center gap-2 text-[11px] text-[#93c5fd]">
-                <ShieldCheck className="w-4 h-4 text-[#3b82f6] shrink-0" />
+              <div className="p-3 rounded-xl bg-canvas border border-line flex items-center gap-2 text-[11px] text-brand-fg">
+                <ShieldCheck className="w-4 h-4 text-brand shrink-0" />
                 <span>
                   <strong>Modo Somente Playlist:</strong> envia a lista para a Smart TV do cliente com proteção por PIN (não realiza ativação de licença).
                 </span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   Endereço MAC da TV do Cliente
                 </label>
                 <div className="flex gap-2">
@@ -415,13 +415,13 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                     value={mac}
                     onChange={(e) => setMac(formatMacInput(e.target.value))}
                     placeholder="00:1A:79:AB:CD:EF"
-                    className="flex-1 bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    className="flex-1 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                   />
                   <button
                     type="button"
                     onClick={handleDetectIbosolApp}
                     disabled={detectingMac}
-                    className="px-3 py-2 rounded-xl bg-[#1e293b] hover:bg-[#334155] border border-[#334155] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="px-3 py-2 rounded-xl bg-hover hover:bg-[#334155] border border-line-strong text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     {detectingMac ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
                     <span>Detectar App</span>
@@ -431,14 +431,14 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Aplicativo na Smart TV (24 Apps)
                   </label>
                   <select
                     value={iboAppId}
                     disabled={iboAppsLoading || iboApps.length === 0}
                     onChange={(e) => setIboAppId(Number(e.target.value))}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6] disabled:opacity-60"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand disabled:opacity-60"
                   >
                     {iboAppsLoading ? (
                       <option value="">Carregando aplicativos...</option>
@@ -452,17 +452,17 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                       ))
                     )}
                   </select>
-                  {iboAppsError && <p className="mt-1 text-[10px] text-amber-400">{iboAppsError}</p>}
+                  {iboAppsError && <p className="mt-1 text-[10px] text-warn">{iboAppsError}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Formato de Injeção
                   </label>
                   <select
                     value={iboPlaylistType}
                     onChange={(e) => setIboPlaylistType(e.target.value as 'xc' | 'url')}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   >
                     <option value="xc">Xtream Codes (XC: DNS + User + Pass)</option>
                     <option value="url">URL M3U Completa (get.php)</option>
@@ -472,19 +472,19 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Nome da Lista na TV
                   </label>
                   <input
                     type="text"
                     value={iboPlaylistName}
                     onChange={(e) => setIboPlaylistName(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     PIN de Proteção
                   </label>
                   <input
@@ -492,20 +492,20 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                     maxLength={8}
                     value={iboPin}
                     onChange={(e) => setIboPin(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   DNS do Servidor
                 </label>
                 <input
                   type="text"
                   value={iboDns}
                   onChange={(e) => setIboDns(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
@@ -513,14 +513,14 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-[#0b0d10] border border-[#243041] text-xs text-[#9aa8bc] hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-canvas border border-line text-xs text-fg-muted hover:text-fg cursor-pointer"
                 >
                   Fechar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-brand hover:bg-brand disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   <span>Enviar Playlist para a TV</span>
@@ -534,14 +534,14 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
             <form onSubmit={handleActivateGerenciaApp} className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Aplicativo GerenciaApp
                   </label>
                   <select
                     value={gerAppId}
                     disabled={gerAppsLoading || gerApps.length === 0}
                     onChange={(e) => setGerAppId(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6] disabled:opacity-60"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand disabled:opacity-60"
                   >
                     {gerAppsLoading ? (
                       <option value="">Carregando aplicativos...</option>
@@ -555,11 +555,11 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                       ))
                     )}
                   </select>
-                  {gerAppsError && <p className="mt-1 text-[10px] text-amber-400">{gerAppsError}</p>}
+                  {gerAppsError && <p className="mt-1 text-[10px] text-warn">{gerAppsError}</p>}
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Endereço MAC do Dispositivo
                   </label>
                   <input
@@ -567,46 +567,46 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                     value={mac}
                     onChange={(e) => setMac(formatMacInput(e.target.value))}
                     placeholder="00:1A:79:AB:CD:EF"
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Validade do App
                   </label>
                   <input
                     type="date"
                     value={gerExpiresAt}
                     onChange={(e) => setGerExpiresAt(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Título da Lista na TV
                   </label>
                   <input
                     type="text"
                     value={gerListTitle}
                     onChange={(e) => setGerListTitle(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   DNS do Servidor
                 </label>
                 <input
                   type="text"
                   value={gerDns}
                   onChange={(e) => setGerDns(e.target.value)}
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
@@ -614,14 +614,14 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-[#0b0d10] border border-[#243041] text-xs text-[#9aa8bc] hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-canvas border border-line text-xs text-fg-muted hover:text-fg cursor-pointer"
                 >
                   Fechar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-ok/90 hover:bg-ok disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                   <span>Ativar & Enviar Lista (GerenciaApp)</span>
@@ -633,26 +633,26 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
           {/* ABA 3: MAX PLAYER */}
           {activeTab === 'maxplayer' && hasMaxPlayerPlugin && (
             <form onSubmit={handleActivateMaxPlayer} className="space-y-3.5">
-              <div className="p-3 rounded-xl bg-[#0b0d10] border border-[#243041] space-y-1">
-                <div className="text-white font-bold flex items-center gap-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="p-3 rounded-xl bg-canvas border border-line space-y-1">
+                <div className="text-fg font-semibold flex items-center gap-1.5">
+                  <Smartphone className="w-3.5 h-3.5 text-ok" />
                   <span>Credenciais vinculadas ao Max Player</span>
                 </div>
-                <div className="font-mono text-[11px] text-[#9aa8bc]">
-                  Usuário: <strong className="text-white">{customer.username}</strong> • Senha:{' '}
-                  <strong className="text-white">{customer.password || '••••'}</strong>
+                <div className="font-mono text-[11px] text-fg-muted">
+                  Usuário: <strong className="text-fg">{customer.username}</strong> • Senha:{' '}
+                  <strong className="text-fg">{customer.password || '••••'}</strong>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Duração no Max Player (Dias)
                   </label>
                   <select
                     value={mpDurationDays}
                     onChange={(e) => setMpDurationDays(Number(e.target.value))}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   >
                     <option value={3}>3 Dias (Teste Grátis)</option>
                     <option value={30}>30 Dias (Mensal)</option>
@@ -663,7 +663,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-white mb-1">
+                  <label className="block text-[11px] font-semibold text-fg mb-1">
                     Limite de Conexões
                   </label>
                   <input
@@ -672,13 +672,13 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                     max={10}
                     value={mpConnections}
                     onChange={(e) => setMpConnections(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg outline-none focus:border-brand"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-white mb-1">
+                <label className="block text-[11px] font-semibold text-fg mb-1">
                   Domínio DNS Registrado no Max Player
                 </label>
                 <input
@@ -686,7 +686,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                   value={mpDns}
                   onChange={(e) => setMpDns(e.target.value)}
                   placeholder="fastcdn.fit"
-                  className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                  className="w-full bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg font-mono outline-none focus:border-brand"
                 />
               </div>
 
@@ -694,14 +694,14 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-[#0b0d10] border border-[#243041] text-xs text-[#9aa8bc] hover:text-white cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-canvas border border-line text-xs text-fg-muted hover:text-fg cursor-pointer"
                 >
                   Fechar
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-ok/90 hover:bg-ok disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   <span>Ativar Conta no Max Player</span>

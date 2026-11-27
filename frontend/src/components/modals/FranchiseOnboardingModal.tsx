@@ -196,22 +196,22 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in select-none">
-      <div className="bg-[#12141D] border border-[#232736] w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-panel border border-line w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Cabeçalho do Modal */}
-        <div className="p-5 border-b border-[#1E2230] bg-[#161824] flex items-center justify-between">
+        <div className="p-5 border-b border-line bg-raised flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg logo-gradient-box">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-semibold text-fg flex items-center gap-2">
                 Personalização da Sua Franquia
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#50CD89]/20 text-[#50CD89] border border-[#50CD89]/30 font-semibold">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-ok/20 text-ok border border-ok/30 font-semibold">
                   1º Acesso
                 </span>
               </h2>
-              <p className="text-xs text-[#92929F]">
+              <p className="text-xs text-fg-muted">
                 Configure a identidade da sua marca em 3 passos simples.
               </p>
             </div>
@@ -220,7 +220,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1.5 rounded-lg text-[#92929F] hover:text-white hover:bg-[#1E2230] transition-colors"
+            className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-hover transition-colors"
             title="Configurar mais tarde"
           >
             <X className="w-5 h-5" />
@@ -229,19 +229,19 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
 
         {/* Barra de Progresso dos Passos */}
         {step < 4 && (
-          <div className="px-6 pt-4 pb-2 bg-[#12141D] border-b border-[#1E2230]">
+          <div className="px-6 pt-4 pb-2 bg-panel border-b border-line">
             <div className="flex items-center justify-between text-xs font-semibold mb-2">
-              <span className={step >= 1 ? 'text-theme-primary' : 'text-[#5E6278]'}>
+              <span className={step >= 1 ? 'text-theme-primary' : 'text-fg-subtle'}>
                 1. Identidade & Logo
               </span>
-              <span className={step >= 2 ? 'text-theme-primary' : 'text-[#5E6278]'}>
+              <span className={step >= 2 ? 'text-theme-primary' : 'text-fg-subtle'}>
                 2. Paleta de Cores
               </span>
-              <span className={step >= 3 ? 'text-theme-primary' : 'text-[#5E6278]'}>
+              <span className={step >= 3 ? 'text-theme-primary' : 'text-fg-subtle'}>
                 3. WhatsApp & Suporte
               </span>
             </div>
-            <div className="h-1.5 w-full bg-[#1C1F2B] rounded-full overflow-hidden">
+            <div className="h-1.5 w-full bg-raised rounded-full overflow-hidden">
               <div
                 className="h-full bg-theme-primary transition-all duration-300"
                 style={{ width: `${((step - 1) / 2) * 100}%` }}
@@ -257,15 +257,15 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-bold text-white mb-1">Como se chama a sua marca?</h3>
-                <p className="text-xs text-[#92929F]">
+                <h3 className="text-sm font-semibold text-fg mb-1">Como se chama a sua marca?</h3>
+                <p className="text-xs text-fg-muted">
                   Esses nomes aparecerão para todos os seus clientes e revendedores no topo e na tela de login.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#92929F] mb-1">
+                  <label className="block text-xs font-medium text-fg-muted mb-1">
                     Nome Completo da Franquia
                   </label>
                   <input
@@ -273,12 +273,12 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                     value={appName}
                     onChange={e => setAppName(e.target.value)}
                     placeholder="Ex.: NeoIPTV Oficial"
-                    className="w-full px-3.5 py-2.5 bg-[#0D0F16] border border-[#232736] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-theme-primary transition-all"
+                    className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-theme-primary transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#92929F] mb-1">
+                  <label className="block text-xs font-medium text-fg-muted mb-1">
                     Sigla ou Nome Curto
                   </label>
                   <input
@@ -286,28 +286,28 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                     value={logoText}
                     onChange={e => setLogoText(e.target.value)}
                     placeholder="Ex.: NEO IPTV"
-                    className="w-full px-3.5 py-2.5 bg-[#0D0F16] border border-[#232736] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-theme-primary transition-all font-bold"
+                    className="w-full px-3.5 py-2.5 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-theme-primary transition-all font-semibold"
                   />
                 </div>
               </div>
 
               {/* Upload ou Prévia do Logotipo */}
-              <div className="p-4 bg-[#0D0F16] border border-[#232736] rounded-xl space-y-3">
+              <div className="p-4 bg-canvas border border-line rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-fg flex items-center gap-1.5">
                     <Image className="w-4 h-4 text-theme-primary" />
                     Logotipo da Marca
                   </span>
-                  <span className="text-[10px] text-[#5E6278]">Formato PNG ou SVG recomendado</span>
+                  <span className="text-[10px] text-fg-subtle">Formato PNG ou SVG recomendado</span>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div className="w-20 h-16 rounded-xl bg-[#161824] border border-[#232736] flex items-center justify-center p-2 shrink-0">
+                  <div className="w-20 h-16 rounded-xl bg-raised border border-line flex items-center justify-center p-2 shrink-0">
                     {logoImageUrl ? (
                       <img src={logoImageUrl} alt="Logo" className="max-h-full max-w-full object-contain" />
                     ) : (
                       <div
-                        className="w-10 h-10 rounded-lg flex items-center justify-center text-white text-xs font-black shadow-md logo-gradient-box"
+                        className="w-10 h-10 rounded-lg flex items-center justify-center text-white text-xs font-semibold shadow-md logo-gradient-box"
                       >
                         {logoIcon}
                       </div>
@@ -327,7 +327,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploadingLogo}
-                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-theme-primary hover:opacity-90 transition-all cursor-pointer"
+                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-fg bg-theme-primary hover:opacity-90 transition-all cursor-pointer"
                       >
                         <Upload className="w-3.5 h-3.5" />
                         <span>{uploadingLogo ? 'Enviando...' : 'Enviar Foto da Logo'}</span>
@@ -337,14 +337,14 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                         <button
                           type="button"
                           onClick={() => setLogoImageUrl('')}
-                          className="p-2 rounded-lg text-[#F1416C] hover:bg-[#F1416C]/10 border border-[#F1416C]/20 transition-all"
+                          className="p-2 rounded-lg text-danger hover:bg-danger/10 border border-danger/20 transition-all"
                           title="Remover imagem e usar ícone"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#92929F]">
+                    <p className="text-[11px] text-fg-muted">
                       Se você ainda não tiver logo pronta, não se preocupe! O sistema cria um ícone estilizado automático para você.
                     </p>
                   </div>
@@ -357,8 +357,8 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
           {step === 2 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-bold text-white mb-1">Escolha a cor do seu painel</h3>
-                <p className="text-xs text-[#92929F]">
+                <h3 className="text-sm font-semibold text-fg mb-1">Escolha a cor do seu painel</h3>
+                <p className="text-xs text-fg-muted">
                   Clique na cor que você deseja para a sua marca. O painel muda na hora!
                 </p>
               </div>
@@ -374,37 +374,37 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                       onClick={() => handleSelectTheme(theme)}
                       className={`p-3 rounded-xl border text-left transition-all relative overflow-hidden group cursor-pointer ${
                         isSelected
-                          ? 'bg-[#1C2030] border-theme-primary shadow-lg ring-1 ring-theme-primary'
-                          : 'bg-[#0D0F16] border-[#232736] hover:border-[#383E54]'
+                          ? 'bg-hover border-theme-primary shadow-lg ring-1 ring-theme-primary'
+                          : 'bg-canvas border-line hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-1.5">
                           <span
-                            className="w-4 h-4 rounded-full shadow-xs border border-white/20"
+                            className="w-4 h-4 rounded-full shadow-xs border border-tint/20"
                             style={{ backgroundColor: theme.primary }}
                           />
                           <span
-                            className="w-3 h-3 rounded-full shadow-xs border border-white/10"
+                            className="w-3 h-3 rounded-full shadow-xs border border-tint/10"
                             style={{ backgroundColor: theme.accent }}
                           />
                           <span
-                            className="w-2.5 h-2.5 rounded-full shadow-xs border border-white/10"
+                            className="w-2.5 h-2.5 rounded-full shadow-xs border border-tint/10"
                             style={{ backgroundColor: theme.background }}
                             title="Fundo"
                           />
                         </div>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#1A1C28] text-[#92929F] font-bold">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-raised text-fg-muted font-semibold">
                           {theme.badge}
                         </span>
                       </div>
                       
-                      <div className="font-bold text-xs text-white truncate flex items-center justify-between">
+                      <div className="font-semibold text-xs text-fg truncate flex items-center justify-between">
                         <span>{theme.name}</span>
                         {isSelected && <Check className="w-3.5 h-3.5 text-theme-primary shrink-0" />}
                       </div>
                       
-                      <p className="text-[10px] text-[#7E8299] mt-1 line-clamp-1">
+                      <p className="text-[10px] text-fg-muted mt-1 line-clamp-1">
                         {theme.description}
                       </p>
                     </button>
@@ -413,17 +413,17 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
               </div>
 
               {/* Pré-visualização ao vivo dos elementos */}
-              <div className="p-3.5 rounded-xl border border-[#232736] bg-[#0D0F16] flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-xl border border-line bg-canvas flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-theme-primary" />
-                  <span className="text-white font-medium">Prévia do Tema Ativo:</span>
-                  <span className="font-bold text-theme-primary">{selectedTheme.name}</span>
+                  <span className="text-fg font-medium">Prévia do Tema Ativo:</span>
+                  <span className="font-semibold text-theme-primary">{selectedTheme.name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-white bg-theme-primary">
+                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold text-fg bg-theme-primary">
                     Botão Ativo
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1C2030] text-theme-primary border border-theme-primary/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-hover text-theme-primary border border-theme-primary/30">
                     Badge
                   </span>
                 </div>
@@ -435,15 +435,15 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
           {step === 3 && (
             <div className="space-y-4 animate-fade-in">
               <div>
-                <h3 className="text-sm font-bold text-white mb-1">Qual o seu WhatsApp de Suporte?</h3>
-                <p className="text-xs text-[#92929F]">
+                <h3 className="text-sm font-semibold text-fg mb-1">Qual o seu WhatsApp de Suporte?</h3>
+                <p className="text-xs text-fg-muted">
                   Seus clientes e revendedores verão este número para solicitar renovações e suporte diretamente com você.
                 </p>
               </div>
 
-              <div className="p-4 bg-[#0D0F16] border border-[#232736] rounded-xl space-y-3">
-                <label className="block text-xs font-medium text-white flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4 text-[#50CD89]" />
+              <div className="p-4 bg-canvas border border-line rounded-xl space-y-3">
+                <label className="block text-xs font-medium text-fg flex items-center gap-2">
+                  <MessageCircle className="w-4 h-4 text-ok" />
                   Número do WhatsApp de Atendimento
                 </label>
                 <input
@@ -453,9 +453,9 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                   onPaste={e => handlePhoneInputPaste(e, setSupportWhatsApp)}
                   onBlur={() => handlePhoneInputBlur(supportWhatsApp, setSupportWhatsApp)}
                   placeholder="Ex: (51) 99336-1718 ou 5511999998888"
-                  className="w-full px-3.5 py-2.5 bg-[#12141D] border border-[#232736] rounded-xl text-xs text-white placeholder-[#5E6278] focus:outline-none focus:border-[#50CD89] transition-all font-mono"
+                  className="w-full px-3.5 py-2.5 bg-panel border border-line rounded-xl text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-ok transition-all font-mono"
                 />
-                <p className="text-[11px] text-[#92929F]">
+                <p className="text-[11px] text-fg-muted">
                   Digite com o código do país e estado (apenas números). Exemplo: <strong>5511999998888</strong>.
                 </p>
 
@@ -464,7 +464,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                     href={`https://wa.me/${supportWhatsApp.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-[#50CD89] hover:underline font-semibold"
+                    className="inline-flex items-center gap-1.5 text-xs text-ok hover:underline font-semibold"
                   >
                     <span>Testar se o link abre seu WhatsApp</span>
                     <ArrowRight className="w-3 h-3" />
@@ -472,7 +472,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                 )}
               </div>
 
-              <div className="p-3.5 bg-[#50CD89]/10 border border-[#50CD89]/20 rounded-xl flex items-center gap-2.5 text-xs text-[#50CD89]">
+              <div className="p-3.5 bg-ok/10 border border-ok/20 rounded-xl flex items-center gap-2.5 text-xs text-ok">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>
                   Tudo pronto! Ao clicar em finalizar, todas as configurações serão salvas na sua franquia com blindagem total.
@@ -484,31 +484,31 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
           {/* PASSO 4: CONCLUSÃO COMEMORATIVA */}
           {step === 4 && (
             <div className="text-center py-6 space-y-4 animate-fade-in">
-              <div className="w-16 h-16 rounded-2xl bg-[#50CD89]/20 text-[#50CD89] border border-[#50CD89]/40 flex items-center justify-center mx-auto shadow-xl">
+              <div className="w-16 h-16 rounded-2xl bg-ok/20 text-ok border border-ok/40 flex items-center justify-center mx-auto shadow-xl">
                 <Rocket className="w-8 h-8 animate-bounce" />
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-semibold text-fg">
                   Sua Franquia Está Totalmente Configurada!
                 </h3>
-                <p className="text-xs text-[#92929F] max-w-md mx-auto mt-1">
+                <p className="text-xs text-fg-muted max-w-md mx-auto mt-1">
                   Parabéns! Sua marca agora possui identidade própria, cores exclusivas e atendimento configurado.
                 </p>
               </div>
 
-              <div className="p-4 bg-[#0D0F16] border border-[#232736] rounded-xl max-w-sm mx-auto text-left text-xs space-y-2">
+              <div className="p-4 bg-canvas border border-line rounded-xl max-w-sm mx-auto text-left text-xs space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-[#92929F]">Marca:</span>
-                  <span className="text-white font-bold">{appName}</span>
+                  <span className="text-fg-muted">Marca:</span>
+                  <span className="text-fg font-semibold">{appName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#92929F]">Tema Escolhido:</span>
-                  <span className="text-theme-primary font-bold">{selectedTheme.name}</span>
+                  <span className="text-fg-muted">Tema Escolhido:</span>
+                  <span className="text-theme-primary font-semibold">{selectedTheme.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#92929F]">WhatsApp:</span>
-                  <span className="text-[#50CD89] font-mono">{supportWhatsApp || 'Não informado'}</span>
+                  <span className="text-fg-muted">WhatsApp:</span>
+                  <span className="text-ok tabular-nums">{supportWhatsApp || 'Não informado'}</span>
                 </div>
               </div>
 
@@ -518,7 +518,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                   onCompleted?.();
                   onClose();
                 }}
-                className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-theme-primary hover:opacity-90 shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl text-xs font-semibold text-fg bg-theme-primary hover:opacity-90 shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Acessar Meu Painel Agora</span>
                 <ArrowRight className="w-4 h-4" />
@@ -530,12 +530,12 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
 
         {/* Rodapé de Ações */}
         {step < 4 && (
-          <div className="p-4 border-t border-[#1E2230] bg-[#161824] flex items-center justify-between">
+          <div className="p-4 border-t border-line bg-raised flex items-center justify-between">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => setStep((step - 1) as any)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#92929F] hover:text-white hover:bg-[#1C2030] transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-fg-muted hover:text-fg hover:bg-hover transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Voltar</span>
@@ -544,7 +544,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="text-xs text-[#92929F] hover:text-white transition-colors cursor-pointer"
+                className="text-xs text-fg-muted hover:text-fg transition-colors cursor-pointer"
               >
                 Configurar mais tarde
               </button>
@@ -554,7 +554,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
               <button
                 type="button"
                 onClick={() => setStep((step + 1) as any)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-theme-primary hover:opacity-90 shadow-lg shadow-blue-500/20 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-fg bg-theme-primary hover:opacity-90 shadow-lg transition-all cursor-pointer"
               >
                 <span>Próximo Passo</span>
                 <ArrowRight className="w-4 h-4" />
@@ -564,7 +564,7 @@ export const FranchiseOnboardingModal: React.FC<FranchiseOnboardingModalProps> =
                 type="button"
                 onClick={handleFinish}
                 disabled={saving}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-theme-primary hover:opacity-90 shadow-lg shadow-blue-500/20 transition-all cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-semibold text-fg bg-theme-primary hover:opacity-90 shadow-lg transition-all cursor-pointer disabled:opacity-50"
               >
                 <span>{saving ? 'Salvando...' : 'Concluir Personalização 🚀'}</span>
               </button>

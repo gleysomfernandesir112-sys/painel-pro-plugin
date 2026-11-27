@@ -79,22 +79,22 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in select-none">
-      <div className="bg-[#15171E] border border-[#262833] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-raised border border-line rounded-2xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#262833] shrink-0 bg-[#14151C]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line shrink-0 bg-panel">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-500/15 text-emerald-400">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-ok/15 text-ok">
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Definir Mensalidade em Massa</h3>
-              <p className="text-[11px] text-[#92929F]">
+              <h3 className="text-sm font-semibold text-fg">Definir Mensalidade em Massa</h3>
+              <p className="text-[11px] text-fg-muted">
                 {selectedCustomers.length} cliente{selectedCustomers.length > 1 ? 's' : ''} selecionado{selectedCustomers.length > 1 ? 's' : ''}
               </p>
             </div>
           </div>
           {!isExecuting && (
-            <button onClick={handleClose} className="p-1 rounded-lg text-[#5E6278] hover:text-white cursor-pointer">
+            <button onClick={handleClose} className="p-1 rounded-lg text-fg-subtle hover:text-fg cursor-pointer">
               <X className="w-5 h-5" />
             </button>
           )}
@@ -104,25 +104,25 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
         <div className="p-6 overflow-y-auto space-y-4">
           {!result && !isExecuting && (
             <>
-              <div className="bg-[#1A1C24] p-3 rounded-xl border border-[#262833] text-xs text-gray-300 flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="bg-raised p-3 rounded-xl border border-line text-xs text-fg flex items-center gap-2">
+                <Users className="w-4 h-4 text-ok shrink-0" />
                 <span>
                   O valor de mensalidade será gravado nos <strong>{selectedCustomers.length}</strong> clientes para uso na página de renovação e nas mensagens.
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-2">
+                <label className="block text-xs font-semibold text-fg mb-2">
                   Valor da Mensalidade (R$):
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-xs text-[#7E8299] font-bold">R$</span>
+                  <span className="absolute left-3 top-2.5 text-xs text-fg-muted font-semibold">R$</span>
                   <input
                     type="text"
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
                     placeholder="35,00"
-                    className="w-full bg-[#1A1C24] border border-[#232530] rounded-xl pl-9 pr-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-emerald-500"
+                    className="w-full bg-raised border border-line rounded-xl pl-9 pr-3 py-2 text-sm text-fg font-semibold focus:outline-none focus:border-ok"
                   />
                 </div>
                 <div className="flex items-center gap-2 mt-2">
@@ -131,7 +131,7 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
                       key={val}
                       type="button"
                       onClick={() => setPriceInput(val.toFixed(2).replace('.', ','))}
-                      className="px-2.5 py-1 rounded-lg bg-[#1A1C24] hover:bg-[#202230] text-[#92929F] hover:text-white border border-[#232530] text-xs font-mono font-medium cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line text-xs font-mono font-medium cursor-pointer"
                     >
                       R$ {val}
                     </button>
@@ -144,16 +144,16 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
           {/* Executing Progress */}
           {isExecuting && (
             <div className="py-6 text-center space-y-4">
-              <Loader2 className="w-10 h-10 text-emerald-400 animate-spin mx-auto" />
+              <Loader2 className="w-10 h-10 text-ok animate-spin mx-auto" />
               <div>
-                <h4 className="text-sm font-bold text-white">Gravando mensalidades em lote...</h4>
-                <p className="text-xs text-[#92929F] mt-1 font-mono">
-                  Processando ({progress.current}/{progress.total}): <span className="text-white font-semibold">{progress.currentUsername}</span>
+                <h4 className="text-sm font-semibold text-fg">Gravando mensalidades em lote...</h4>
+                <p className="text-xs text-fg-muted mt-1 font-mono">
+                  Processando ({progress.current}/{progress.total}): <span className="text-fg font-semibold">{progress.currentUsername}</span>
                 </p>
               </div>
-              <div className="w-full bg-[#1A1C24] rounded-full h-2 overflow-hidden border border-[#262833]">
+              <div className="w-full bg-raised rounded-full h-2 overflow-hidden border border-line">
                 <div
-                  className="bg-emerald-400 h-2 transition-all duration-200"
+                  className="bg-ok h-2 transition-all duration-200"
                   style={{ width: `${Math.round((progress.current / progress.total) * 100)}%` }}
                 />
               </div>
@@ -163,14 +163,14 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
           {/* Result */}
           {result && (
             <div className="py-4 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-ok/15 text-ok flex items-center justify-center mx-auto">
                 <Check className="w-6 h-6 stroke-[3]" />
               </div>
-              <h4 className="text-sm font-bold text-white">Mensalidades atualizadas!</h4>
-              <p className="text-xs text-gray-300">
+              <h4 className="text-sm font-semibold text-fg">Mensalidades atualizadas!</h4>
+              <p className="text-xs text-fg">
                 <strong>{result.successCount}</strong> cliente(s) configurado(s) com mensalidade de R$ {priceInput}.
                 {result.failCount > 0 && (
-                  <span className="text-rose-400 block mt-1">({result.failCount} falha(s))</span>
+                  <span className="text-danger block mt-1">({result.failCount} falha(s))</span>
                 )}
               </p>
             </div>
@@ -178,20 +178,20 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-[#14151C] border-t border-[#262833] flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 bg-panel border-t border-line flex items-center justify-end gap-3 shrink-0">
           {!result && !isExecuting ? (
             <>
               <button
                 type="button"
                 onClick={handleClose}
-                className="px-4 py-2 rounded-xl bg-[#202330] hover:bg-[#282C3D] text-gray-300 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-hover hover:bg-hover text-fg text-xs font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className="px-4 py-2 rounded-xl text-white text-xs font-bold transition-all shadow-md cursor-pointer bg-emerald-500 hover:bg-emerald-600"
+                className="px-4 py-2 rounded-xl text-white text-xs font-semibold transition-all shadow-md cursor-pointer bg-ok hover:bg-ok/90"
               >
                 Definir R$ {priceInput} para {selectedCustomers.length} Clientes
               </button>
@@ -200,7 +200,7 @@ export const BulkSetPriceModal: React.FC<BulkSetPriceModalProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-ok hover:bg-ok/90 text-white text-xs font-semibold cursor-pointer"
             >
               Concluir
             </button>

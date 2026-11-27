@@ -130,18 +130,18 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in select-none">
-      <div className="bg-[#15171E] border border-[#262833] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-raised border border-line rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="p-5 border-b border-[#262833] flex items-center justify-between bg-[#1A1C24] shrink-0">
+        <div className="p-5 border-b border-line flex items-center justify-between bg-raised shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-warn/15 border border-warn/30 text-warn flex items-center justify-center">
               <CalendarPlus className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white leading-tight">
+              <h3 className="text-base font-semibold text-fg leading-tight">
                 Renovação em Massa de Clientes
               </h3>
-              <p className="text-xs text-[#92929F]">
+              <p className="text-xs text-fg-muted">
                 Renovando {selectedCustomers.length} {selectedCustomers.length === 1 ? 'cliente selecionado' : 'clientes selecionados'}
               </p>
             </div>
@@ -149,7 +149,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
           {!isExecuting && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-tint/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -163,33 +163,33 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
             <div className="space-y-4 py-2">
               <div className={`p-4 rounded-xl border flex items-start gap-3 ${
                 result.failCount === 0
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                  ? 'bg-ok/10 border-ok/30 text-ok'
+                  : 'bg-warn/10 border-warn/30 text-warn'
               }`}>
                 <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <div className="font-bold text-sm">
+                  <div className="font-semibold text-sm">
                     {result.failCount === 0
                       ? 'Todos os clientes foram renovados com sucesso!'
                       : 'Operação de renovação concluída parcialmente.'}
                   </div>
-                  <div className="mt-1 text-gray-300">
-                    <span className="text-emerald-400 font-bold">{result.successCount}</span> renovados com sucesso
+                  <div className="mt-1 text-fg">
+                    <span className="text-ok font-semibold">{result.successCount}</span> renovados com sucesso
                     {result.failCount > 0 && (
-                      <span> • <span className="text-rose-400 font-bold">{result.failCount}</span> falhas</span>
+                      <span> • <span className="text-danger font-semibold">{result.failCount}</span> falhas</span>
                     )}
                   </div>
                 </div>
               </div>
 
               {result.errors.length > 0 && (
-                <div className="p-3 bg-[#1A1C24] border border-[#262833] rounded-xl space-y-2">
-                  <div className="text-xs font-bold text-rose-400">Falhas registradas:</div>
-                  <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] text-gray-400 font-mono">
+                <div className="p-3 bg-raised border border-line rounded-xl space-y-2">
+                  <div className="text-xs font-semibold text-danger">Falhas registradas:</div>
+                  <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] text-fg-muted font-mono">
                     {result.errors.map((e, idx) => (
-                      <div key={idx} className="flex justify-between border-b border-[#262833] pb-1">
-                        <span className="text-white font-bold">{e.username}:</span>
-                        <span className="text-rose-300">{e.message}</span>
+                      <div key={idx} className="flex justify-between border-b border-line pb-1">
+                        <span className="text-fg font-semibold">{e.username}:</span>
+                        <span className="text-danger">{e.message}</span>
                       </div>
                     ))}
                   </div>
@@ -199,7 +199,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="w-full py-3 rounded-xl bg-[#009EF7] hover:bg-[#0088d4] text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+                className="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-all shadow-md cursor-pointer"
               >
                 Concluir e Atualizar Painel
               </button>
@@ -207,28 +207,28 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
           ) : isExecuting ? (
             /* Tela de Execução em Progresso */
             <div className="space-y-5 py-6 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto animate-pulse">
+              <div className="w-14 h-14 rounded-2xl bg-warn/15 text-warn border border-warn/30 flex items-center justify-center mx-auto animate-pulse">
                 <Loader2 className="w-7 h-7 animate-spin" />
               </div>
 
               <div>
-                <h4 className="text-sm font-bold text-white">
+                <h4 className="text-sm font-semibold text-fg">
                   Renovando clientes no servidor...
                 </h4>
-                <p className="text-xs text-gray-400 mt-1">
-                  Processando <strong className="text-white font-mono">{progress.currentUsername}</strong> ({progress.current} de {progress.total})
+                <p className="text-xs text-fg-muted mt-1">
+                  Processando <strong className="text-fg font-mono">{progress.currentUsername}</strong> ({progress.current} de {progress.total})
                 </p>
               </div>
 
               {/* Barra de Progresso */}
-              <div className="w-full bg-[#1A1C24] rounded-full h-3 border border-[#262833] overflow-hidden">
+              <div className="w-full bg-raised rounded-full h-3 border border-line overflow-hidden">
                 <div
-                  className="bg-[#3b82f6] h-full transition-all duration-300"
+                  className="bg-brand h-full transition-all duration-300"
                   style={{ width: `${Math.round((progress.current / progress.total) * 100)}%` }}
                 />
               </div>
 
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-fg-subtle">
                 Por favor, não feche a página durante o processamento em lote.
               </p>
             </div>
@@ -237,7 +237,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
             <>
               {/* Seleção do Período */}
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-2">
+                <label className="block text-xs font-semibold text-fg mb-2">
                   Selecione o Período de Renovação:
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -246,15 +246,15 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
                       key={opt.value}
                       type="button"
                       onClick={() => setMonths(opt.value)}
-                      className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between transition-all cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
                         months === opt.value
-                          ? 'bg-amber-500/15 border-amber-500 text-amber-300 shadow-xs'
-                          : 'bg-[#1A1C24] border-[#262833] text-gray-400 hover:text-white hover:border-gray-600'
+                          ? 'bg-warn/15 border-warn text-warn shadow-xs'
+                          : 'bg-raised border-line text-fg-muted hover:text-fg hover:border-line-strong'
                       }`}
                     >
                       <span>{opt.label}</span>
                       {opt.tag && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-black/40 text-gray-300 uppercase font-semibold">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-tint/[0.07] text-fg uppercase font-semibold">
                           {opt.tag}
                         </span>
                       )}
@@ -264,38 +264,38 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
               </div>
 
               {/* Quadro de Créditos e Resumo Financeiro */}
-              <div className="bg-[#1A1C24] border border-[#262833] rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs border-b border-[#262833] pb-2.5">
-                  <span className="text-gray-400 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-gray-500" /> Clientes selecionados:
+              <div className="bg-raised border border-line rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs border-b border-line pb-2.5">
+                  <span className="text-fg-muted flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-fg-subtle" /> Clientes selecionados:
                   </span>
-                  <span className="font-bold text-white font-mono">
+                  <span className="font-semibold text-fg font-mono">
                     {selectedCustomers.length} ({totalScreens} {totalScreens === 1 ? 'tela/conexão' : 'telas/conexões'})
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-xs border-b border-[#262833] pb-2.5">
-                  <span className="text-gray-400 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-gray-500" /> Período aplicado:
+                <div className="flex items-center justify-between text-xs border-b border-line pb-2.5">
+                  <span className="text-fg-muted flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-fg-subtle" /> Período aplicado:
                   </span>
-                  <span className="font-bold text-amber-400 font-mono">
+                  <span className="font-semibold text-warn tabular-nums">
                     +{months} {months === 1 ? 'mês' : 'meses'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-xs border-b border-[#262833] pb-2.5">
-                  <span className="text-gray-400 flex items-center gap-1.5">
-                    <Wallet className="w-3.5 h-3.5 text-gray-500" /> Total de créditos necessários:
+                <div className="flex items-center justify-between text-xs border-b border-line pb-2.5">
+                  <span className="text-fg-muted flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-fg-subtle" /> Total de créditos necessários:
                   </span>
-                  <span className="font-bold text-amber-400 font-mono text-sm">
+                  <span className="font-semibold text-warn tabular-nums text-sm">
                     {isUnlimited ? '∞ Gratuito' : `${totalCost} créditos`}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-400">Seu saldo após a operação:</span>
-                  <span className={`font-bold font-mono ${
-                    hasEnoughCredits ? 'text-emerald-400' : 'text-rose-400'
+                  <span className="text-fg-muted">Seu saldo após a operação:</span>
+                  <span className={`font-semibold tabular-nums ${
+                    hasEnoughCredits ? 'text-ok' : 'text-danger'
                   }`}>
                     {isUnlimited ? '∞ Ilimitado' : `${remainingCredits} créditos`}
                   </span>
@@ -304,12 +304,12 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
 
               {/* Alerta de Saldo Insuficiente */}
               {!hasEnoughCredits && !isUnlimited && (
-                <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-400 flex items-start gap-2.5">
+                <div className="p-3.5 bg-danger/10 border border-danger/30 rounded-xl text-xs text-danger flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                   <div>
                     <strong>Saldo Insuficiente:</strong> Você possui{' '}
-                    <span className="font-bold font-mono">{currentCredits} créditos</span>, mas precisa de{' '}
-                    <span className="font-bold font-mono">{totalCost} créditos</span>. Recarregue seus créditos ou reduza o número de clientes selecionados.
+                    <span className="font-semibold font-mono">{currentCredits} créditos</span>, mas precisa de{' '}
+                    <span className="font-semibold font-mono">{totalCost} créditos</span>. Recarregue seus créditos ou reduza o número de clientes selecionados.
                   </div>
                 </div>
               )}
@@ -319,7 +319,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-2.5 rounded-xl bg-[#1A1C24] hover:bg-[#232530] text-gray-300 hover:text-white text-xs font-semibold border border-[#262833] transition-all cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-raised hover:bg-hover text-fg hover:text-fg text-xs font-semibold border border-line transition-all cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -327,7 +327,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
                   type="button"
                   disabled={!hasEnoughCredits && !isUnlimited}
                   onClick={handleStartRenew}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-warn hover:bg-warn/90 disabled:opacity-40 text-white text-xs font-semibold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CalendarPlus className="w-4 h-4" />
                   <span>Confirmar e Renovar ({totalCost} cr)</span>

@@ -6,7 +6,7 @@ type FinTab = 'all' | 'postpaid' | 'prepaid' | 'clients';
 
 const fmt = (v: number) => `R$ ${Number(v || 0).toFixed(2).replace('.', ',')}`;
 
-const cfgInputCls = 'w-full px-2.5 py-1.5 rounded-lg bg-[#0b0d10] border border-[#243041] text-white font-mono';
+const cfgInputCls = 'w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-line text-fg font-mono';
 
 /**
  * Previsão de lucro e faturamento: revendas pós-pagas (mensalistas), revendas
@@ -161,18 +161,18 @@ export const MonthlyBillingPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-5 text-[#9aa8bc] font-sans">
-      <div className="bg-[#111319] border border-[#1E202B] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="space-y-5 text-fg-muted font-sans">
+      <div className="bg-panel border border-line rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 className="text-white font-bold text-base">Previsão de Lucro &amp; Faturamento Real</h2>
-          <p className="text-xs text-[#6b7a90]">
+          <h2 className="text-fg font-semibold text-base">Previsão de Lucro &amp; Faturamento Real</h2>
+          <p className="text-xs text-fg-subtle">
             Separação completa entre Revendas Pós-pagas, Pré-pagas e Lucro por Cliente Direto
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
           {cfgFields.map(([label, key, value, setter]) => (
             <label key={key} className="space-y-1">
-              <span className="block text-[#6b7a90]">{label}</span>
+              <span className="block text-fg-subtle">{label}</span>
               <input
                 type="number"
                 step="0.5"
@@ -186,31 +186,31 @@ export const MonthlyBillingPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#111319] border border-emerald-500/30">
-          <span className="text-[11px] uppercase text-emerald-400 font-bold">Lucro Líquido Total Previsto</span>
-          <div className="text-2xl font-bold text-emerald-400 font-mono mt-1">{fmt(calc.totalProfit)}</div>
-          <span className="text-[11px] text-[#6b7a90]">
+        <div className="p-4 rounded-2xl bg-panel border border-ok/30">
+          <span className="text-[11px] uppercase text-ok font-semibold">Lucro Líquido Total Previsto</span>
+          <div className="text-2xl font-semibold text-ok tabular-nums mt-1">{fmt(calc.totalProfit)}</div>
+          <span className="text-[11px] text-fg-subtle">
             Receita: {fmt(calc.totalRev)} · Custo: {fmt(calc.totalCost)}
           </span>
         </div>
-        <div className="p-4 rounded-2xl bg-[#111319] border border-[#1E202B]">
-          <span className="text-[11px] uppercase text-amber-400 font-bold">Lucro Pós-Pago (Mensalistas)</span>
-          <div className="text-2xl font-bold text-white font-mono mt-1">{fmt(calc.ppProfit)}</div>
-          <span className="text-[11px] text-[#6b7a90]">
+        <div className="p-4 rounded-2xl bg-panel border border-line">
+          <span className="text-[11px] uppercase text-warn font-semibold">Lucro Pós-Pago (Mensalistas)</span>
+          <div className="text-2xl font-semibold text-fg tabular-nums mt-1">{fmt(calc.ppProfit)}</div>
+          <span className="text-[11px] text-fg-subtle">
             {calc.ppRows.length} revendas · Bruto: {fmt(calc.ppRev)}
           </span>
         </div>
-        <div className="p-4 rounded-2xl bg-[#111319] border border-[#1E202B]">
-          <span className="text-[11px] uppercase text-blue-400 font-bold">Lucro Pré-Pago (Créditos)</span>
-          <div className="text-2xl font-bold text-white font-mono mt-1">{fmt(calc.preProfit)}</div>
-          <span className="text-[11px] text-[#6b7a90]">
+        <div className="p-4 rounded-2xl bg-panel border border-line">
+          <span className="text-[11px] uppercase text-brand font-semibold">Lucro Pré-Pago (Créditos)</span>
+          <div className="text-2xl font-semibold text-fg tabular-nums mt-1">{fmt(calc.preProfit)}</div>
+          <span className="text-[11px] text-fg-subtle">
             {calc.preRows.length} revendas · Bruto: {fmt(calc.preRev)}
           </span>
         </div>
-        <div className="p-4 rounded-2xl bg-[#111319] border border-[#1E202B]">
-          <span className="text-[11px] uppercase text-purple-400 font-bold">Lucro Clientes Diretos</span>
-          <div className="text-2xl font-bold text-white font-mono mt-1">{fmt(calc.directProfit)}</div>
-          <span className="text-[11px] text-[#6b7a90]">
+        <div className="p-4 rounded-2xl bg-panel border border-line">
+          <span className="text-[11px] uppercase text-brand font-semibold">Lucro Clientes Diretos</span>
+          <div className="text-2xl font-semibold text-fg tabular-nums mt-1">{fmt(calc.directProfit)}</div>
+          <span className="text-[11px] text-fg-subtle">
             {calc.cliRows.length} ativos · Bruto: {fmt(calc.directRev)}
           </span>
         </div>
@@ -223,7 +223,7 @@ export const MonthlyBillingPage: React.FC = () => {
             type="button"
             onClick={() => setTabFin(k)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
-              tabFin === k ? 'bg-[#3b82f6] text-white border-[#3b82f6]' : 'bg-[#111319] text-[#9aa8bc] border-[#1E202B] hover:text-white'
+              tabFin === k ? 'bg-brand/10 text-fg border-brand' : 'bg-panel text-fg-muted border-line hover:text-fg'
             }`}
           >
             {lbl}
@@ -232,14 +232,14 @@ export const MonthlyBillingPage: React.FC = () => {
       </div>
 
       {(tabFin === 'all' || tabFin === 'postpaid') && (
-        <div className="bg-[#111319] border border-[#1E202B] rounded-2xl p-4 space-y-3">
+        <div className="bg-panel border border-line rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white">Previsão de Lucro — Revendas Pós-pagas (Mensalistas)</h3>
-            <span className="text-xs font-mono text-emerald-400">{fmt(calc.ppProfit)}</span>
+            <h3 className="text-sm font-semibold text-fg">Previsão de Lucro — Revendas Pós-pagas (Mensalistas)</h3>
+            <span className="text-xs tabular-nums text-ok">{fmt(calc.ppProfit)}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="text-[#6b7a90] border-b border-[#1E202B]">
+              <thead className="text-fg-subtle border-b border-line">
                 <tr>
                   <th className="py-2">Revendedor</th>
                   <th className="py-2">Clientes / Telas</th>
@@ -248,23 +248,23 @@ export const MonthlyBillingPage: React.FC = () => {
                   <th className="py-2 text-right">Lucro Previsto</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E202B]">
+              <tbody className="divide-y divide-line">
                 {calc.ppRows.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-[#6b7a90]">
+                    <td colSpan={5} className="py-4 text-center text-fg-subtle">
                       Nenhum revendedor pós-pago encontrado.
                     </td>
                   </tr>
                 ) : (
                   calc.ppRows.map((r) => (
                     <tr key={r.id}>
-                      <td className="py-2 text-white font-medium">{r.name}</td>
+                      <td className="py-2 text-fg font-medium">{r.name}</td>
                       <td className="py-2 font-mono">
                         {r.clients} cli · {r.screens} telas
                       </td>
                       <td className="py-2 font-mono">{fmt(r.pricePerScreen)}</td>
-                      <td className="py-2 text-right font-mono text-white">{fmt(r.total)}</td>
-                      <td className="py-2 text-right font-mono text-emerald-400">
+                      <td className="py-2 text-right font-mono text-fg">{fmt(r.total)}</td>
+                      <td className="py-2 text-right tabular-nums text-ok">
                         {fmt(r.total - r.screens * (Number(creditCostVal) || 0))}
                       </td>
                     </tr>
@@ -277,14 +277,14 @@ export const MonthlyBillingPage: React.FC = () => {
       )}
 
       {(tabFin === 'all' || tabFin === 'prepaid') && (
-        <div className="bg-[#111319] border border-[#1E202B] rounded-2xl p-4 space-y-3">
+        <div className="bg-panel border border-line rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white">Previsão de Lucro — Revendas Pré-pagas (Créditos)</h3>
-            <span className="text-xs font-mono text-emerald-400">{fmt(calc.preProfit)}</span>
+            <h3 className="text-sm font-semibold text-fg">Previsão de Lucro — Revendas Pré-pagas (Créditos)</h3>
+            <span className="text-xs tabular-nums text-ok">{fmt(calc.preProfit)}</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="text-[#6b7a90] border-b border-[#1E202B]">
+              <thead className="text-fg-subtle border-b border-line">
                 <tr>
                   <th className="py-2">Revendedor</th>
                   <th className="py-2">Saldo (Créditos)</th>
@@ -293,21 +293,21 @@ export const MonthlyBillingPage: React.FC = () => {
                   <th className="py-2 text-right">Lucro Previsto</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E202B]">
+              <tbody className="divide-y divide-line">
                 {calc.preRows.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-[#6b7a90]">
+                    <td colSpan={5} className="py-4 text-center text-fg-subtle">
                       Nenhum revendedor pré-pago encontrado.
                     </td>
                   </tr>
                 ) : (
                   calc.preRows.map((r) => (
                     <tr key={r.id}>
-                      <td className="py-2 text-white font-medium">{r.name}</td>
+                      <td className="py-2 text-fg font-medium">{r.name}</td>
                       <td className="py-2 font-mono">{r.unlimited ? 'Ilimitado' : r.credits.toFixed(2)}</td>
                       <td className="py-2 font-mono">{r.clients}</td>
-                      <td className="py-2 text-right font-mono text-white">{fmt(r.rev)}</td>
-                      <td className="py-2 text-right font-mono text-emerald-400">{fmt(r.profit)}</td>
+                      <td className="py-2 text-right font-mono text-fg">{fmt(r.rev)}</td>
+                      <td className="py-2 text-right tabular-nums text-ok">{fmt(r.profit)}</td>
                     </tr>
                   ))
                 )}
@@ -318,20 +318,20 @@ export const MonthlyBillingPage: React.FC = () => {
       )}
 
       {(tabFin === 'all' || tabFin === 'clients') && (
-        <div className="bg-[#111319] border border-[#1E202B] rounded-2xl p-4 space-y-3">
+        <div className="bg-panel border border-line rounded-2xl p-4 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white">Previsão de Lucro por Cliente (Ativos)</h3>
+            <h3 className="text-sm font-semibold text-fg">Previsão de Lucro por Cliente (Ativos)</h3>
             <input
               type="text"
               value={qCli}
               onChange={(ev) => setQCli(ev.target.value)}
               placeholder="Filtrar cliente..."
-              className="px-3 py-1.5 rounded-lg bg-[#0b0d10] border border-[#243041] text-xs text-white"
+              className="px-3 py-1.5 rounded-lg bg-canvas border border-line text-xs text-fg"
             />
           </div>
           <div className="overflow-x-auto max-h-96 overflow-y-auto">
             <table className="w-full text-xs text-left">
-              <thead className="text-[#6b7a90] border-b border-[#1E202B]">
+              <thead className="text-fg-subtle border-b border-line">
                 <tr>
                   <th className="py-2">Cliente</th>
                   <th className="py-2">Telas</th>
@@ -340,17 +340,17 @@ export const MonthlyBillingPage: React.FC = () => {
                   <th className="py-2 text-right">Lucro</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E202B]">
+              <tbody className="divide-y divide-line">
                 {filteredCli.slice(0, 100).map((c) => (
                   <tr key={c.id}>
                     <td className="py-2">
-                      <div className="text-white font-medium">{c.name}</div>
-                      <div className="text-[10px] font-mono text-[#6b7a90]">{c.username}</div>
+                      <div className="text-fg font-medium">{c.name}</div>
+                      <div className="text-[10px] tabular-nums text-fg-subtle">{c.username}</div>
                     </td>
                     <td className="py-2 font-mono">{c.screens}</td>
-                    <td className="py-2 text-right font-mono text-white">{fmt(c.price)}</td>
-                    <td className="py-2 text-right font-mono text-rose-300">{fmt(c.cost)}</td>
-                    <td className={`py-2 text-right font-mono ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <td className="py-2 text-right font-mono text-fg">{fmt(c.price)}</td>
+                    <td className="py-2 text-right tabular-nums text-danger">{fmt(c.cost)}</td>
+                    <td className={`py-2 text-right tabular-nums ${c.profit >= 0 ? 'text-ok' : 'text-danger'}`}>
                       {fmt(c.profit)}
                     </td>
                   </tr>

@@ -143,30 +143,30 @@ export const HierarchyTree: React.FC<HierarchyTreeProps> = ({
 
   if (isLoading && !effectiveData) {
     return (
-      <div className="bg-[#14151C] border border-[#1E202B] rounded-2xl p-12 text-center space-y-3">
-        <RefreshCw className="w-8 h-8 text-[#009EF7] animate-spin mx-auto" />
-        <p className="text-white text-sm font-semibold">Carregando árvore de hierarquia...</p>
-        <p className="text-xs text-[#92929F]">Mapeando revendas, sub-revendas e linhagens em tempo real.</p>
+      <div className="bg-panel border border-line rounded-2xl p-12 text-center space-y-3">
+        <RefreshCw className="w-8 h-8 text-brand animate-spin mx-auto" />
+        <p className="text-fg text-sm font-semibold">Carregando árvore de hierarquia...</p>
+        <p className="text-xs text-fg-muted">Mapeando revendas, sub-revendas e linhagens em tempo real.</p>
       </div>
     );
   }
 
   if (!effectiveData || !effectiveData.arvore) {
     return (
-      <div className="bg-[#14151C] border border-[#1E202B] rounded-2xl p-12 text-center space-y-3">
-        <Network className="w-8 h-8 text-[#5E6278] mx-auto" />
-        <p className="text-white text-sm font-semibold">Nenhuma revenda encontrada na rede</p>
-        <p className="text-xs text-[#92929F]">Cadastre seu primeiro parceiro para visualizar a árvore hierárquica.</p>
+      <div className="bg-panel border border-line rounded-2xl p-12 text-center space-y-3">
+        <Network className="w-8 h-8 text-fg-subtle mx-auto" />
+        <p className="text-fg text-sm font-semibold">Nenhuma revenda encontrada na rede</p>
+        <p className="text-xs text-fg-muted">Cadastre seu primeiro parceiro para visualizar a árvore hierárquica.</p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             onClick={onRefresh}
-            className="px-4 py-2 rounded-xl bg-[#1A1C24] hover:bg-[#232530] text-white text-xs font-semibold border border-[#232530] transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-raised hover:bg-hover text-fg text-xs font-semibold border border-line transition-all cursor-pointer"
           >
             Atualizar Dados
           </button>
           <Link
             to="/resellers/add"
-            className="px-4 py-2 rounded-xl bg-[#009EF7] hover:bg-[#0095E8] text-white text-xs font-bold transition-all flex items-center gap-1.5"
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-all flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Criar Nova Revenda</span>
@@ -184,51 +184,51 @@ export const HierarchyTree: React.FC<HierarchyTreeProps> = ({
       {/* Global / Network Stats Header */}
       {stats && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-[#14151C] border border-[#1E202B] rounded-xl p-3.5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/15 flex items-center justify-center text-purple-400 shrink-0">
+          <div className="bg-panel border border-line rounded-xl p-3.5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-brand/15 flex items-center justify-center text-brand shrink-0">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] text-[#92929F] block">Total de Sub-Painéis</span>
-              <span className="text-lg font-bold text-white font-mono">{stats.total_revendas || (rootNode.sub_revendas?.length || 0)}</span>
+              <span className="text-[11px] text-fg-muted block">Total de Sub-Painéis</span>
+              <span className="text-lg font-semibold text-fg tabular-nums">{stats.total_revendas || (rootNode.sub_revendas?.length || 0)}</span>
             </div>
           </div>
 
-          <div className="bg-[#14151C] border border-[#1E202B] rounded-xl p-3.5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#009EF7]/15 flex items-center justify-center text-[#009EF7] shrink-0">
+          <div className="bg-panel border border-line rounded-xl p-3.5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-brand/15 flex items-center justify-center text-brand shrink-0">
               <Users className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] text-[#92929F] block">Clientes na Rede</span>
-              <span className="text-lg font-bold text-white font-mono">{stats.total_clientes || 0}</span>
+              <span className="text-[11px] text-fg-muted block">Clientes na Rede</span>
+              <span className="text-lg font-semibold text-fg tabular-nums">{stats.total_clientes || 0}</span>
             </div>
           </div>
 
-          <div className="bg-[#14151C] border border-[#1E202B] rounded-xl p-3.5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#50CD89]/15 flex items-center justify-center text-[#50CD89] shrink-0">
+          <div className="bg-panel border border-line rounded-xl p-3.5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-ok/15 flex items-center justify-center text-ok shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[11px] text-[#92929F] block">Clientes Ativos</span>
-              <span className="text-lg font-bold text-[#50CD89] font-mono">{stats.clientes_ativos || 0}</span>
+              <span className="text-[11px] text-fg-muted block">Clientes Ativos</span>
+              <span className="text-lg font-semibold text-ok tabular-nums">{stats.clientes_ativos || 0}</span>
             </div>
           </div>
         </div>
       )}
 
       {/* Toolbar */}
-      <div className="bg-[#14151C] border border-[#1E202B] rounded-xl p-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-[#92929F]">
-          <Network className="w-4 h-4 text-[#009EF7]" />
+      <div className="bg-panel border border-line rounded-xl p-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-fg-muted">
+          <Network className="w-4 h-4 text-brand" />
           <span>Estrutura Hierárquica em Cascata ({rootNode.username} ➔ {rootNode.sub_revendas?.length || 0} revendas conectadas)</span>
         </div>
         <button
           onClick={onRefresh}
           disabled={isLoading}
-          className="p-1.5 rounded-lg bg-[#1A1C24] hover:bg-[#232530] text-[#92929F] hover:text-white border border-[#232530] transition-all disabled:opacity-50 flex items-center gap-1.5 text-xs cursor-pointer"
+          className="p-1.5 rounded-lg bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line transition-all disabled:opacity-50 flex items-center gap-1.5 text-xs cursor-pointer"
           title="Recarregar hierarquia"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-[#009EF7]' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-brand' : ''}`} />
           <span className="hidden sm:inline">Atualizar Árvore</span>
         </button>
       </div>
