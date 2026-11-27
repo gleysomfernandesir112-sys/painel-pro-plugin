@@ -16,6 +16,8 @@ import {
   Play,
   ArrowRightLeft,
   Wallet,
+  AppWindow,
+  ArrowUpRight,
 } from 'lucide-react';
 import { useSigmaStore } from '../store/SigmaStore';
 import { useBrandConfig } from '../config/appConfig';
@@ -258,6 +260,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
 
             <NavItem to="/payments" icon={Wallet} label="PIX & Mercado Pago" />
             <NavItem to="/notices" icon={BookOpen} label="Regras & Avisos" />
+            <a
+              href="https://apps.tv-fast.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleLinkClick}
+              className={`${itemBase} ${itemIdle}`}
+              title="Abre o ativador de apps em outra aba"
+            >
+              <AppWindow className="w-4 h-4 shrink-0 text-fg-subtle group-hover:text-fg-muted" strokeWidth={1.75} />
+              <span className="truncate flex-1">Ativador de apps</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-fg-subtle" strokeWidth={1.75} />
+            </a>
           </div>
 
           {isMaster && (
