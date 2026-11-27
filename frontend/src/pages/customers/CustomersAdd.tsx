@@ -7,6 +7,7 @@ import { normalizePhoneNumber, handlePhoneInputChange, handlePhoneInputPaste, ha
 import { extractErrorMessage } from '../../utils/errors';
 import { APP_CONFIG } from '../../config/appConfig';
 import { getResolvedDnsBaseUrl } from '../../utils/dns';
+import { isPanelMaster } from '../../utils/panelAuth';
 import {
   ArrowLeft,
   AlertCircle,
@@ -37,8 +38,12 @@ export const CustomersAdd: React.FC = () => {
   const [loginUsuario, setLoginUsuario] = useState('');
   const [senhaUsuario, setSenhaUsuario] = useState('');
 
-  // Step 2: Teste e Pacote
+  const isMaster = isPanelMaster(profile?.username, profile);
+  const maxAllowedScreens = isMaster ? 9999 : 5;
+
+  // Step 2: Teste, Telas e Pacote
   const [selectedDurationId, setSelectedDurationId] = useState<string>('4h');
+  const [screensCount, setScreensCount] = useState<number>(1);
   const [packageId, setPackageId] = useState<string>('');
   const [serverId, setServerId] = useState<string>('');
   const [bouquetId, setBouquetId] = useState<string>('');
@@ -127,6 +132,8 @@ export const CustomersAdd: React.FC = () => {
         duration_hours: selectedDuration.hours > 0 && selectedDuration.days === 0 ? selectedDuration.hours : undefined,
         hours: selectedDuration.hours,
         is_trial: selectedDuration.isTrial,
+        max_connections: Math.min(maxAllowedScreens, Math.max(1, screensCount)),
+        max_concurrent_sessions: Math.min(maxAllowedScreens, Math.max(1, screensCount)),
       });
 
       if (!res.success) {
@@ -155,7 +162,8 @@ export const CustomersAdd: React.FC = () => {
         created_at: new Date().toISOString(),
         expires_at: expDate.toISOString(),
         vencimento: expDate.toISOString(),
-        max_connections: 1,
+        max_connections: Math.min(maxAllowedScreens, Math.max(1, screensCount)),
+        connections_max: Math.min(maxAllowedScreens, Math.max(1, screensCount)),
         package: selectedPackageName,
         package_name: selectedPackageName,
         server: selectedServerName,
@@ -220,6 +228,7 @@ export const CustomersAdd: React.FC = () => {
   const resetForm = () => {
     generateRandomUser();
     generateRandomPass();
+    setScreensCount(1);
     setNomeUsuario('');
     setWhatsapp('');
     setNotas('');
@@ -354,6 +363,50 @@ export const CustomersAdd: React.FC = () => {
                     ? 'Teste grátis na criação. Nenhum crédito debitado.'
                     : 'Plano com débito padrão na criação/renovação.'}
                 </p>
+              </div>
+
+              {/* Quantidade de Telas (Conexões Simultâneas) */}
+              <div className="flex flex-col gap-1.5 mb-3.5 pt-2 border-t border-[#243041]/60">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-[#9aa8bc]">
+                    Quantidade de Telas (Conexões Simultâneas)
+                  </label>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#0b0d10] border border-[#243041] text-[#3b82f6]">
+                    {isMaster ? 'Admin: até 9999 telas' : 'Revenda: até 5 telas'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(isMaster ? [1, 2, 3, 4, 5, 10, 50, 100, 9999] : [1, 2, 3, 4, 5]).map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setScreensCount(num)}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+                        screensCount === num
+                          ? 'bg-[#3b82f6] border-[#3b82f6] text-white shadow-xs'
+                          : 'bg-[#0b0d10] border-[#243041] text-[#9aa8bc] hover:border-[#324155] hover:text-[#e8edf5]'
+                      }`}
+                    >
+                      {num} {num === 1 ? 'Tela' : 'Telas'}
+                    </button>
+                  ))}
+                  <div className="flex items-center gap-1.5 ml-auto">
+                    <span className="text-[11px] text-[#6b7a90]">Personalizado:</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={maxAllowedScreens}
+                      value={screensCount}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        if (!isNaN(val)) {
+                          setScreensCount(Math.min(maxAllowedScreens, Math.max(1, val)));
+                        }
+                      }}
+                      className="w-24 bg-[#0b0d10] border border-[#243041] rounded-lg px-2.5 py-1.5 text-xs text-white font-mono outline-none focus:border-[#3b82f6]"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Pacote de canais */}
@@ -491,6 +544,13 @@ export const CustomersAdd: React.FC = () => {
               <span className="text-[#9aa8bc]">Pacote</span>
               <span className="font-medium text-[#e8edf5] text-right truncate max-w-[160px]" title={selectedPackageName}>
                 {selectedPackageName}
+              </span>
+            </div>
+
+            <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
+              <span className="text-[#9aa8bc]">Telas simultâneas</span>
+              <span className="font-semibold text-[#3b82f6] text-right font-mono">
+                {screensCount} {screensCount === 1 ? 'tela' : 'telas'}
               </span>
             </div>
 

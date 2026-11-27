@@ -16,6 +16,10 @@ export interface Customer {
   server?: string;
   server_id?: string;
   server_name?: string;
+  /** Servidor fixo: o balanceador do SSMedia nunca troca esta linha de Servidor. */
+  server_lock?: boolean;
+  /** Servidores para onde o balanceador pode trocar a linha ([] = qualquer compatível). */
+  balance_server_ids?: string[];
   package?: string;
   package_id?: string;
   package_name?: string;

@@ -5,7 +5,7 @@ import { useSigmaStore } from '../../store/SigmaStore';
 import { extractErrorMessage } from '../../utils/errors';
 
 interface RenewModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   customer: Customer | null;
 }
@@ -18,7 +18,7 @@ const PLANS = [
   { id: '365d', label: '1 Ano (365 dias)', months: 12, days: 365 },
 ];
 
-export const RenewModal: React.FC<RenewModalProps> = ({ isOpen, onClose, customer }) => {
+export const RenewModal: React.FC<RenewModalProps> = ({ isOpen = true, onClose, customer }) => {
   const { renewCustomer } = useSigmaStore();
   const [selectedDays, setSelectedDays] = useState<number>(30);
   const [loading, setLoading] = useState(false);

@@ -49,10 +49,20 @@ const formatAuthError = (val: unknown, fallback = 'Usuário ou senha inválidos.
 };
 
 export const LoginPage: React.FC = () => {
-  const { loginWithCredentials, isLoadingLive, liveError } = useSigmaStore();
+  const { loginWithCredentials, isLoadingLive, liveError, isAuthenticated } = useSigmaStore();
   const brand = useBrandConfig();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ssmedia_saved_creds') || 'null');
+      return saved?.u || localStorage.getItem('sigma_session_user') || '';
+    } catch { return ''; }
+  });
+  const [password, setPassword] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ssmedia_saved_creds') || 'null');
+      return saved?.p || '';
+    } catch { return ''; }
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +82,12 @@ export const LoginPage: React.FC = () => {
     setLoginImgError(false);
   }, [rawLoginLogo]);
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -87,6 +103,13 @@ export const LoginPage: React.FC = () => {
 
     const result = await loginWithCredentials(username.trim(), password, rememberMe);
     if (result.success) {
+      try {
+        if (rememberMe) {
+          localStorage.setItem('ssmedia_saved_creds', JSON.stringify({ u: username.trim(), p: password }));
+        } else {
+          localStorage.removeItem('ssmedia_saved_creds');
+        }
+      } catch {}
       navigate('/dashboard');
     } else {
       setError(formatAuthError(result.message, 'Usuário ou senha inválidos.'));

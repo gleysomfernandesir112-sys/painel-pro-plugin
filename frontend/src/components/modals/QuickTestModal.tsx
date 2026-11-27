@@ -8,9 +8,10 @@ import { getResolvedDnsBaseUrl } from '../../utils/dns';
 interface QuickTestModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: (newCust: any) => void;
 }
 
-export const QuickTestModal: React.FC<QuickTestModalProps> = ({ isOpen, onClose }) => {
+export const QuickTestModal: React.FC<QuickTestModalProps> = ({ isOpen, onClose, onSuccess }) => {
   const { packages, servers, bouquets, createCustomer } = useSigmaStore();
   const [customerName, setCustomerName] = useState('');
   const [packageId, setPackageId] = useState('');

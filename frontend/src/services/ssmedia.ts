@@ -21,8 +21,10 @@ export interface SSMediaLine {
   package_name?: string;
   server_id?: string;
   server_name?: string;
+  delivery_base_url?: string;
   bouquet_id?: string;
   max_connections?: number;
+  max_concurrent_sessions?: number;
   notes?: string;
 }
 
@@ -43,6 +45,17 @@ export interface SSMediaBouquet {
   name: string;
 }
 
+export interface InstalledPartnerPlugin {
+  id: string;
+  name: string;
+  version: string;
+  description?: string;
+  enabled: boolean;
+  configured: boolean;
+  using_personal_credentials?: boolean;
+  public_settings?: Record<string, any>;
+}
+
 export interface SSMediaWallet {
   id?: string;
   owner_user_id: string;
@@ -51,6 +64,7 @@ export interface SSMediaWallet {
 
 export interface SSMediaSDK {
   token: () => string | null;
+  refreshToken?: () => Promise<string | null>;
   login: (username: string, password: string) => Promise<any>;
   me: () => Promise<SSMediaUser>;
   logout: () => void;
@@ -68,10 +82,39 @@ function getSDK(): SSMediaSDK {
 export const ssmediaService = {
   hasToken(): boolean {
     try {
-      return Boolean(getSDK().token());
+      if (getSDK().token()) return true;
+    } catch {}
+    try {
+      return Boolean(
+        localStorage.getItem('ssmedia.token') ||
+        localStorage.getItem('ssmedia_jwt') ||
+        localStorage.getItem('ssmedia.refresh_token') ||
+        localStorage.getItem('ssmedia_saved_creds')
+      );
     } catch {
       return false;
     }
+  },
+
+  async tryRecoverSession(): Promise<boolean> {
+    try {
+      const sdk = getSDK();
+      if (typeof sdk.refreshToken === 'function') {
+        const tok = await sdk.refreshToken();
+        if (tok) return true;
+      }
+    } catch {}
+    try {
+      const savedRaw = localStorage.getItem('ssmedia_saved_creds');
+      if (savedRaw) {
+        const saved = JSON.parse(savedRaw);
+        if (saved?.u && saved?.p) {
+          await getSDK().login(saved.u, saved.p);
+          return true;
+        }
+      }
+    } catch {}
+    return false;
   },
 
   async login(username: string, password: string): Promise<SSMediaUser> {
@@ -81,7 +124,17 @@ export const ssmediaService = {
   },
 
   async me(): Promise<SSMediaUser> {
-    return await getSDK().me();
+    try {
+      if (!getSDK().token()) {
+        await this.tryRecoverSession();
+      }
+      return await getSDK().me();
+    } catch (err) {
+      if (await this.tryRecoverSession()) {
+        return await getSDK().me();
+      }
+      throw err;
+    }
   },
 
   logout(): void {
@@ -103,7 +156,14 @@ export const ssmediaService = {
       headers['Authorization'] = 'Bearer ' + token;
     }
 
-    const res = await fetch(path, { ...opts, headers });
+    let res = await fetch(path, { ...opts, headers });
+    if (res.status === 401 && !(opts as any)._retried) {
+      if (await this.tryRecoverSession()) {
+        const newTok = getSDK().token();
+        if (newTok) headers['Authorization'] = 'Bearer ' + newTok;
+        res = await fetch(path, { ...opts, headers, _retried: true } as any);
+      }
+    }
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
@@ -138,6 +198,8 @@ export const ssmediaService = {
     whatsapp?: string;
     notes?: string;
     price_cents?: number;
+    max_connections?: number;
+    max_concurrent_sessions?: number;
   }): Promise<SSMediaLine> {
     const body: Record<string, any> = {
       customer_name: payload.customer_name.trim(),
@@ -183,6 +245,10 @@ export const ssmediaService = {
     if (payload.price_cents !== undefined) {
       body.price_cents = payload.price_cents;
     }
+    const maxConn = payload.max_concurrent_sessions ?? payload.max_connections;
+    if (maxConn !== undefined && Number(maxConn) > 0) {
+      body.max_concurrent_sessions = Math.max(1, Math.round(Number(maxConn)));
+    }
 
     const data = await this.request<any>('/api/v1/lines/unified', {
       method: 'POST',
@@ -208,9 +274,32 @@ export const ssmediaService = {
     });
   },
 
+  async bulkMigrateLines(payload: {
+    line_ids: string[];
+    server_id?: string;
+    bouquet_id?: string;
+    status?: string;
+  }): Promise<{ migrated: number }> {
+    return await this.request('/api/v1/lines/bulk-migrate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
   async deleteLine(id: string): Promise<any> {
     return await this.request(`/api/v1/lines/${encodeURIComponent(id)}`, {
       method: 'DELETE',
+    });
+  },
+
+  async updateLine(id: string, payload: Record<string, any>): Promise<any> {
+    const body = { ...payload };
+    if (body.max_connections !== undefined && body.max_concurrent_sessions === undefined) {
+      body.max_concurrent_sessions = Number(body.max_connections);
+    }
+    return await this.request(`/api/v1/lines/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
     });
   },
 
@@ -227,6 +316,35 @@ export const ssmediaService = {
   async listBouquets(): Promise<SSMediaBouquet[]> {
     const res = await this.request<any>('/api/v1/bouquets').catch(() => []);
     return Array.isArray(res) ? res : (Array.isArray(res?.items) ? res.items : []);
+  },
+
+  async listInstalledPlugins(): Promise<InstalledPartnerPlugin[]> {
+    try {
+      const res = await this.request<any>('/api/v1/runtime-plugins/summary');
+      if (Array.isArray(res)) return res;
+    } catch {}
+    try {
+      const pubRes = await this.request<any>('/api/v1/runtime-plugins/public');
+      if (Array.isArray(pubRes)) {
+        return pubRes.map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          version: p.version,
+          description: p.description,
+          enabled: Boolean(p.enabled),
+          configured: true,
+          public_settings: p.manifest?.settings || {},
+        }));
+      }
+    } catch {}
+    return [];
+  },
+
+  async callPlugin<T = any>(pluginId: string, action: string, payload: Record<string, any> = {}): Promise<T> {
+    return await this.request<T>(`/api/v1/runtime-plugins/${encodeURIComponent(pluginId)}/action`, {
+      method: 'POST',
+      body: JSON.stringify({ action, payload }),
+    });
   },
 
   async listWallets(): Promise<SSMediaWallet[]> {

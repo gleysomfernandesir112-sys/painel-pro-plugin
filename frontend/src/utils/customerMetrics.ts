@@ -7,6 +7,12 @@ import { isPanelMaster } from './panelAuth';
  * Funciona tanto para Admin Master quanto para Revendedores / Sub-revendedores em qualquer nível hierárquico.
  */
 export const isDirectCustomer = (c: Customer, profile?: UserProfile | null): boolean => {
+  if ((c as any).owner_user_id && profile?.id) {
+    return String((c as any).owner_user_id) === String(profile.id);
+  }
+  if (typeof (c as any).owner_is_reseller === 'boolean') {
+    return !(c as any).owner_is_reseller;
+  }
   const sessionUser = typeof window !== 'undefined'
     ? (localStorage.getItem('sigma_session_user') || '').toLowerCase().trim()
     : '';

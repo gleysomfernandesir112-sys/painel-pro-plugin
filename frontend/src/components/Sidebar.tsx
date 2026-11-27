@@ -255,7 +255,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     }`
                   }
                 >
-                  <span>• Clientes & Linhas</span>
+                  <span>• Clientes & Testes</span>
                 </NavLink>
 
                 <NavLink
@@ -267,7 +267,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     }`
                   }
                 >
-                  <span>+ Criar Cliente / M3U</span>
+                  <span>+ Criar Cliente / Teste</span>
                 </NavLink>
 
                 <NavLink
@@ -282,17 +282,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                   <span>• Assistente de Renovação</span>
                 </NavLink>
 
-                <NavLink
-                  to="/customers/migration"
-                  onClick={handleLinkClick}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-                      isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#8a929b] hover:bg-[#181c22] hover:text-white'
-                    }`
-                  }
-                >
-                  <span>• Importação / Migração</span>
-                </NavLink>
+                {isMaster && (
+                  <NavLink
+                    to="/customers/migration"
+                    onClick={handleLinkClick}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#8a929b] hover:bg-[#181c22] hover:text-white'
+                      }`
+                    }
+                  >
+                    <span>• Migração de Clientes</span>
+                    <span className="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[8px] uppercase">
+                      ADMIN
+                    </span>
+                  </NavLink>
+                )}
 
                 <NavLink
                   to="/customers/deleted"
@@ -398,7 +403,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
 
           {/* 6. Tickets de Suporte */}
           <NavLink
-            to="/automation/whatsapp"
+            to="/support-tickets"
             onClick={handleLinkClick}
             className={({ isActive }) =>
               `flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
@@ -416,6 +421,47 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
             </div>
             <span className="text-[10px] opacity-60 group-hover:translate-x-0.5 transition-transform">›</span>
           </NavLink>
+
+          {/* 7. PAINEL MASTER */}
+          {isMaster && (
+            <div className="pt-2 space-y-1">
+              <div className="px-3 py-1.5 flex items-center justify-between rounded-lg bg-[#181c22]/80 border border-[#2c333a]">
+                <div className="flex items-center gap-2 text-[#60a5fa] font-bold text-[10px] uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span>PAINEL MASTER</span>
+                </div>
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[9px] uppercase">
+                  MASTER
+                </span>
+              </div>
+
+              <NavLink
+                to="/customers/migration"
+                onClick={handleLinkClick}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                    isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#9a9da0] hover:bg-white/5 hover:text-white'
+                  }`
+                }
+              >
+                <Users className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="truncate">Migração de Clientes</span>
+              </NavLink>
+
+              <NavLink
+                to="/settings/client-modal-template"
+                onClick={handleLinkClick}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                    isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#9a9da0] hover:bg-white/5 hover:text-white'
+                  }`
+                }
+              >
+                <FileText className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span className="truncate">Tela de Ativação / Modal</span>
+              </NavLink>
+            </div>
+          )}
 
           {/* 8. Conta & Segurança */}
           <div className="space-y-1">
@@ -477,7 +523,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                 </NavLink>
 
                 <NavLink
-                  to="/account/security"
+                  to="/active-sessions"
                   onClick={handleLinkClick}
                   className={({ isActive }) =>
                     `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${

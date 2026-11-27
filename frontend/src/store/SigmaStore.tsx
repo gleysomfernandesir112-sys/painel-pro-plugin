@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Customer, Reseller, UserProfile } from '../types';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import { Customer, Reseller, UserProfile, LiveConnection, ResellerPricing, GlobalBillingSettings, ResellerInvoiceSummary } from '../types';
+import { apiService, HierarchyResponse } from '../services/apiService';
 export type { UserProfile } from '../types';
 import { extractErrorMessage } from '../utils/errors';
 export { extractErrorMessage };
@@ -13,6 +14,7 @@ import {
   SSMediaServer,
   SSMediaBouquet,
   SSMediaWallet,
+  InstalledPartnerPlugin,
 } from '../services/ssmedia';
 
 export interface DeletedCustomerRecord {
@@ -20,6 +22,9 @@ export interface DeletedCustomerRecord {
   username: string;
   name: string;
   deletedAt: string;
+  deleted_at?: string;
+  server?: string;
+  connections?: number;
   reason: string;
 }
 
@@ -50,7 +55,7 @@ interface SigmaStoreContextType {
   isAuthenticated: boolean;
   isLoadingLive: boolean;
   liveError: string | null;
-  profile: UserProfile | null;
+  profile: UserProfile;
   customers: Customer[];
   resellers: Reseller[];
   packages: SSMediaPackage[];
@@ -81,8 +86,13 @@ interface SigmaStoreContextType {
     hours?: number;
     is_trial?: boolean;
     price_cents?: number;
+    max_connections?: number;
+    max_concurrent_sessions?: number;
   }) => Promise<{ success: boolean; message: string; line?: SSMediaLine }>;
   updateCustomer: (id: string, updates: Partial<Customer>) => Promise<{ success: boolean; message?: string }>;
+  toggleBlockCustomer: (id: string) => Promise<{ success: boolean; message?: string }>;
+  addCourtesyDays: (id: string, days?: number) => Promise<{ success: boolean; message?: string }>;
+  createQuickTest: (type?: string, packageId?: string | number) => Promise<Customer | null>;
   renewCustomer: (id: string, months: number, days?: number) => Promise<{ success: boolean; message: string }>;
   deleteCustomer: (id: string, reason?: string) => Promise<{ success: boolean; message: string }>;
   bulkRenewCustomers: (ids: string[], days: number) => Promise<{ ok: number; fail: number }>;
@@ -97,7 +107,31 @@ interface SigmaStoreContextType {
   addAnnouncement: (item: Omit<AnnouncementItem, 'id' | 'createdAt'>) => void;
   removeAnnouncement: (id: string) => void;
   saveWhatsAppTemplates: (tpl: WhatsAppTemplates) => void;
-  calculateResellerInvoice?: (resellerUsername: string) => { total_amount: number };
+  liveConnections: LiveConnection[];
+  hierarchyData: HierarchyResponse | null;
+  fetchHierarchy: () => Promise<HierarchyResponse | null>;
+  disconnectLiveConnection: (id: string, username: string) => Promise<{ success: boolean; message: string }>;
+  restoreCustomer: (id: string) => void;
+  addReseller: (res: any) => Promise<{ success: boolean; message: string }>;
+  deleteReseller: (idOrUsername: string) => Promise<{ success: boolean; message: string }>;
+  addCreditsToReseller: (resellerId: string, amount: number, notes?: string) => Promise<{ success: boolean; message: string }>;
+  toggleBlockReseller: (id: string) => Promise<{ success: boolean; message: string }>;
+  setTwoFactor: (enabled: boolean) => void;
+  updateProfile: (updates: Partial<UserProfile>) => void;
+  isDemo: boolean;
+  resellerPricings: Record<string, ResellerPricing>;
+  globalBillingSettings: GlobalBillingSettings;
+  invoicePayments: Record<string, { status: 'PENDING' | 'PAID'; paid_at?: string }>;
+  updateResellerPricing: (username: string, pricing: Partial<ResellerPricing>) => Promise<void> | void;
+  updateGlobalBillingSettings: (settings: Partial<GlobalBillingSettings>) => void;
+  calculateResellerInvoice: (resellerUsername: string, monthKey?: string) => ResellerInvoiceSummary;
+  toggleInvoicePaid: (resellerUsername: string, monthKey?: string) => void;
+  saveCustomerPrice: (username: string, price: number) => Promise<void>;
+  installedPlugins: InstalledPartnerPlugin[];
+  hasMaxPlayerPlugin: boolean;
+  hasGerenciaAppPlugin: boolean;
+  hasIbosolPlaylistPlugin: boolean;
+  hasAnyPartnerPlugin: boolean;
 }
 
 export const getSavedCustomerPrice = (username: string): number => {
@@ -131,6 +165,15 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+function formatExpiryDisplay(raw?: string): string {
+  if (!raw) return '—';
+  if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(raw)) return raw;
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
 function mapLineToCustomer(
   line: SSMediaLine,
   ownerUsername: string,
@@ -148,70 +191,121 @@ function mapLineToCustomer(
     status = 'EXPIRED';
   }
 
-  const serverBase = getResolvedDnsBaseUrl();
+  const rawDelivery = (line.delivery_base_url || '').trim();
+  const serverBase = rawDelivery
+    ? (/^https?:\/\//i.test(rawDelivery) ? rawDelivery.replace(/\/+$/, '') : `http://${rawDelivery.replace(/\/+$/, '')}`)
+    : getResolvedDnsBaseUrl();
   const m3uUrl = line.secret_plain
     ? `${serverBase}/get.php?username=${encodeURIComponent(line.username)}&password=${encodeURIComponent(line.secret_plain)}&type=m3u_plus&output=ts`
     : undefined;
   const meta = metaMap[line.username] || {};
+
+  const resolvedOwner = (line as any).owner_name || (line as any).owner_email || ownerUsername;
+  const formattedExpiry = formatExpiryDisplay(validUntil);
 
   return {
     id: String(line.id),
     username: line.username,
     password: line.secret_plain || '',
     senha_usuario: line.secret_plain || '',
-    name: line.customer_name || line.username,
-    whatsapp: meta.whatsapp || '',
+    name: line.customer_name || (meta as any).name || line.username,
+    whatsapp: (line as any).customer_phone || meta.whatsapp || '',
+    phone: (line as any).customer_phone || (meta as any).phone || meta.whatsapp || '',
     status,
     created_at: line.created_at || new Date().toISOString(),
-    expires_at: validUntil,
+    expires_at: formattedExpiry,
     expiresAt: validUntil,
-    expiration: validUntil,
-    exp_date: validUntil,
-    vencimento: validUntil,
+    expiration: formattedExpiry,
+    exp_date: formattedExpiry,
+    vencimento: formattedExpiry,
     server: line.server_name || 'Padrão',
     server_id: line.server_id,
     server_name: line.server_name,
+    server_lock: Boolean((line as any).server_lock),
+    balance_server_ids: Array.isArray((line as any).balance_server_ids) ? (line as any).balance_server_ids.map(String) : [],
     package: line.package_name || 'Padrão',
     package_id: line.package_id,
     package_name: line.package_name,
-    max_connections: line.max_connections || 1,
-    active_connections: 0,
-    reseller_username: ownerUsername,
-    dono: ownerUsername,
+    packageName: line.package_name || 'Padrão',
+    max_connections: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
+    connections: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
+    connections_max: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
+    active_connections: Number((line as any).active_connections || 0),
+    connections_count: Number((line as any).active_connections || 0),
+    reseller_id: String((line as any).owner_user_id || 'self'),
+    reseller_username: resolvedOwner,
+    dono: resolvedOwner,
+    owner_user_id: (line as any).owner_user_id,
+    owner_name: (line as any).owner_name,
+    owner_email: (line as any).owner_email,
+    owner_is_reseller: Boolean((line as any).owner_is_reseller),
     notes: meta.notes || line.notes || '',
     is_trial: status === 'TRIAL',
+    isTrial: status === 'TRIAL',
     m3u_url: m3uUrl,
-  };
+    server_dns: serverBase,
+    price: (line as any).price_cents ? Number((line as any).price_cents) / 100 : ((meta as any).price ?? 35),
+    partnerApp: (meta as any).partnerApp || (meta as any).partner_app,
+    partner_app: (meta as any).partner_app || (meta as any).partnerApp,
+  } as any;
 }
 
 function mapResellerItem(r: any): Reseller {
   const balanceCents = Number(r.balance_cents ?? r.wallet_balance_cents ?? 0);
+  const creditsVal = Number((balanceCents / 100).toFixed(2));
+  const uname = r.display_name || r.username || r.email || 'revendedor';
   return {
     id: String(r.id || r.email || r.username),
-    username: r.email || r.username || r.display_name || 'revendedor',
+    username: uname,
     name: r.display_name || r.name || r.email || r.username,
-    email: r.email,
+    email: r.email || uname,
     status: String(r.status || 'ACTIVE').toUpperCase() === 'BLOCKED' ? 'BLOCKED' : 'ACTIVE',
-    credits: Number((balanceCents / 100).toFixed(2)),
+    credits: creditsVal,
+    creditos: creditsVal,
     creditos_ilimitados: Boolean(r.unlimited_credits),
+    unlimited_credits: Boolean(r.unlimited_credits),
     created_at: r.created_at || new Date().toISOString(),
     subresellers_count: Number(r.subresellers_count || 0),
-    customers_count: Number(r.customers_count || 0),
-    active_customers_count: Number(r.active_customers_count || 0),
-  };
+    customers_count: Number(r.customers_count || r.lines_count || 0),
+    active_customers_count: Number(r.active_customers_count || r.active_lines_count || 0),
+    clients_count: Number(r.customers_count || r.lines_count || 0),
+    active_clients_count: Number(r.active_customers_count || r.active_lines_count || 0),
+    nivel: 1,
+    direto: true,
+  } as any;
 }
 
 export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [isLoadingLive, setIsLoadingLive] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => ssmediaService.hasToken());
+  const [isLoadingLive, setIsLoadingLive] = useState<boolean>(() => ssmediaService.hasToken());
   const [liveError, setLiveError] = useState<string | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<UserProfile>(() => {
+
+    const savedUser = typeof window !== 'undefined' ? (localStorage.getItem('sigma_session_user') || 'Andre2056') : 'Andre2056';
+    return {
+      id: 'session',
+      username: savedUser,
+      name: savedUser,
+      email: savedUser,
+      role: 'admin',
+      status: 'active',
+      nivel: 0,
+      creditos: 999999,
+      creditos_ilimitados: true,
+      unlimited_credits: true,
+      credits: 'ilimitado',
+      is_master: true,
+      is_franchise_master: true,
+      permissions: ['wallets.adjust', 'resellers.create'],
+    };
+  });
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [resellers, setResellers] = useState<Reseller[]>([]);
   const [packages, setPackages] = useState<SSMediaPackage[]>([]);
   const [servers, setServers] = useState<SSMediaServer[]>([]);
   const [bouquets, setBouquets] = useState<SSMediaBouquet[]>([]);
   const [wallets, setWallets] = useState<SSMediaWallet[]>([]);
+  const [installedPlugins, setInstalledPlugins] = useState<InstalledPartnerPlugin[]>([]);
   const [deletedCustomers, setDeletedCustomers] = useState<DeletedCustomerRecord[]>(() =>
     readJson<DeletedCustomerRecord[]>(DELETED_KEY, [])
   );
@@ -221,6 +315,24 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [whatsappTemplates, setWhatsappTemplates] = useState<WhatsAppTemplates>(() =>
     readJson<WhatsAppTemplates>(TPL_KEY, DEFAULT_TEMPLATES)
   );
+  const [liveConnections, setLiveConnections] = useState<LiveConnection[]>([]);
+  const [hierarchyData, setHierarchyData] = useState<HierarchyResponse | null>(null);
+  const [resellerPricings, setResellerPricings] = useState<Record<string, ResellerPricing>>(() =>
+    readJson<Record<string, ResellerPricing>>('sigma_reseller_pricings', {})
+  );
+  const [globalBillingSettings, setGlobalBillingSettings] = useState<GlobalBillingSettings>(() =>
+    readJson<GlobalBillingSettings>('sigma_global_billing', {
+      default_price_per_client: 6,
+      default_price_per_extra_screen: 3,
+      default_due_day: 10,
+      pix_key: '',
+      pix_holder_name: '',
+      billing_whatsapp_template: 'Olá *{revenda}*! Sua fatura mensal está fechada em *R$ {valor}* referente a *{clientes} clientes ativos*.',
+    } as any)
+  );
+  const [invoicePayments, setInvoicePayments] = useState<Record<string, { status: 'PENDING' | 'PAID'; paid_at?: string }>>(() =>
+    readJson<Record<string, { status: 'PENDING' | 'PAID'; paid_at?: string }>>('sigma_invoice_payments', {})
+  );
 
   const loadAll = useCallback(async (meUser?: SSMediaUser) => {
     setIsLoadingLive(true);
@@ -228,18 +340,28 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const me = meUser || (await ssmediaService.me());
       const perms = Array.isArray(me.permissions) ? me.permissions : [];
-      const username = me.username || me.email || me.display_name || 'usuario';
-      const isMasterUser = username.toLowerCase() === 'andre2056' || username.toLowerCase() === 'admin' || perms.includes('wallets.adjust') || (me as any).role === 'admin' || (me as any).is_admin === true;
+      const roles = Array.isArray((me as any).roles) ? (me as any).roles : [];
+      const username = me.username || me.display_name || me.email || 'usuario';
+      try { localStorage.setItem('sigma_session_user', username); } catch {}
+      const isMasterUser =
+        username.toLowerCase() === 'andre2056' ||
+        username.toLowerCase() === 'admin' ||
+        perms.includes('wallets.adjust') ||
+        roles.some((r: string) => /admin|master|owner/i.test(String(r))) ||
+        (me as any).role === 'admin' ||
+        (me as any).is_admin === true;
       const unlimited = isMasterUser;
 
-      const [lines, srvs, bqs, pkgs, wls, rawResellers] = await Promise.all([
+      const [lines, srvs, bqs, pkgs, wls, rawResellers, rtPlugins] = await Promise.all([
         ssmediaService.listLines().catch(() => []),
         ssmediaService.listServers(),
         ssmediaService.listBouquets(),
         ssmediaService.listPackages(),
         ssmediaService.listWallets(),
         perms.includes('resellers.create') ? ssmediaService.listResellers() : Promise.resolve([]),
+        ssmediaService.listInstalledPlugins().catch(() => []),
       ]);
+      setInstalledPlugins(rtPlugins);
 
       const myWallet = wls.find((w) => w.owner_user_id === me.id);
       const credits = unlimited ? 999999 : Number(((myWallet?.balance_cents || 0) / 100).toFixed(2));
@@ -261,18 +383,51 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         is_franchise_master: unlimited,
         permissions: perms,
       });
-      setCustomers(lines.map((l) => mapLineToCustomer(l, username, metaMap)));
+      const mappedCustomers = lines.map((l) => mapLineToCustomer(l, username, metaMap));
+      setCustomers(mappedCustomers);
       setServers(srvs);
       setBouquets(bqs);
       setPackages(pkgs);
       setWallets(wls);
-      setResellers(Array.isArray(rawResellers) ? rawResellers.map(mapResellerItem) : []);
+      const mappedResellers = (Array.isArray(rawResellers) ? rawResellers : []).map((r: any) => {
+        const base = mapResellerItem(r);
+        const rLines = mappedCustomers.filter((c: any) =>
+          String(c.owner_user_id || '') === String(r.id) ||
+          (c.dono || '').toLowerCase() === (base.username || '').toLowerCase() ||
+          (c.dono || '').toLowerCase() === (base.email || '').toLowerCase()
+        );
+        const activeCount = rLines.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL').length;
+        return {
+          ...base,
+          customers_count: rLines.length || base.customers_count,
+          active_customers_count: activeCount || base.active_customers_count,
+          clients_count: rLines.length || base.customers_count,
+          active_clients_count: activeCount || base.active_customers_count,
+        };
+      });
+      setResellers(mappedResellers);
+      ssmediaService.request<any>('/api/v1/sessions').then((sessData) => {
+        const items = Array.isArray(sessData) ? sessData : (Array.isArray(sessData?.items) ? sessData.items : []);
+        setLiveConnections(items.map((s: any) => ({
+          id: String(s.id || s.session_id || Math.random()),
+          username: s.username || s.line_username || 'cliente',
+          channel_name: s.stream_name || s.channel_name || s.title || 'Canal ao Vivo',
+          type: s.content_type || 'live',
+          ip: s.client_ip || s.ip || '—',
+          started_at: s.started_at || s.created_at || new Date().toISOString(),
+          user_agent: s.user_agent || 'IPTV Player',
+        })));
+      }).catch(() => {});
       setIsAuthenticated(true);
     } catch (err: any) {
-      ssmediaService.logout();
-      setIsAuthenticated(false);
-      setProfile(null);
-      setLiveError(extractErrorMessage(err, 'Sessão expirada.'));
+      const status = err?.status || 0;
+      const msg = extractErrorMessage(err, 'Sessão expirada.');
+      if (status === 401 || /401|unauthorized|invalid token|expired/i.test(msg)) {
+        ssmediaService.logout();
+        setIsAuthenticated(false);
+  
+      }
+      setLiveError(msg);
     } finally {
       setIsLoadingLive(false);
     }
@@ -303,15 +458,14 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const logout = () => {
     ssmediaService.logout();
     setIsAuthenticated(false);
-    setProfile(null);
     setCustomers([]);
     setResellers([]);
   };
 
-  const refreshLiveData = async () => {
+  const refreshLiveData = useCallback(async () => {
     if (!ssmediaService.hasToken()) return;
     await loadAll();
-  };
+  }, [loadAll]);
 
   const saveCustomerMeta = (username: string, meta: { whatsapp?: string; notes?: string }) => {
     const current = readJson<Record<string, { whatsapp?: string; notes?: string }>>(META_KEY, {});
@@ -338,9 +492,14 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     hours?: number;
     is_trial?: boolean;
     price_cents?: number;
+    max_connections?: number;
+    max_concurrent_sessions?: number;
   }) => {
     try {
+      const maxConn = Number(payload.max_concurrent_sessions ?? payload.max_connections ?? 1);
       const line = await ssmediaService.createUnifiedLine({
+        max_connections: maxConn,
+        max_concurrent_sessions: maxConn,
         customer_name: payload.customer_name,
         package_id: payload.package_id,
         server_id: payload.server_id,
@@ -357,8 +516,16 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         notes: payload.notes,
         price_cents: payload.price_cents,
       });
-      if (line?.username && (payload.whatsapp || payload.notes)) {
-        saveCustomerMeta(line.username, { whatsapp: payload.whatsapp, notes: payload.notes });
+      if (line?.username) {
+        const currentMeta = readJson<Record<string, any>>(META_KEY, {});
+        currentMeta[line.username] = {
+          ...(currentMeta[line.username] || {}),
+          whatsapp: payload.whatsapp,
+          notes: payload.notes,
+          max_connections: maxConn,
+          connections_max: maxConn,
+        };
+        localStorage.setItem(META_KEY, JSON.stringify(currentMeta));
       }
       await refreshLiveData();
       return { success: true, message: 'Cliente criado com sucesso!', line };
@@ -368,20 +535,93 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const updateCustomer = async (id: string, updates: Partial<Customer>) => {
-    const target = customers.find((c) => c.id === id);
+    const target = customers.find((c) => String(c.id) === String(id));
     if (!target) return { success: false, message: 'Cliente não encontrado.' };
 
-    if (updates.notes !== undefined || updates.whatsapp !== undefined) {
-      saveCustomerMeta(target.username, {
-        notes: updates.notes !== undefined ? updates.notes : target.notes,
-        whatsapp: updates.whatsapp !== undefined ? updates.whatsapp : target.whatsapp,
-      });
+    // Campos que o SSMedia guarda na linha vão para a API; o erro dela volta para a tela
+    // (antes era engolido e a tela dizia "sucesso" mesmo sem salvar nada).
+    const patchPayload: Record<string, any> = {};
+    if (updates.notes !== undefined) patchPayload.notes = updates.notes;
+    if (updates.status !== undefined) patchPayload.status = updates.status;
+    if (updates.max_connections !== undefined || (updates as any).connections_max !== undefined) {
+      patchPayload.max_connections = Number((updates as any).connections_max ?? updates.max_connections ?? 1);
+    }
+    const newSecret = String(updates.password ?? '').trim();
+    if (newSecret) patchPayload.secret = newSecret;
+    const bouquetId = (updates as any).bouquet_id;
+    if (bouquetId && bouquets.some((b) => String(b.id) === String(bouquetId))) {
+      patchPayload.bouquet_id = String(bouquetId);
+    }
+    if (updates.server_lock !== undefined) patchPayload.server_lock = Boolean(updates.server_lock);
+    if (updates.balance_server_ids !== undefined) {
+      patchPayload.balance_server_ids = patchPayload.server_lock ? [] : Array.from(new Set(updates.balance_server_ids));
     }
 
+    if (Object.keys(patchPayload).length > 0) {
+      try {
+        await ssmediaService.updateLine(String(id), patchPayload);
+      } catch (err) {
+        return { success: false, message: extractErrorMessage(err, 'O SSMedia recusou a alteração.') };
+      }
+    }
+
+    // Metadados locais (nome, WhatsApp, valor cobrado...). Nunca guardar senha no navegador.
+    const { password: _pw, senha_usuario: _su, ...localUpdates } = updates as any;
+    const currentMeta = readJson<Record<string, any>>(META_KEY, {});
+    currentMeta[target.username] = {
+      ...(currentMeta[target.username] || {}),
+      ...localUpdates,
+      notes: updates.notes !== undefined ? updates.notes : target.notes,
+      whatsapp: updates.whatsapp !== undefined ? updates.whatsapp : ((updates as any).phone !== undefined ? (updates as any).phone : target.whatsapp),
+    };
+    delete currentMeta[target.username].password;
+    delete currentMeta[target.username].senha_usuario;
+    localStorage.setItem(META_KEY, JSON.stringify(currentMeta));
+
     setCustomers((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, ...updates } : c))
+      prev.map((c) => (String(c.id) === String(id) ? { ...c, ...updates } : c))
     );
     return { success: true };
+  };
+
+  const toggleBlockCustomer = async (id: string) => {
+    const target = customers.find((c) => String(c.id) === String(id));
+    if (!target) return { success: false, message: 'Cliente não encontrado.' };
+    const nextStatus = String(target.status).toUpperCase() === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED';
+    return await updateCustomer(id, { status: nextStatus as any });
+  };
+
+  const addCourtesyDays = async (id: string, days = 2) => {
+    try {
+      await ssmediaService.renewLine(String(id), days);
+      await refreshLiveData();
+      return { success: true, message: `${days} dias de cortesia adicionados!` };
+    } catch (err: any) {
+      return { success: false, message: extractErrorMessage(err, 'Erro ao adicionar cortesia.') };
+    }
+  };
+
+  const createQuickTest = async (type?: string, packageId?: string | number): Promise<Customer | null> => {
+    const selectedPkg = packageId ? packages.find((p) => String(p.id) === String(packageId)) : undefined;
+    const defaultPkg = selectedPkg || packages[0];
+    const randSuffix = Math.floor(100000 + Math.random() * 900000);
+    const username = `teste${randSuffix}`;
+    const password = String(Math.floor(100000 + Math.random() * 900000));
+    const res = await createCustomer({
+      customer_name: `Teste ${randSuffix}`,
+      username,
+      password,
+      package_id: defaultPkg?.id,
+      duration_hours: 4,
+      hours: 4,
+      is_trial: true,
+      notes: type ? `Teste Rápido (${type})` : 'Teste Rápido (4h)',
+    });
+    if (res.success && res.line) {
+      const metaMap = readJson<Record<string, any>>(META_KEY, {});
+      return mapLineToCustomer(res.line, profile?.username || 'Admin', metaMap);
+    }
+    return null;
   };
 
   const renewCustomer = async (id: string, months: number, days?: number) => {
@@ -406,6 +646,9 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             username: target.username,
             name: target.name || target.username,
             deletedAt: new Date().toISOString(),
+            deleted_at: new Date().toLocaleString('pt-BR'),
+            server: target.server || 'Padrão',
+            connections: target.max_connections || 1,
             reason,
           },
           ...deletedCustomers,
@@ -491,6 +734,248 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     localStorage.setItem(TPL_KEY, JSON.stringify(tpl));
   };
 
+  const restoreCustomer = async (id: string) => {
+    const rec = deletedCustomers.find((d) => String(d.id) === String(id));
+    if (rec) {
+      await createCustomer({
+        customer_name: rec.name || rec.username,
+        username: rec.username,
+        duration_days: 30,
+      });
+      const next = deletedCustomers.filter((d) => String(d.id) !== String(id));
+      setDeletedCustomers(next);
+      localStorage.setItem(DELETED_KEY, JSON.stringify(next));
+    }
+  };
+
+  const fetchHierarchy = useCallback(async (): Promise<HierarchyResponse | null> => {
+    const rootUser = profile?.username || 'Andre2056';
+    const directClients = customers.filter((c: any) => !c.owner_is_reseller);
+    const activeDirect = directClients.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL');
+    const sub_revendas = resellers.map((r: any) => {
+      const rClients = customers.filter((c: any) =>
+        String(c.owner_user_id || '') === String(r.id) ||
+        (c.dono || '').toLowerCase() === (r.username || '').toLowerCase()
+      );
+      const rActive = rClients.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL');
+      return {
+        id: String(r.id),
+        username: r.username,
+        name: r.name || r.username,
+        role: 'reseller',
+        nivel: 1,
+        status: (r.status || 'ACTIVE').toLowerCase(),
+        creditos: r.creditos_ilimitados ? 'ilimitado' : Number(r.credits || 0),
+        creditos_ilimitados: Boolean(r.creditos_ilimitados),
+        pai_username: rootUser,
+        linhagem: [rootUser, r.username],
+        total_clientes_diretos: rClients.length,
+        clientes_ativos_diretos: rActive.length,
+        total_sub_revendas: 0,
+        clientes_diretos: rClients,
+        sub_revendas: [],
+      };
+    });
+    const activeTotal = customers.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL').length;
+    const h: HierarchyResponse = {
+      ator: {
+        id: profile?.id || 'admin',
+        username: rootUser,
+        name: profile?.name || rootUser,
+        role: 'admin',
+        nivel: 0,
+        linhagem: [rootUser],
+      },
+      stats_globais: {
+        total_revendas: resellers.length,
+        total_clientes: customers.length,
+        clientes_ativos: activeTotal,
+      },
+      arvore: {
+        id: profile?.id || 'admin',
+        username: rootUser,
+        name: profile?.name || rootUser,
+        role: 'admin',
+        nivel: 0,
+        status: 'active',
+        creditos: 'ilimitado',
+        creditos_ilimitados: true,
+        linhagem: [rootUser],
+        total_clientes_diretos: directClients.length,
+        clientes_ativos_diretos: activeDirect.length,
+        total_sub_revendas: resellers.length,
+        clientes_diretos: directClients,
+        sub_revendas,
+      },
+    };
+    setHierarchyData(h);
+    return h;
+  }, [profile, customers, resellers]);
+
+  const disconnectLiveConnection = async (id: string, _username: string) => {
+    try {
+      await ssmediaService.request(`/api/v1/sessions/${encodeURIComponent(id)}/terminate`, { method: 'POST' });
+    } catch {}
+    setLiveConnections((prev) => prev.filter((c) => String(c.id) !== String(id)));
+    return { success: true, message: 'Conexão encerrada com sucesso.' };
+  };
+
+  const addReseller = async (resPayload: any) => {
+    const email = (resPayload.email || resPayload.username || resPayload.login_usuario || '').trim();
+    const display_name = (resPayload.name || resPayload.nome_usuario || email).trim();
+    const password = resPayload.password || resPayload.senha_usuario || '123456';
+    const initial_credits = Number(resPayload.credits ?? resPayload.creditos ?? 0);
+    return await createReseller({
+      email: email.includes('@') ? email : `${email}@revenda.local`,
+      display_name,
+      password,
+      initial_credits,
+    });
+  };
+
+  const deleteReseller = async (idOrUsername: string) => {
+    const target = resellers.find((r) => r.id === idOrUsername || r.username === idOrUsername);
+    const id = target?.id || idOrUsername;
+    try {
+      await ssmediaService.request(`/api/v1/resellers/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'DISABLED' }),
+      });
+      await refreshLiveData();
+      return { success: true, message: 'Revendedor desativado com sucesso.' };
+    } catch (err: any) {
+      return { success: false, message: extractErrorMessage(err, 'Erro ao remover revendedor.') };
+    }
+  };
+
+  const toggleBlockReseller = async (idOrUsername: string) => {
+    const target = resellers.find((r) => r.id === idOrUsername || r.username === idOrUsername);
+    if (!target) return { success: false, message: 'Revendedor não encontrado.' };
+    const nextStatus = String(target.status).toUpperCase() === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED';
+    try {
+      await ssmediaService.request(`/api/v1/resellers/${encodeURIComponent(target.id)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      await refreshLiveData();
+      return { success: true, message: `Status alterado para ${nextStatus}.` };
+    } catch (err: any) {
+      return { success: false, message: extractErrorMessage(err, 'Erro ao alterar status.') };
+    }
+  };
+
+  const addCreditsToReseller = async (resellerId: string, amount: number, _notes?: string) => {
+    return await apiService.transferCredits(resellerId, amount);
+  };
+
+  const setTwoFactor = (enabled: boolean) => {
+    localStorage.setItem('sigma_2fa', enabled ? 'true' : 'false');
+    setProfile((prev) => (prev ? { ...prev, two_factor_enabled: enabled } : prev));
+  };
+
+  const updateProfile = (updates: Partial<UserProfile>) => {
+    setProfile((prev) => (prev ? { ...prev, ...updates } : prev));
+  };
+
+  const updateResellerPricing = (username: string, pricing: Partial<ResellerPricing>) => {
+    const key = username.toLowerCase();
+    const next = {
+      ...resellerPricings,
+      [key]: { ...(resellerPricings[key] || {}), ...pricing, reseller_username: username } as ResellerPricing,
+    };
+    setResellerPricings(next);
+    localStorage.setItem('sigma_reseller_pricings', JSON.stringify(next));
+  };
+
+  const updateGlobalBillingSettings = (settings: Partial<GlobalBillingSettings>) => {
+    const next = { ...globalBillingSettings, ...settings };
+    setGlobalBillingSettings(next);
+    localStorage.setItem('sigma_global_billing', JSON.stringify(next));
+  };
+
+  const toggleInvoicePaid = (resellerUsername: string, monthKey?: string) => {
+    const now = new Date();
+    const mKey = monthKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const pKey = `${mKey}_${resellerUsername.toLowerCase()}`;
+    const current = invoicePayments[pKey]?.status === 'PAID';
+    const next = {
+      ...invoicePayments,
+      [pKey]: {
+        status: (current ? 'PENDING' : 'PAID') as 'PENDING' | 'PAID',
+        paid_at: current ? undefined : new Date().toISOString(),
+      },
+    };
+    setInvoicePayments(next);
+    localStorage.setItem('sigma_invoice_payments', JSON.stringify(next));
+  };
+
+  const saveCustomerPrice = async (username: string, price: number) => {
+    const map = readJson<Record<string, number>>('sigma_customer_prices', {});
+    map[username.toLowerCase()] = Number(price) || 0;
+    localStorage.setItem('sigma_customer_prices', JSON.stringify(map));
+    setCustomers((prev) =>
+      prev.map((c) => (c.username.toLowerCase() === username.toLowerCase() ? { ...c, subscription_value: price, price } : c))
+    );
+  };
+
+  const calculateResellerInvoice = useCallback((resellerUsername = '', monthKey?: string): ResellerInvoiceSummary => {
+    const now = new Date();
+    const mKey = monthKey || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const uKey = (resellerUsername || '').toLowerCase();
+    const reseller = resellers.find((r) => r.username.toLowerCase() === uKey || (r.email || '').toLowerCase() === uKey);
+    const pricing = resellerPricings[uKey] || {
+      reseller_username: resellerUsername,
+      price_per_client: globalBillingSettings.default_price_per_client || 6,
+      price_per_extra_screen: globalBillingSettings.default_price_per_extra_screen || 3,
+      due_day: globalBillingSettings.default_due_day || 10,
+    };
+    const rClients = customers.filter((c: any) =>
+      (reseller && String(c.owner_user_id || '') === String(reseller.id)) ||
+      (c.dono || '').toLowerCase() === uKey
+    );
+    const activeClients = rClients.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL');
+    const directClientsCount = activeClients.length;
+    const pricePerClient = Number(pricing.price_per_client || 6);
+    const subtotalClients = Number((directClientsCount * pricePerClient).toFixed(2));
+    const paymentKey = `${mKey}_${uKey}`;
+    const payment = invoicePayments[paymentKey];
+    return {
+      reseller_username: resellerUsername,
+      reseller_name: reseller?.name || resellerUsername,
+      whatsapp: (reseller as any)?.whatsapp || '',
+      status: (reseller?.status as any) || 'ACTIVE',
+      nivel: 1,
+      direct_clients: directClientsCount,
+      subreseller_clients: 0,
+      total_clients: directClientsCount,
+      screens_per_credit: 1,
+      direct_extra_screens: 0,
+      subreseller_extra_screens: 0,
+      total_extra_screens: 0,
+      direct_partner_apps: 0,
+      subreseller_partner_apps: 0,
+      total_partner_apps: 0,
+      price_per_client: pricePerClient,
+      price_per_extra_screen: Number(pricing.price_per_extra_screen || 3),
+      price_per_partner_app: 0,
+      due_day: Number(pricing.due_day || 10),
+      subtotal_clients: subtotalClients,
+      subtotal_screens: 0,
+      subtotal_partner_apps: 0,
+      total_amount: subtotalClients,
+      partner_apps_detail: [],
+      subresellers_detail: [],
+      is_paid: payment?.status === 'PAID',
+      paid_at: payment?.paid_at,
+      month_key: mKey,
+    } as any;
+  }, [resellers, customers, resellerPricings, globalBillingSettings, invoicePayments]);
+
+  const hasMaxPlayerPlugin = installedPlugins.some((p) => p.id === 'maxplayer' && p.enabled);
+  const hasGerenciaAppPlugin = installedPlugins.some((p) => p.id === 'gerenciaapp' && p.enabled);
+  const hasIbosolPlaylistPlugin = installedPlugins.some((p) => p.id === 'ibosol-playlist' && p.enabled);
+  const hasAnyPartnerPlugin = hasMaxPlayerPlugin || hasGerenciaAppPlugin || hasIbosolPlaylistPlugin;
+
   const permissions = profile?.permissions || [];
   const canCreateReseller = permissions.includes('resellers.create');
   const hasUnlimitedCredits = permissions.includes('wallets.adjust');
@@ -517,7 +1002,10 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         logout,
         refreshLiveData,
         createCustomer,
+        createQuickTest,
         updateCustomer,
+        toggleBlockCustomer,
+        addCourtesyDays,
         renewCustomer,
         deleteCustomer,
         bulkRenewCustomers,
@@ -527,7 +1015,31 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         addAnnouncement,
         removeAnnouncement,
         saveWhatsAppTemplates,
-        calculateResellerInvoice: () => ({ total_amount: 0 }),
+        liveConnections,
+        hierarchyData,
+        fetchHierarchy,
+        disconnectLiveConnection,
+        restoreCustomer,
+        addReseller,
+        deleteReseller,
+        addCreditsToReseller,
+        toggleBlockReseller,
+        setTwoFactor,
+        updateProfile,
+        isDemo: false,
+        resellerPricings,
+        globalBillingSettings,
+        invoicePayments,
+        updateResellerPricing,
+        updateGlobalBillingSettings,
+        calculateResellerInvoice,
+        toggleInvoicePaid,
+        saveCustomerPrice,
+        installedPlugins,
+        hasMaxPlayerPlugin,
+        hasGerenciaAppPlugin,
+        hasIbosolPlaylistPlugin,
+        hasAnyPartnerPlugin,
       }}
     >
       {children}

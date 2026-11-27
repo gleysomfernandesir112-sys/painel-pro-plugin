@@ -1,3 +1,4 @@
+import { ssmediaService } from '../services/ssmedia';
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useSigmaStore } from '../store/SigmaStore';
