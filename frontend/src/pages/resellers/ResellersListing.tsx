@@ -309,9 +309,13 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Revendas & Sub-Painéis</h1>
+          <h1 className="text-xl font-bold text-white tracking-tight">{billingFilter === 'postpaid' ? 'Revendas Pós-pagas' : billingFilter === 'prepaid' ? 'Revendas Pré-pagas' : 'Revendas & Sub-Painéis'}</h1>
           <p className="text-xs text-[#9aa8bc] mt-0.5">
-            Gestão de revendedores subordinados, transferência de créditos e emissão de chaves de API.
+            {billingFilter === 'postpaid'
+              ? 'Mensalistas: não usam créditos e pagam no fim do mês por cliente ativo.'
+              : billingFilter === 'prepaid'
+                ? 'Compram créditos antes: cada ativação ou renovação desconta do saldo.'
+                : 'Gestão de revendedores subordinados, transferência de créditos e emissão de chaves de API.'}
           </p>
         </div>
 
@@ -360,7 +364,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
           </div>
 
           <Link
-            to="/resellers/add"
+            to={billingFilter === 'postpaid' ? '/resellers/add?modo=pos' : '/resellers/add'}
             className="px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
           >
             <Plus className="w-4 h-4" />
@@ -521,7 +525,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
               {!isLoadingLive && (
                 <div className="pt-2">
                   <Link
-                    to="/resellers/add"
+                    to={billingFilter === 'postpaid' ? '/resellers/add?modo=pos' : '/resellers/add'}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-lg cursor-pointer hover:opacity-90 active:scale-95 bg-[#3b82f6]"
                   >
                     <Plus className="w-4 h-4" />
