@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSigmaStore } from '../../store/SigmaStore';
 import { ssmediaService } from '../../services/ssmedia';
 
@@ -85,6 +85,18 @@ export const SourceResellersPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  // Posição do menu "⋯" na tela: fica fixed para não ser cortado pela tabela (overflow-x-auto).
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
+  useEffect(() => {
+    if (!openMenu) return;
+    const close = () => setOpenMenu(null);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [openMenu]);
 
   // Editar
   const [editTarget, setEditTarget] = useState<any | null>(null);
@@ -493,6 +505,8 @@ export const SourceResellersPage: React.FC = () => {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
+                            const r = e.currentTarget.getBoundingClientRect();
+                            setMenuPos({ top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) });
                             setOpenMenu(openMenu === x.id ? null : x.id);
                           }}
                           disabled={busy}
@@ -504,7 +518,8 @@ export const SourceResellersPage: React.FC = () => {
                         {openMenu === x.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 top-8 z-20 w-44 bg-canvas border border-line rounded-lg py-1 text-left"
+                            style={{ top: menuPos.top, right: menuPos.right }}
+                            className="fixed z-50 w-44 bg-canvas border border-line rounded-lg py-1 text-left"
                           >
                             {[
                               { label: 'Copiar acesso', fn: () => copyAccess(x) },
