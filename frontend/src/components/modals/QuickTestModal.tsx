@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Zap, RefreshCw, Copy, Check } from 'lucide-react';
+import { bouquetsForServer } from '../../utils/bouquets';
 import { useSigmaStore } from '../../store/SigmaStore';
 import { APP_CONFIG } from '../../config/appConfig';
 import { extractErrorMessage } from '../../utils/errors';
@@ -27,6 +28,12 @@ export const QuickTestModal: React.FC<QuickTestModalProps> = ({ isOpen, onClose,
       setPackageId(packages[0].id);
     }
   }, [packages, packageId]);
+
+  const serverBouquets = bouquetsForServer(bouquets, serverId);
+  useEffect(() => {
+    // Ao trocar de Servidor, solta o bouquet que não pertence a ele.
+    if (bouquetId && !bouquetsForServer(bouquets, serverId).some((b) => String(b.id) === String(bouquetId))) setBouquetId('');
+  }, [bouquets, serverId, bouquetId]);
 
   if (!isOpen) return null;
 
@@ -157,9 +164,9 @@ export const QuickTestModal: React.FC<QuickTestModalProps> = ({ isOpen, onClose,
               className="w-full px-3.5 py-2.5 rounded-xl bg-raised border border-line text-xs text-fg focus:outline-none focus:border-brand"
             >
               <option value="">Sem bouquet</option>
-              {bouquets.map((b) => (
+              {serverBouquets.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name}
+                  {b.name}{!b.server_id ? ' (global)' : ''}
                 </option>
               ))}
             </select>

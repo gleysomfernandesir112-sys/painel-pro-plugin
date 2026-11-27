@@ -1,18 +1,26 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  Save, RotateCcw, Copy, Check, CheckCircle2, Sparkles, Info, Eye,
-  Code2, Smartphone, ShieldCheck, Loader2, Globe, ArrowRight, Zap, Layers, FileCheck
-} from 'lucide-react';
-import { DEFAULT_CLIENT_DETAILS_TEMPLATE, AVAILABLE_PLACEHOLDERS } from '../../components/modals/PlaylistModal';
-import { APP_CONFIG, getBrandApiEndpoints, getFranchiseDomain } from '../../config/appConfig';
-import { getResolvedDnsBaseUrl, getResolvedDnsDomain } from '../../utils/dns';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { Save, RotateCcw, Copy, Check, Search, AlertTriangle, Undo2 } from 'lucide-react';
 import { useSigmaStore } from '../../store/SigmaStore';
+import { extractErrorMessage } from '../../utils/errors';
+import {
+  DEFAULT_CLIENT_DETAILS_TEMPLATE,
+  AVAILABLE_PLACEHOLDERS,
+  PLACEHOLDER_GROUPS,
+  SAMPLE_CUSTOMER,
+  buildPlaceholderMap,
+  findEmptyTags,
+  findUnknownTags,
+  loadTemplate,
+  readCachedTemplate,
+  renderTemplate,
+  saveTemplate,
+} from '../../utils/clientTemplate';
 
 const PRESET_TEMPLATES = [
   {
     id: 'clean',
-    title: '⚡ Direto & Limpo',
-    desc: 'Apenas usuário, senha, validade e listas essenciais',
+    title: 'Direto',
+    desc: 'Usuário, senha, vencimento e as listas principais',
     content: `🎉 *Seus Dados de Acesso:*
 
 👤 *Usuário:* {usuario}
@@ -31,12 +39,12 @@ const PRESET_TEMPLATES = [
 {link_curto_hls}
 
 📺 *Lista Completa (M3U):*
-{link_grande_m3u}`
+{link_grande_m3u}`,
   },
   {
     id: 'with_apps',
-    title: '📱 Com Aplicativos da Franquia',
-    desc: 'Credenciais + links dos aplicativos configurados',
+    title: 'Com aplicativos',
+    desc: 'Credenciais e os links dos apps configurados',
     content: `🎉 *Seu Acesso Foi Ativado com Sucesso!*
 
 Seguem seus dados para conexão:
@@ -59,12 +67,12 @@ Seguem seus dados para conexão:
 • M3U: {link_curto_m3u}
 • HLS: {link_curto_hls}
 
-💬 *Suporte:* {whatsapp_suporte}`
+💬 *Suporte:* {whatsapp_suporte}`,
   },
   {
     id: 'complete',
-    title: '🌟 Completo & Profissional',
-    desc: 'Boas-vindas, credenciais, apps, links alternativos e suporte',
+    title: 'Completo',
+    desc: 'Boas-vindas, credenciais, apps, listas alternativas e suporte',
     content: `🎉 *BEM-VINDO! Seu Acesso Foi Liberado!*
 
 ⏳ *Atenção:* Aguarde cerca de 1 minuto antes do primeiro login para validação no servidor.
@@ -90,425 +98,392 @@ Seguem seus dados para conexão:
 🟢 Link HLS: {link_curto_hls}
 🔴 SSIPTV: {link_ssiptv}
 
-💬 Dúvidas ou suporte? Estamos à sua disposição!`
-  }
+💬 Dúvidas ou suporte? Estamos à sua disposição!`,
+  },
+  {
+    id: 'default',
+    title: 'Padrão do painel',
+    desc: 'O modelo original, sem emojis',
+    content: DEFAULT_CLIENT_DETAILS_TEMPLATE,
+  },
 ];
 
+const card = 'bg-raised border border-line rounded-[10px]';
+const ghost =
+  'h-8 px-3 rounded-lg border border-line hover:bg-hover text-xs font-medium text-fg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+
+/** Renderiza *negrito*, _itálico_, ~riscado~ e ```mono``` como o WhatsApp mostra. */
+function WhatsAppText({ text }: { text: string }) {
+  const parts = useMemo(() => {
+    const out: React.ReactNode[] = [];
+    // Como no WhatsApp: o marcador só vale fora de palavras (cliente_exemplo e m3u_plus ficam intactos).
+    const re = /```([\s\S]+?)```|(?<![\p{L}\p{N}])\*(\S(?:[^*\n]*?\S)?)\*(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])_(\S(?:[^_\n]*?\S)?)_(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])~(\S(?:[^~\n]*?\S)?)~(?![\p{L}\p{N}])/gu;
+    let last = 0;
+    let m: RegExpExecArray | null;
+    let i = 0;
+    while ((m = re.exec(text))) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      if (m[1] !== undefined) out.push(<code key={i++} className="font-mono">{m[1]}</code>);
+      else if (m[2] !== undefined) out.push(<strong key={i++} className="font-semibold">{m[2]}</strong>);
+      else if (m[3] !== undefined) out.push(<em key={i++}>{m[3]}</em>);
+      else if (m[4] !== undefined) out.push(<s key={i++}>{m[4]}</s>);
+      last = re.lastIndex;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }, [text]);
+  return <>{parts}</>;
+}
+
 export const ClientModalTemplateEditor: React.FC = () => {
-  const { profile } = useSigmaStore();
-  const [template, setTemplate] = useState<string>(DEFAULT_CLIENT_DETAILS_TEMPLATE);
-  const [loading, setLoading] = useState(true);
+  const { profile, customers } = useSigmaStore();
+  const [saved, setSaved] = useState<string>(() => readCachedTemplate());
+  const [template, setTemplate] = useState<string>(saved);
+  const [source, setSource] = useState<'loading' | 'server' | 'default'>('loading');
   const [saving, setSaving] = useState(false);
-  const [copiedPreview, setCopiedPreview] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<{ success: boolean; text: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [tagQuery, setTagQuery] = useState('');
+  const [previewMode, setPreviewMode] = useState<'whatsapp' | 'plain'>('whatsapp');
+  const [previewId, setPreviewId] = useState<string>('');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const initialRef = useRef(saved);
 
-  const franchiseDomain = getFranchiseDomain();
+  const isAdmin = profile?.role === 'admin' || profile?.username === 'admin';
+  const dirty = template !== saved;
 
-  // Carrega template da API central da franquia
   useEffect(() => {
-    let isMounted = true;
-    const loadTemplate = async () => {
-      setLoading(true);
-
-      // Fallback local inicial
-      try {
-        const local = localStorage.getItem('sigma_client_details_template');
-        if (local && local.trim().length > 10 && !local.includes('atmos') && !local.includes('IBOCONTROL') && isMounted) {
-          setTemplate(local);
-        }
-      } catch {}
-
-      if (typeof window !== 'undefined' && (window as any).SSMedia) {
-        return; // No SSMedia, templates são gerenciados via localStorage
-      }
-
-      try {
-        const endpoints = getBrandApiEndpoints('/api/v1/brand-settings');
-        for (const url of endpoints) {
-          try {
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-            if (res.ok) {
-              const data = await res.json();
-              const serverTemplate = data?.brand?.clientDetailsTemplate;
-              if (serverTemplate && typeof serverTemplate === 'string' && serverTemplate.trim().length > 10 && isMounted) {
-                if (!serverTemplate.includes('atmos') && !serverTemplate.includes('IBOCONTROL')) {
-                  setTemplate(serverTemplate);
-                  try {
-                    localStorage.setItem('sigma_client_details_template', serverTemplate);
-                  } catch {}
-                  break;
-                }
-              }
-            }
-          } catch {}
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
+    let alive = true;
+    loadTemplate(true).then(({ template: t, fromServer }) => {
+      if (!alive) return;
+      setSaved(t);
+      // Só troca o texto se o usuário ainda não começou a editar.
+      setTemplate((cur) => (cur === initialRef.current ? t : cur));
+      setSource(fromServer ? 'server' : 'default');
+    });
+    return () => {
+      alive = false;
     };
+  }, []);
 
-    loadTemplate();
-    return () => { isMounted = false; };
-  }, [franchiseDomain]);
+  // Aviso ao fechar a aba com alterações não salvas.
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [dirty]);
 
-  // Inserir tag no cursor do textarea
-  const insertTag = (tag: string) => {
-    if (!textareaRef.current) {
-      setTemplate((prev) => prev + ' ' + tag);
+  const flash = (ok: boolean, text: string, ms = 3500) => {
+    setMsg({ ok, text });
+    window.setTimeout(() => setMsg(null), ms);
+  };
+
+  const handleSave = useCallback(async () => {
+    if (!isAdmin || saving || !dirty) return;
+    if (template.trim().length < 10) {
+      flash(false, 'O modelo está vazio demais para salvar.');
       return;
     }
-    const el = textareaRef.current;
-    const start = el.selectionStart || 0;
-    const end = el.selectionEnd || 0;
-    const current = template;
-    const updated = current.substring(0, start) + tag + current.substring(end);
-    setTemplate(updated);
-    setTimeout(() => {
-      el.focus();
-      el.setSelectionRange(start + tag.length, start + tag.length);
-    }, 50);
-  };
-
-  // Aplicar um modelo pré-configurado
-  const applyPreset = (presetContent: string) => {
-    if (confirm('Deseja substituir o modelo atual por este modelo pré-configurado? Você poderá editar antes de salvar.')) {
-      setTemplate(presetContent);
-      setStatusMsg({ success: true, text: 'Modelo pré-configurado aplicado! Clique em "Salvar Modelo" para gravar.' });
-      setTimeout(() => setStatusMsg(null), 3500);
-    }
-  };
-
-  // Dados fictícios para simulação de pré-visualização em tempo real (totalmente genéricos e integrados)
-  const sampleCustomerData: Record<string, string> = {
-    '{usuario}': 'cliente_exemplo',
-    '{senha}': 'senha123456',
-    '{plano}': 'PLANO COMPLETO (3 Telas)',
-    '{preco_plano}': 'R$ 35,00',
-    '{link_pagamento}': `http://${franchiseDomain || 'tvfast.lat'}/checkout/98231`,
-    '{criado_em}': '20/09/2026 16:30:00',
-    '{vencimento}': '20/10/2026 23:59:59',
-    '{conexoes}': '3',
-    '{servidor}': getResolvedDnsBaseUrl(),
-    '{link_smart_tv}': `${getResolvedDnsBaseUrl()}/p/cliente_exemplo/senha123456/smart.m3u8`,
-    '{link_canais_ao_vivo}': `${getResolvedDnsBaseUrl()}/p/cliente_exemplo/senha123456/live.m3u8`,
-    '{url_xciptv}': getResolvedDnsBaseUrl(),
-    '{url_smarters}': getResolvedDnsBaseUrl(),
-    '{dns_stb}': getResolvedDnsDomain(),
-    '{link_app_playstore}': APP_CONFIG.playStoreUrl || 'https://play.google.com/store/apps/details?id=com.app.iptv',
-    '{link_grande_m3u}': `${getResolvedDnsBaseUrl()}/get.php?username=cliente_exemplo&password=senha123456&type=m3u_plus&output=mpegts`,
-    '{link_grande_hls}': `${getResolvedDnsBaseUrl()}/get.php?username=cliente_exemplo&password=senha123456&type=m3u_plus&output=hls`,
-    '{link_curto_m3u}': `${getResolvedDnsBaseUrl()}/p/cliente_exemplo/senha123456/m3u`,
-    '{link_curto_hls}': `${getResolvedDnsBaseUrl()}/p/cliente_exemplo/senha123456/hls`,
-    '{link_ssiptv}': `${getResolvedDnsBaseUrl()}/p/cliente_exemplo/senha123456/ssiptv`,
-    '{webplayer_url}': APP_CONFIG.webPlayerUrl || `${getResolvedDnsBaseUrl()}/webplayer`,
-    '{loja_app_url}': APP_CONFIG.appStoreUrl || '',
-    '{apk_atmos_p}': APP_CONFIG.primaryApkUrl || '',
-    '{apk_atmos_ibo}': APP_CONFIG.secondaryApkUrl || '',
-    '{whatsapp_suporte}': (profile as any)?.whatsapp || (profile as any)?.phone || APP_CONFIG.supportWhatsApp || ''
-  };
-
-  // Render da pré-visualização
-  const previewText = useMemo(() => {
-    let res = template;
-    for (const [tag, val] of Object.entries(sampleCustomerData)) {
-      res = res.split(tag).join(val);
-    }
-    return res;
-  }, [template, sampleCustomerData]);
-
-  // Salvar no servidor da franquia
-  const handleSave = async () => {
     setSaving(true);
-    setStatusMsg(null);
     try {
-      try {
-        localStorage.setItem('sigma_client_details_template', template);
-        localStorage.setItem('ssmedia_pro_whatsapp_tpl', template);
-      } catch {}
-
-      if (typeof window !== 'undefined' && (window as any).SSMedia) {
-        setStatusMsg({ success: true, text: 'Template de entrega salvo com sucesso no painel!' });
-        setSaving(false);
-        return;
-      }
-
-      const endpoints = getBrandApiEndpoints('/api/v1/brand-settings');
-      const domain = getFranchiseDomain();
-
-      const masterKey = localStorage.getItem('sigma_active_key') || localStorage.getItem('sigma_reseller_key') || localStorage.getItem('sigma_master_key') || localStorage.getItem('fastcdn_api_key') || APP_CONFIG.defaultApiKey;
-      const sessionToken = localStorage.getItem('sigma_session_token') || localStorage.getItem('mediacms_session_token') || localStorage.getItem('token') || (profile?.id ? String(profile.id) : '');
-
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      };
-      if (masterKey) headers['X-API-Key'] = masterKey;
-      if (sessionToken) headers['Authorization'] = `Bearer ${sessionToken}`;
-
-      let saved = false;
-      let errorText = '';
-
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              domain,
-              clientDetailsTemplate: template.trim()
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data && data.success) {
-            saved = true;
-            break;
-          } else {
-            errorText = data.message || data.error || `HTTP ${res.status}`;
-          }
-        } catch (e: any) {
-          errorText = e.message || 'Falha de conexão';
-        }
-      }
-
-      try {
-        localStorage.setItem('sigma_client_details_template', template.trim());
-        window.dispatchEvent(new CustomEvent('client_details_template_updated', { detail: template.trim() }));
-      } catch {}
-
-      if (saved) {
-        setStatusMsg({ success: true, text: `Modelo salvo com sucesso no servidor para a franquia (${domain || 'ativa'})!` });
-      } else {
-        setStatusMsg({ success: true, text: 'Modelo salvo localmente no seu navegador!' });
-      }
-    } catch (err: any) {
-      setStatusMsg({ success: false, text: err.message || 'Erro ao salvar modelo.' });
+      await saveTemplate(template);
+      const clean = template.replace(/\s+$/, '');
+      setSaved(clean);
+      setTemplate(clean);
+      setSource('server');
+      flash(true, 'Salvo no servidor. Todos os painéis e revendas já usam este modelo.');
+    } catch (err) {
+      flash(false, 'Não salvou no servidor: ' + extractErrorMessage(err, 'erro desconhecido'), 6000);
     } finally {
       setSaving(false);
-      setTimeout(() => {
-        setStatusMsg(prev => (prev?.success ? null : prev));
-      }, 4500);
     }
+  }, [isAdmin, saving, dirty, template]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleSave]);
+
+  const insertTag = (tag: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setTemplate((p) => p + tag);
+      return;
+    }
+    const s = el.selectionStart ?? template.length;
+    const e = el.selectionEnd ?? template.length;
+    setTemplate(template.slice(0, s) + tag + template.slice(e));
+    window.setTimeout(() => {
+      el.focus();
+      el.setSelectionRange(s + tag.length, s + tag.length);
+    }, 0);
   };
 
-  // Restaurar padrão de fábrica
-  const handleReset = () => {
-    if (confirm('Deseja restaurar o modelo padrão de fábrica dos detalhes do cliente?')) {
-      setTemplate(DEFAULT_CLIENT_DETAILS_TEMPLATE);
-      try {
-        localStorage.setItem('sigma_client_details_template', DEFAULT_CLIENT_DETAILS_TEMPLATE);
-      } catch {}
-      setStatusMsg({ success: true, text: 'Modelo padrão de fábrica restaurado!' });
-      setTimeout(() => setStatusMsg(null), 3000);
-    }
+  const applyPreset = (content: string) => {
+    if (dirty && template !== content && !window.confirm('Substituir o texto atual pelo modelo pronto? As alterações não salvas serão perdidas.')) return;
+    setTemplate(content);
   };
 
-  // Copiar pré-visualização
-  const handleCopyPreview = async () => {
+  const previewCustomer = useMemo(() => {
+    if (!previewId) return SAMPLE_CUSTOMER;
+    return (customers || []).find((c: any) => String(c.id) === previewId) || SAMPLE_CUSTOMER;
+  }, [previewId, customers]);
+  const map = useMemo(() => buildPlaceholderMap(previewCustomer, profile), [previewCustomer, profile]);
+  const rendered = useMemo(() => renderTemplate(template, map), [template, map]);
+  const unknown = useMemo(() => findUnknownTags(template), [template]);
+  const empty = useMemo(() => findEmptyTags(template, map), [template, map]);
+  const usedCount = useMemo(() => AVAILABLE_PLACEHOLDERS.filter((p) => template.includes(p.tag)).length, [template]);
+
+  const q = tagQuery.trim().toLowerCase();
+  const filteredTags = AVAILABLE_PLACEHOLDERS.filter(
+    (p) => !q || p.tag.toLowerCase().includes(q) || p.label.toLowerCase().includes(q),
+  );
+
+  const copyPreview = async () => {
     try {
-      await navigator.clipboard.writeText(previewText);
-      setCopiedPreview(true);
-      setTimeout(() => setCopiedPreview(false), 2000);
+      await navigator.clipboard.writeText(rendered);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      alert('Falha ao copiar.');
+      flash(false, 'Não consegui copiar a prévia.');
     }
   };
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-4">
+        <h1 className="text-xl font-semibold text-fg">Tela de Ativação / Modal</h1>
+        <div className={`${card} p-5 text-xs text-fg-muted`}>Só o administrador pode editar o modelo da mensagem de ativação.</div>
+      </div>
+    );
+  }
+
+  const sourceInfo =
+    source === 'loading'
+      ? { dot: 'bg-fg-subtle', text: 'Carregando…' }
+      : dirty
+        ? { dot: 'bg-warn', text: 'Alterações não salvas' }
+        : source === 'server'
+          ? { dot: 'bg-ok', text: 'Salvo no servidor' }
+          : { dot: 'bg-fg-subtle', text: 'Usando o modelo padrão' };
 
   return (
-    <div className="space-y-6">
-      {/* Banner Informativo de Franquia */}
-      <div className="bg-panel border border-line rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+    <div className="max-w-6xl mx-auto space-y-4 pb-12">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-sm font-semibold text-fg tracking-wide">
-              Modelo do Modal & Mensagem de Entrega
-            </h2>
-            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-brand/15 text-brand font-semibold border border-brand/30 flex items-center gap-1">
-              <Globe className="w-3 h-3" />
-              {franchiseDomain || 'Franquia Padrão'}
-            </span>
-          </div>
-          <p className="text-xs text-fg-muted">
-            Configure o texto exato que aparece no modal de clientes e que pode ser enviado com 1 clique no WhatsApp.
+          <h1 className="text-xl font-semibold text-fg">Tela de Ativação / Modal</h1>
+          <p className="text-xs text-fg-subtle mt-1">
+            O texto que aparece em "Detalhes do Cliente" e vai pelo WhatsApp depois de criar ou renovar uma linha.
           </p>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-fg-muted mr-1">
+            <span className={`w-1.5 h-1.5 rounded-full ${sourceInfo.dot}`} />
+            {sourceInfo.text}
+          </span>
+          <button type="button" className={ghost} disabled={!dirty || saving} onClick={() => setTemplate(saved)} title="Voltar ao que está salvo">
+            <Undo2 className="w-3.5 h-3.5 text-fg-subtle" />
+            Descartar
+          </button>
           <button
             type="button"
             onClick={handleSave}
-            disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-brand hover:bg-brand-hover shadow-lg transition-all cursor-pointer disabled:opacity-50"
+            disabled={!dirty || saving}
+            className="h-8 px-4 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Ctrl+S"
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {saving ? 'Salvando...' : 'Salvar Modelo'}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={saving}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-fg-muted bg-raised border border-line hover:text-fg transition-all cursor-pointer disabled:opacity-50"
-            title="Restaurar modelo original"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Restaurar
+            <Save className="w-3.5 h-3.5" />
+            {saving ? 'Salvando…' : 'Salvar'}
           </button>
         </div>
       </div>
 
-      {/* Modelos Prontos em 1 Clique (Facilita a vida de qualquer usuário) */}
-      <div className="bg-panel border border-line rounded-2xl p-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-warn" />
-            Modelos Prontos (Clique para Aplicar)
-          </span>
-          <span className="text-[10px] text-fg-subtle">Você pode alterar livremente após escolher</span>
+      {msg && (
+        <div className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line bg-raised text-xs ${msg.ok ? 'text-fg' : 'text-danger'}`} role="status">
+          <span className={`w-1.5 h-1.5 rounded-full ${msg.ok ? 'bg-ok' : 'bg-danger'}`} />
+          {msg.text}
         </div>
+      )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-          {PRESET_TEMPLATES.map(p => (
+      {/* Modelos prontos */}
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {PRESET_TEMPLATES.map((p) => {
+          const active = template === p.content;
+          return (
             <button
               key={p.id}
               type="button"
               onClick={() => applyPreset(p.content)}
-              className="p-3 bg-canvas hover:bg-raised border border-line hover:border-brand/50 rounded-xl text-left transition-all group cursor-pointer"
+              className={`${card} text-left px-4 py-3 cursor-pointer transition-colors ${active ? 'border-fg-muted' : 'hover:border-line-strong'}`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-fg group-hover:text-brand transition-colors">
-                  {p.title}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-brand group-hover:translate-x-0.5 transition-all" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-fg">{p.title}</span>
+                {active && <Check className="w-3.5 h-3.5 text-fg" />}
               </div>
-              <p className="text-[11px] text-fg-muted leading-tight line-clamp-2">
-                {p.desc}
-              </p>
+              <div className="text-[11px] text-fg-subtle mt-0.5 leading-snug">{p.desc}</div>
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      {/* Alerta de Status */}
-      {statusMsg && (
-        <div className={`p-4 rounded-xl text-xs flex items-center gap-3 border transition-all ${
-          statusMsg.success
-            ? 'bg-ok/10 text-ok border-ok/20'
-            : 'bg-danger/10 text-danger border-danger/20'
-        }`}>
-          {statusMsg.success ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <Info className="w-4 h-4 shrink-0" />}
-          <span className="font-medium">{statusMsg.text}</span>
-        </div>
-      )}
-
-      {/* Grade Principal: Editor + Placeholders + Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        {/* Coluna Esquerda: Editor e Tags (7 colunas) */}
-        <div className="lg:col-span-7 space-y-4">
-          
-          {/* Caixa de Placeholders Clicáveis */}
-          <div className="bg-panel border border-line rounded-2xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-fg flex items-center gap-1.5 uppercase tracking-wider">
-                <Code2 className="w-4 h-4 text-[#00E5FF]" />
-                Variáveis Dinâmicas (Clique para Inserir)
-              </span>
-              <span className="text-[10px] text-fg-subtle">
-                {AVAILABLE_PLACEHOLDERS.length} disponíveis
-              </span>
-            </div>
-
-            <p className="text-[11px] text-fg-muted">
-              Clique em qualquer botão abaixo para adicionar a tag no local onde o cursor estiver no texto:
-            </p>
-
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1 bg-canvas rounded-xl border border-line">
-              {AVAILABLE_PLACEHOLDERS.map((p) => (
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {/* Editor */}
+        <div className="space-y-4 min-w-0">
+          <div className={`${card} overflow-hidden`}>
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-line">
+              <span className="text-xs font-semibold text-fg">Texto do modelo</span>
+              <div className="flex items-center gap-3 text-[11px] text-fg-subtle tabular-nums">
+                <span>{template.length} caracteres</span>
                 <button
-                  key={p.tag}
                   type="button"
-                  onClick={() => insertTag(p.tag)}
-                  className="px-2.5 py-1 rounded-lg bg-raised hover:bg-brand/20 text-fg-muted hover:text-[#00E5FF] border border-line hover:border-brand/40 text-[11px] font-mono transition-all flex items-center gap-1 cursor-pointer"
-                  title={`Inserir ${p.tag}`}
+                  onClick={() => applyPreset(DEFAULT_CLIENT_DETAILS_TEMPLATE)}
+                  className="inline-flex items-center gap-1 hover:text-fg cursor-pointer"
                 >
-                  <span className="text-brand font-semibold">+</span>
-                  <span>{p.label}</span>
-                  <span className="text-[9px] text-fg-subtle">{p.tag}</span>
+                  <RotateCcw className="w-3 h-3" />
+                  Padrão
                 </button>
-              ))}
+              </div>
             </div>
-          </div>
-
-          {/* Área de Texto do Modelo */}
-          <div className="bg-panel border border-line rounded-2xl p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-brand" />
-                Texto do Modelo (WhatsApp / Modal)
-              </label>
-              <span className="text-[10px] text-fg-subtle tabular-nums">
-                {template.length} caracteres · {template.split('\n').length} linhas
-              </span>
-            </div>
-
             <textarea
               ref={textareaRef}
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
               rows={20}
-              className="w-full px-4 py-3 bg-canvas border border-line rounded-xl text-xs font-mono text-fg placeholder-fg-subtle focus:outline-none focus:border-brand transition-all leading-relaxed resize-y"
-              placeholder="Digite o modelo de mensagem aqui..."
+              spellCheck={false}
+              className="block w-full bg-canvas px-4 py-3 text-xs font-mono text-fg leading-relaxed resize-y focus:outline-none min-h-[22rem]"
+              placeholder="Escreva a mensagem. Use as tags abaixo para os dados do cliente."
             />
+            {(unknown.length > 0 || empty.length > 0) && (
+              <div className="border-t border-line px-4 py-2.5 space-y-1.5 text-[11px] text-fg-muted">
+                {unknown.length > 0 && (
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-3.5 h-3.5 text-warn shrink-0 mt-px" />
+                    <span>
+                      Tags que o painel não conhece (vão sair como texto):{' '}
+                      <span className="font-mono text-fg">{unknown.join(' ')}</span>
+                    </span>
+                  </div>
+                )}
+                {empty.length > 0 && (
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-3.5 h-3.5 text-fg-subtle shrink-0 mt-px" />
+                    <span>
+                      Sem valor configurado na marca (saem em branco):{' '}
+                      <span className="font-mono text-fg">{empty.join(' ')}</span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
-            <div className="flex items-center justify-between pt-1 text-[11px] text-fg-subtle">
-              <span>Dica: Use asteriscos para *negrito* e sublinhados para _itálico_ no WhatsApp.</span>
+          {/* Tags */}
+          <div className={card}>
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-line">
+              <span className="text-xs font-semibold text-fg">
+                Tags <span className="text-fg-subtle font-normal">· {usedCount} de {AVAILABLE_PLACEHOLDERS.length} em uso</span>
+              </span>
+              <div className="relative w-44">
+                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={tagQuery}
+                  onChange={(e) => setTagQuery(e.target.value)}
+                  placeholder="Buscar tag"
+                  className="w-full h-7 bg-canvas border border-line rounded-md pl-8 pr-2 text-[11px] text-fg placeholder-fg-subtle focus:outline-none focus:border-line-strong"
+                />
+              </div>
+            </div>
+            <div className="p-4 space-y-3">
+              {PLACEHOLDER_GROUPS.map((g) => {
+                const items = filteredTags.filter((p) => p.group === g);
+                if (!items.length) return null;
+                return (
+                  <div key={g}>
+                    <div className="text-[10px] uppercase tracking-wide text-fg-subtle mb-1.5">{g}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {items.map((p) => {
+                        const used = template.includes(p.tag);
+                        return (
+                          <button
+                            key={p.tag}
+                            type="button"
+                            onClick={() => insertTag(p.tag)}
+                            title={`Inserir ${p.tag}`}
+                            className={`h-7 px-2 rounded-md border text-[11px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                              used ? 'border-line-strong text-fg bg-hover' : 'border-line text-fg-muted hover:text-fg hover:border-line-strong'
+                            }`}
+                          >
+                            {p.label}
+                            <span className="font-mono text-[10px] text-fg-subtle">{p.tag}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+              {!filteredTags.length && <div className="text-[11px] text-fg-subtle">Nenhuma tag com "{tagQuery}".</div>}
             </div>
           </div>
         </div>
 
-        {/* Coluna Direita: Pré-visualização Dinâmica ao Vivo (5 colunas) */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="bg-panel border border-line rounded-2xl p-4 space-y-3 sticky top-4">
-            
-            <div className="flex items-center justify-between">
+        {/* Prévia */}
+        <div className="min-w-0">
+          <div className={`${card} overflow-hidden lg:sticky lg:top-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-line">
+              <span className="text-xs font-semibold text-fg">Prévia</span>
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-ok" />
-                <span className="text-xs font-semibold text-fg uppercase tracking-wider">
-                  Prévia em Tempo Real
-                </span>
+                <select
+                  value={previewId}
+                  onChange={(e) => setPreviewId(e.target.value)}
+                  className="h-7 max-w-[11rem] bg-canvas border border-line rounded-md px-2 text-[11px] text-fg focus:outline-none focus:border-line-strong"
+                  title="Cliente usado na prévia"
+                >
+                  <option value="">Cliente de exemplo</option>
+                  {(customers || []).slice(0, 200).map((c: any) => (
+                    <option key={c.id} value={String(c.id)}>
+                      {c.username}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex h-7 rounded-md border border-line overflow-hidden text-[11px]">
+                  {(['whatsapp', 'plain'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setPreviewMode(m)}
+                      className={`px-2 cursor-pointer ${previewMode === m ? 'bg-hover text-fg' : 'text-fg-muted hover:text-fg'}`}
+                    >
+                      {m === 'whatsapp' ? 'WhatsApp' : 'Texto'}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={copyPreview} className={`${ghost} h-7 px-2`} title="Copiar prévia">
+                  {copied ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5 text-fg-subtle" />}
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={handleCopyPreview}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#00E5FF] bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 border border-[#00E5FF]/20 transition-all flex items-center gap-1 cursor-pointer"
-                title="Copiar texto renderizado de exemplo"
+            </div>
+            <div className="p-4 bg-canvas max-h-[70vh] overflow-y-auto">
+              <div
+                className={`text-fg leading-relaxed whitespace-pre-wrap break-words ${
+                  previewMode === 'plain' ? 'font-mono text-[12px]' : 'text-[12.5px] rounded-lg border border-line bg-raised px-3.5 py-3 max-w-[30rem]'
+                }`}
               >
-                {copiedPreview ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedPreview ? 'Copiado!' : 'Copiar Prévia'}</span>
-              </button>
-            </div>
-
-            <p className="text-[10px] text-fg-subtle">
-              Simulação de como o texto é renderizado para o cliente <code className="text-brand">cliente_exemplo</code>:
-            </p>
-
-            {/* Container da Mensagem Renderizada estilo WhatsApp / Modal - Sempre Cinza Escuro */}
-            <div
-              className="p-4 rounded-xl border border-line max-h-[620px] overflow-y-auto space-y-2 shadow-inner"
-              style={{ backgroundColor: '#1A1C24' }}
-            >
-              <div className="text-[11px] text-fg font-mono whitespace-pre-wrap break-all leading-relaxed select-text">
-                {previewText}
+                {previewMode === 'whatsapp' ? <WhatsAppText text={rendered} /> : rendered}
               </div>
             </div>
-
-            <div className="p-3 bg-raised rounded-xl border border-line text-[10px] text-fg-muted flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 text-ok shrink-0 mt-0.5" />
-              <span>
-                As variáveis são preenchidas dinamicamente com base nas configurações da sua franquia e nos dados do cliente.
-              </span>
+            <div className="px-4 py-2.5 border-t border-line text-[11px] text-fg-subtle">
+              {previewId ? 'Dados reais do cliente escolhido. Nada é enviado.' : 'Dados fictícios. Escolha um cliente para ver com dados reais.'}
             </div>
           </div>
         </div>

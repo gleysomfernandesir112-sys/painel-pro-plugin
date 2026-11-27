@@ -1,63 +1,25 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Customer } from '../../types';
-import { APP_CONFIG, useBrandConfig, getBrandApiEndpoints, getFranchiseDomain } from '../../config/appConfig';
 import { useSigmaStore } from '../../store/SigmaStore';
-import {
-  Copy, Check, X, Settings, RotateCcw, Eye, Save, Sparkles, CheckCircle2,
-  FileText, KeyRound
-} from 'lucide-react';
+import { Copy, Check, X, PencilLine, RotateCcw, Save, FileText, AlertTriangle } from 'lucide-react';
 import { CustomerNotesModal } from './CustomerNotesModal';
 import { extractErrorMessage } from '../../utils/errors';
-import { getResolvedDnsBaseUrl } from '../../utils/dns';
+import {
+  DEFAULT_CLIENT_DETAILS_TEMPLATE,
+  AVAILABLE_PLACEHOLDERS,
+  PLACEHOLDER_GROUPS,
+  TEMPLATE_EVENT,
+  buildPlaceholderMap,
+  findEmptyTags,
+  findUnknownTags,
+  loadTemplate,
+  readCachedTemplate,
+  renderTemplate,
+  saveTemplate,
+} from '../../utils/clientTemplate';
 
-export const DEFAULT_CLIENT_DETAILS_TEMPLATE = `*Dados de Acesso:*
-
-*Usuário:* {usuario}
-*Senha:* {senha}
-*Plano:* {plano}
-*Vencimento:* {vencimento}
-*Conexões / Telas:* {conexoes}
-
-*Servidor / DNS:*
-{servidor}
-
-*Smart TV / IBO Player / Fire Stick (Recomendado):*
-{link_smart_tv}
-
-*Lista M3U (Link Curto):*
-{link_curto_m3u}
-
-*Lista HLS (Link Curto):*
-{link_curto_hls}
-
-*Lista Completa (M3U):*
-{link_grande_m3u}`;
-
-export const AVAILABLE_PLACEHOLDERS = [
-  { tag: '{usuario}', label: 'Usuário' },
-  { tag: '{senha}', label: 'Senha' },
-  { tag: '{plano}', label: 'Plano' },
-  { tag: '{preco_plano}', label: 'Preço' },
-  { tag: '{link_pagamento}', label: 'Link Pagamento' },
-  { tag: '{criado_em}', label: 'Data Criação' },
-  { tag: '{vencimento}', label: 'Vencimento' },
-  { tag: '{conexoes}', label: 'Conexões / Telas' },
-  { tag: '{servidor}', label: 'URL Servidor' },
-  { tag: '{link_smart_tv}', label: 'Smart TV (IBO/LG/Samsung/Fire)' },
-  { tag: '{link_canais_ao_vivo}', label: 'Apenas Canais Ao Vivo' },
-  { tag: '{link_curto_m3u}', label: 'Link Curto M3U' },
-  { tag: '{link_curto_hls}', label: 'Link Curto HLS' },
-  { tag: '{link_grande_m3u}', label: 'Link Completo M3U' },
-  { tag: '{link_grande_hls}', label: 'Link Completo HLS' },
-  { tag: '{link_ssiptv}', label: 'Link SSIPTV' },
-  { tag: '{url_xciptv}', label: 'URL XCIPTV' },
-  { tag: '{url_smarters}', label: 'URL Smarters' },
-  { tag: '{dns_stb}', label: 'DNS STB' },
-  { tag: '{webplayer_url}', label: 'WebPlayer' },
-  { tag: '{whatsapp_suporte}', label: 'WhatsApp Suporte' },
-  { tag: '{notas}', label: 'Notas / Acessos Remotos' },
-  { tag: '{observacoes}', label: 'Observações' }
-];
+// Mantidos por compatibilidade com quem importava daqui.
+export { DEFAULT_CLIENT_DETAILS_TEMPLATE, AVAILABLE_PLACEHOLDERS };
 
 interface PlaylistModalProps {
   customer: Customer | null;
@@ -65,492 +27,388 @@ interface PlaylistModalProps {
   onClose: () => void;
 }
 
+const STATUS_INFO: Record<string, { label: string; dot: string }> = {
+  ACTIVE: { label: 'Ativo', dot: 'bg-ok' },
+  TRIAL: { label: 'Teste', dot: 'bg-warn' },
+  EXPIRED: { label: 'Vencido', dot: 'bg-danger' },
+  BLOCKED: { label: 'Bloqueado', dot: 'bg-danger' },
+};
+
+function daysLeft(v: any): number | null {
+  if (!v) return null;
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return null;
+  return Math.ceil((d.getTime() - Date.now()) / 86400000);
+}
+
 export const PlaylistModal: React.FC<PlaylistModalProps> = ({ customer, isOpen, onClose }) => {
   const { profile } = useSigmaStore();
-  const [template, setTemplate] = useState<string>(DEFAULT_CLIENT_DETAILS_TEMPLATE);
-  const [draftTemplate, setDraftTemplate] = useState<string>(DEFAULT_CLIENT_DETAILS_TEMPLATE);
+  const [template, setTemplate] = useState<string>(() => readCachedTemplate());
+  const [draft, setDraft] = useState<string>(template);
   const [isEditing, setIsEditing] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isMaster = profile?.role === 'admin' || profile?.username === 'admin';
+  const open = !!customer && isOpen !== false;
 
   useEffect(() => {
-    let localSaved = '';
-    try {
-      localSaved = localStorage.getItem('sigma_client_details_template') || '';
-    } catch {}
-
-    if (localSaved && localSaved.trim().length > 10) {
-      setTemplate(localSaved);
-      setDraftTemplate(localSaved);
-    }
-
-    const handleTemplateUpdate = (event: any) => {
-      if (event?.detail && typeof event.detail === 'string' && event.detail.trim().length > 10) {
-        setTemplate(event.detail);
-        setDraftTemplate(event.detail);
-      } else {
-        try {
-          const updated = localStorage.getItem('sigma_client_details_template');
-          if (updated && updated.trim().length > 10) {
-            setTemplate(updated);
-            setDraftTemplate(updated);
-          }
-        } catch {}
-      }
+    let alive = true;
+    loadTemplate().then(({ template: t }) => {
+      if (alive) setTemplate(t);
+    });
+    const onUpdate = (e: any) => {
+      const t = typeof e?.detail === 'string' && e.detail.trim().length > 10 ? e.detail : readCachedTemplate();
+      setTemplate(t);
     };
-
-    window.addEventListener('client_details_template_updated', handleTemplateUpdate);
-    window.addEventListener('storage', handleTemplateUpdate);
-
+    window.addEventListener(TEMPLATE_EVENT, onUpdate);
     return () => {
-      window.removeEventListener('client_details_template_updated', handleTemplateUpdate);
-      window.removeEventListener('storage', handleTemplateUpdate);
+      alive = false;
+      window.removeEventListener(TEMPLATE_EVENT, onUpdate);
     };
   }, []);
 
-  const brand = useBrandConfig();
-  const serverUrl = (
-    (customer as any)?.delivery_base_url ||
-    ((customer as any)?.m3u_url && (() => { try { return new URL((customer as any).m3u_url).origin; } catch { return ''; } })()) ||
-    getResolvedDnsBaseUrl()
-  ).replace(/\/+$/, '');
+  const showToast = useCallback((kind: 'ok' | 'err', text: string, ms = 2600) => {
+    setToast({ kind, text });
+    window.setTimeout(() => setToast(null), ms);
+  }, []);
 
-  const cleanServerDomain = (() => {
+  const c = (customer || {}) as any;
+  const map = useMemo(() => buildPlaceholderMap(customer, profile), [customer, profile]);
+  const rendered = useMemo(() => renderTemplate(template, map), [template, map]);
+  const emptyTags = useMemo(() => findEmptyTags(template, map), [template, map]);
+  const draftUnknown = useMemo(() => (isEditing ? findUnknownTags(draft) : []), [draft, isEditing]);
+
+  const copy = async (text: string, key: string) => {
     try {
-      return new URL(serverUrl).host;
-    } catch {
-      return serverUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'dnspro.tv-fast.com';
-    }
-  })();
-
-  const shortBase = serverUrl;
-
-  const customerAny = (customer || {}) as any;
-  const username = customer?.username || '';
-  const password = customer?.password || customerAny.senha_usuario || '';
-
-  const formatDateTime = (dateVal: any) => {
-    if (!dateVal) {
-      const now = new Date();
-      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-    }
-    try {
-      const d = new Date(dateVal);
-      if (isNaN(d.getTime())) return String(dateVal);
-      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-    } catch {
-      return String(dateVal);
-    }
-  };
-
-  const formatDateOnly = (dateVal: any) => {
-    if (!dateVal) return 'Em breve';
-    try {
-      const d = new Date(dateVal);
-      if (isNaN(d.getTime())) {
-        const str = String(dateVal);
-        return str.includes(':') ? str : `${str} 23:59:59`;
-      }
-      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} 23:59:59`;
-    } catch {
-      return String(dateVal);
-    }
-  };
-
-  const rawPrice = Number(customerAny.price ?? customerAny.subscription_value ?? customerAny.monthly_cost ?? 0);
-  const formattedPrice = `R$ ${rawPrice.toFixed(2).replace('.', ',')}`;
-
-  const planoName = customerAny.package_name || customerAny.packageName || customerAny.plano || customer?.package || 'PLANO COMPLETO (1 Tela)';
-  const conexoes = String(customerAny.connections || customerAny.max_connections || customerAny.conexoes || 1);
-  const dataCriacao = formatDateTime(customerAny.created_at || customerAny.criado_em);
-  const dataVencimento = formatDateOnly(customerAny.vencimento || customerAny.expires_at || customerAny.expiresAt || customerAny.expiration || customerAny.exp_date);
-
-  const paymentLink = customerAny.payment_link || customerAny.checkout_url || (customer?.id ? `${serverUrl}/checkout/${customer.id}` : `${serverUrl}/checkout`);
-
-  const placeholderMap: Record<string, string> = {
-    '{usuario}': username,
-    '{senha}': password,
-    '{plano}': planoName,
-    '{preco_plano}': formattedPrice,
-    '{link_pagamento}': paymentLink,
-    '{criado_em}': dataCriacao,
-    '{vencimento}': dataVencimento,
-    '{conexoes}': conexoes,
-    '{servidor}': serverUrl,
-    '{url_xciptv}': serverUrl,
-    '{url_smarters}': serverUrl,
-    '{dns_stb}': APP_CONFIG.dnsStb || cleanServerDomain,
-    '{link_app_playstore}': APP_CONFIG.playStoreUrl || '',
-    '{link_smart_tv}': `${shortBase}/p/${username}/${password}/smart.m3u8`,
-    '{link_canais_ao_vivo}': `${shortBase}/p/${username}/${password}/live.m3u8`,
-    '{link_grande_m3u}': `${serverUrl}/get.php?username=${username}&password=${password}&type=m3u_plus&output=mpegts`,
-    '{link_grande_hls}': `${serverUrl}/get.php?username=${username}&password=${password}&type=m3u_plus&output=hls`,
-    '{link_curto_m3u}': `${shortBase}/p/${username}/${password}/m3u`,
-    '{link_curto_hls}': `${shortBase}/p/${username}/${password}/hls`,
-    '{link_ssiptv}': `${shortBase}/p/${username}/${password}/ssiptv`,
-    '{link_cloudy}': `${serverUrl}/get.php?username=${username}&password=${password}&type=m3u_plus&output=hls`,
-    '{webplayer_url}': APP_CONFIG.webPlayerUrl || `${serverUrl}/webplayer`,
-    '{loja_app_url}': APP_CONFIG.appStoreUrl || '',
-    '{apk_atmos_p}': APP_CONFIG.primaryApkUrl || '',
-    '{apk_atmos_ibo}': APP_CONFIG.secondaryApkUrl || '',
-    '{whatsapp_suporte}': (profile as any)?.whatsapp || (profile as any)?.phone || APP_CONFIG.supportWhatsApp || '',
-    '{notas}': customer?.notes || customerAny.notas || '',
-    '{observacoes}': customer?.notes || customerAny.notas || ''
-  };
-
-  const renderedContent = useMemo(() => {
-    let result = template;
-    for (const [tag, val] of Object.entries(placeholderMap)) {
-      result = result.split(tag).join(val);
-    }
-    return result;
-  }, [template, placeholderMap]);
-
-  const handleCopyText = async () => {
-    try {
-      await navigator.clipboard.writeText(renderedContent);
-      setCopied(true);
-      setStatusMessage('Copiado com sucesso para a área de transferência!');
-      setTimeout(() => {
-        setCopied(false);
-        setStatusMessage(null);
-      }, 2500);
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
       return true;
     } catch {
-      setStatusMessage('Falha ao copiar. Selecione o texto manualmente.');
-      setTimeout(() => setStatusMessage(null), 3000);
+      showToast('err', 'Não consegui copiar. Selecione o texto e copie manualmente.', 3500);
       return false;
     }
   };
 
   const handleCopyAndClose = async () => {
-    await handleCopyText();
-    setTimeout(() => {
-      onClose();
-    }, 400);
+    if (await copy(rendered, 'all')) window.setTimeout(onClose, 350);
   };
 
-  const handleOpenWhatsApp = () => {
-    handleCopyText();
-    const phone = String(customerAny.phone || customerAny.whatsapp || '').replace(/\D/g, '');
-    const encoded = encodeURIComponent(renderedContent);
-    const targetUrl = phone.length >= 8
-      ? `https://api.whatsapp.com/send?phone=${phone.startsWith('55') ? phone : ('55' + phone)}&text=${encoded}`
-      : `https://api.whatsapp.com/send?text=${encoded}`;
-
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  const handleWhatsApp = () => {
+    copy(rendered, 'all');
+    const phone = String(c.phone || c.whatsapp || c.customer_phone || '').replace(/\D/g, '');
+    const text = encodeURIComponent(rendered);
+    const url = phone.length >= 8
+      ? `https://api.whatsapp.com/send?phone=${phone.startsWith('55') ? phone : '55' + phone}&text=${text}`
+      : `https://api.whatsapp.com/send?text=${text}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  const insertPlaceholder = (tag: string) => {
-    if (!textareaRef.current) {
-      setDraftTemplate((prev) => prev + ' ' + tag);
+  const insertTag = (tag: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setDraft((p) => p + tag);
       return;
     }
-    const el = textareaRef.current;
-    const start = el.selectionStart || 0;
-    const end = el.selectionEnd || 0;
-    const current = draftTemplate;
-    const updated = current.substring(0, start) + tag + current.substring(end);
-    setDraftTemplate(updated);
-    setTimeout(() => {
+    const s = el.selectionStart ?? draft.length;
+    const e = el.selectionEnd ?? draft.length;
+    setDraft(draft.slice(0, s) + tag + draft.slice(e));
+    window.setTimeout(() => {
       el.focus();
-      el.setSelectionRange(start + tag.length, start + tag.length);
-    }, 50);
+      el.setSelectionRange(s + tag.length, s + tag.length);
+    }, 0);
   };
 
-  const handleSaveTemplate = async () => {
-    if (!isMaster) return;
+  const handleSave = async () => {
+    if (!isMaster || isSaving) return;
     setIsSaving(true);
-    setStatusMessage(null);
     try {
-      const finalSaved = draftTemplate.trim();
-      setTemplate(finalSaved);
-      try {
-        localStorage.setItem('sigma_client_details_template', finalSaved);
-        window.dispatchEvent(new CustomEvent('client_details_template_updated', { detail: finalSaved }));
-      } catch {}
-
-      setStatusMessage('Modelo salvo com sucesso!');
+      await saveTemplate(draft);
+      setTemplate(draft.replace(/\s+$/, ''));
       setIsEditing(false);
-      setTimeout(() => setStatusMessage(null), 3000);
-    } catch (err: any) {
-      setStatusMessage('Erro ao salvar modelo: ' + extractErrorMessage(err, 'Falha ao salvar'));
+      showToast('ok', 'Modelo salvo no servidor. Vale para todos os painéis.');
+    } catch (err) {
+      showToast('err', 'Não salvou: ' + extractErrorMessage(err, 'falha ao gravar no servidor'), 5000);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleResetToDefault = () => {
-    if (confirm('Deseja restaurar o modelo padrão de fábrica para os detalhes do cliente?')) {
-      setDraftTemplate(DEFAULT_CLIENT_DETAILS_TEMPLATE);
-      setTemplate(DEFAULT_CLIENT_DETAILS_TEMPLATE);
-      try {
-        localStorage.setItem('sigma_client_details_template', DEFAULT_CLIENT_DETAILS_TEMPLATE);
-        window.dispatchEvent(new CustomEvent('client_details_template_updated', { detail: DEFAULT_CLIENT_DETAILS_TEMPLATE }));
-      } catch {}
-      setStatusMessage('Modelo padrão restaurado com sucesso!');
-      setTimeout(() => setStatusMessage(null), 3000);
-    }
-  };
+  // Esc fecha (ou sai da edição); Ctrl+S salva na edição.
+  useEffect(() => {
+    if (!open || notesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (isEditing) {
+          setDraft(template);
+          setIsEditing(false);
+        } else onClose();
+      } else if (isEditing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
-  if (!customer || isOpen === false) return null;
+  if (!open) return null;
+
+  const status = STATUS_INFO[String(c.status || '').toUpperCase()] || null;
+  const left = daysLeft(c.expires_at || c.expiresAt || c.expiration || c.exp_date || c.vencimento);
+  const hasNotes = !!String(c.notes || c.notas || '').trim();
+  const quick: { key: string; label: string; value: string }[] = [
+    { key: 'user', label: 'Usuário', value: map['{usuario}'] },
+    { key: 'pass', label: 'Senha', value: map['{senha}'] },
+    { key: 'dns', label: 'DNS', value: map['{servidor}'] },
+    { key: 'm3u', label: 'M3U curto', value: map['{link_curto_m3u}'] },
+    { key: 'smart', label: 'Smart TV', value: map['{link_smart_tv}'] },
+  ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-3 md:p-6 animate-fade-in select-none">
-      <div className="bg-panel border border-line rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-        
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 md:p-6 animate-fade-in"
+      onMouseDown={(e) => { if (e.target === e.currentTarget && !isEditing) onClose(); }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Detalhes do cliente"
+    >
+      <div className="bg-panel border border-line rounded-2xl w-full max-w-xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Cabeçalho */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-line shrink-0 bg-raised">
-          <div className="flex items-center gap-2">
-            <h3 className="text-fg font-semibold text-sm tracking-wide">
-              Detalhes do Cliente
-            </h3>
-            {isMaster && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/15 text-brand font-semibold border border-brand/30">
-                Master Admin
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-line shrink-0">
+          <div className="min-w-0">
+            <div className="text-[11px] text-fg-subtle">Detalhes do cliente</div>
+            <div className="flex items-center gap-2 mt-0.5">
+              <h3 className="text-fg font-semibold text-base truncate tabular-nums">{c.username || '—'}</h3>
+              {status && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-fg-muted shrink-0">
+                  <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
+                  {status.label}
+                </span>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-fg-muted">
+              <span>{map['{plano}']}</span>
+              <span>{map['{conexoes}']} tela(s)</span>
+              <span>
+                Vence {map['{vencimento}'].split(' ')[0]}
+                {left !== null && (
+                  <span className={left < 0 ? 'text-danger' : left <= 3 ? 'text-warn' : 'text-fg-subtle'}>
+                    {' '}· {left < 0 ? `vencido há ${-left}d` : left === 0 ? 'vence hoje' : `${left}d restantes`}
+                  </span>
+                )}
               </span>
-            )}
+            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            {isMaster && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isMaster && !isEditing && (
               <button
-                onClick={() => {
-                  if (isEditing) {
-                    setDraftTemplate(template);
-                  }
-                  setIsEditing(!isEditing);
-                }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  isEditing
-                    ? 'bg-tint/[0.08] text-fg'
-                    : 'bg-hover text-fg-muted hover:text-fg hover:bg-hover'
-                }`}
-                title="Personalizar texto e placeholders do modelo"
+                type="button"
+                onClick={() => { setDraft(template); setIsEditing(true); }}
+                className="h-8 px-2.5 rounded-lg text-xs text-fg-muted hover:text-fg hover:bg-hover inline-flex items-center gap-1.5 cursor-pointer"
+                title="Editar o modelo da mensagem (vale para todos)"
               >
-                {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Settings className="w-3.5 h-3.5 text-brand" />}
-                <span>{isEditing ? 'Ver Prévia' : 'Personalizar Modelo'}</span>
+                <PencilLine className="w-3.5 h-3.5" />
+                Editar modelo
               </button>
             )}
-
             <button
+              type="button"
               onClick={onClose}
-              className="p-1 rounded-lg text-fg-muted hover:text-fg hover:bg-hover transition-colors cursor-pointer"
-              title="Fechar"
+              className="h-8 w-8 grid place-items-center rounded-lg text-fg-muted hover:text-fg hover:bg-hover cursor-pointer"
+              title="Fechar (Esc)"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Notificação Toast */}
-        {statusMessage && (
-          <div className="mx-4 mt-3 px-3.5 py-2 bg-raised border border-brand/40 rounded-xl text-xs text-brand flex items-center gap-2 animate-fade-in shrink-0">
-            <CheckCircle2 className="w-4 h-4 text-ok shrink-0" />
-            <span className="font-medium">{statusMessage}</span>
+        {toast && (
+          <div
+            className={`mx-5 mt-3 px-3 py-2 rounded-lg border text-xs flex items-center gap-2 shrink-0 ${
+              toast.kind === 'ok' ? 'border-line bg-raised text-fg' : 'border-danger/40 bg-danger/10 text-fg'
+            }`}
+            role="status"
+          >
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${toast.kind === 'ok' ? 'bg-ok' : 'bg-danger'}`} />
+            {toast.text}
           </div>
         )}
 
-        {/* Conteúdo Central */}
-        <div className="p-4 md:p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto space-y-4 flex-1">
           {isEditing ? (
-            /* Modo de Edição Exclusivo Master */
-            <div className="space-y-3 animate-fade-in">
-              <div className="p-3 bg-raised rounded-xl border border-line text-[11px] text-fg-muted space-y-1.5">
-                <div className="flex items-center justify-between text-fg font-semibold">
-                  <span className="flex items-center gap-1.5 text-brand">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Editor de Template de Mensagem (Master)
-                  </span>
-                  <button
-                    onClick={handleResetToDefault}
-                    className="text-[10px] text-danger hover:underline flex items-center gap-1 cursor-pointer"
-                    title="Voltar ao modelo original"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Restaurar Padrão
-                  </button>
-                </div>
-                <p>
-                  Insira as tags abaixo no texto. Ao abrir os detalhes de qualquer cliente, as tags serão substituídas automaticamente pelos dados reais.
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-fg-muted">
+                  Clique numa tag para inserir no cursor. Salvar grava no servidor para todos os painéis.
                 </p>
-
-                {/* Chips de Placeholders */}
-                <div className="pt-2">
-                  <div className="text-[10px] font-semibold text-fg-subtle uppercase mb-1">
-                    Tags Disponíveis (Clique para inserir no texto):
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-panel rounded-lg border border-line">
-                    {AVAILABLE_PLACEHOLDERS.map((item) => (
+                <button
+                  type="button"
+                  onClick={() => setDraft(DEFAULT_CLIENT_DETAILS_TEMPLATE)}
+                  className="text-[11px] text-fg-muted hover:text-fg inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Padrão
+                </button>
+              </div>
+              <div className="max-h-32 overflow-y-auto space-y-2 rounded-lg border border-line p-2">
+                {PLACEHOLDER_GROUPS.map((g) => (
+                  <div key={g} className="flex flex-wrap items-center gap-1">
+                    <span className="text-[10px] text-fg-subtle w-24 shrink-0">{g}</span>
+                    {AVAILABLE_PLACEHOLDERS.filter((p) => p.group === g).map((p) => (
                       <button
-                        key={item.tag}
+                        key={p.tag}
                         type="button"
-                        onClick={() => insertPlaceholder(item.tag)}
-                        className="px-2 py-0.5 rounded text-[10px] tabular-nums bg-raised hover:bg-brand text-brand hover:text-fg border border-line transition-all cursor-pointer"
-                        title={`Inserir ${item.tag}`}
+                        onClick={() => insertTag(p.tag)}
+                        title={p.tag}
+                        className="px-1.5 py-0.5 rounded text-[10px] bg-raised border border-line text-fg-muted hover:text-fg hover:border-line-strong cursor-pointer"
                       >
-                        {item.tag} <span className="opacity-70 text-[9px]">({item.label})</span>
+                        {p.label}
                       </button>
                     ))}
                   </div>
+                ))}
+              </div>
+              <textarea
+                ref={textareaRef}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                rows={14}
+                spellCheck={false}
+                className="w-full rounded-lg p-3 text-xs font-mono text-fg bg-canvas leading-relaxed resize-y border border-line focus:border-line-strong focus:outline-none"
+              />
+              {draftUnknown.length > 0 && (
+                <div className="flex items-start gap-2 text-[11px] text-fg-muted">
+                  <AlertTriangle className="w-3.5 h-3.5 text-warn shrink-0 mt-px" />
+                  <span>Tags desconhecidas (vão aparecer como texto): <span className="font-mono text-fg">{draftUnknown.join(' ')}</span></span>
                 </div>
-              </div>
-
-              {/* Textarea do Template */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-fg-muted uppercase">
-                  Texto do Modelo com Placeholders:
-                </label>
-                <textarea
-                  ref={textareaRef}
-                  value={draftTemplate}
-                  onChange={(e) => setDraftTemplate(e.target.value)}
-                  rows={14}
-                  className="w-full rounded-xl p-3 text-xs font-mono text-fg focus:outline-none leading-relaxed resize-y border border-line focus:border-brand"
-                  style={{ backgroundColor: '#14181f', color: '#E1E3EA' }}
-                  placeholder="Escreva aqui o modelo de dados do cliente..."
-                />
-              </div>
-
-              {/* Botões do Editor */}
-              <div className="flex items-center justify-end gap-2 pt-1">
+              )}
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsEditing(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-hover text-fg-muted hover:text-fg transition-all cursor-pointer"
+                  onClick={() => { setDraft(template); setIsEditing(false); }}
+                  className="h-9 px-3 rounded-lg text-xs text-fg-muted hover:text-fg hover:bg-hover cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="button"
-                  onClick={handleSaveTemplate}
-                  disabled={isSaving}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white flex items-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
+                  onClick={handleSave}
+                  disabled={isSaving || draft.trim().length < 10 || draft === template}
+                  className="h-9 px-4 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  title="Ctrl+S"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>{isSaving ? 'Salvando...' : 'Salvar Modelo'}</span>
+                  {isSaving ? 'Salvando…' : 'Salvar modelo'}
                 </button>
               </div>
             </div>
           ) : (
-            /* Modo de Visualização */
-            <div className="space-y-4">
-              {/* Card de Acessos Remotos & Notas (IBO Player, Roku, MAC) */}
-              {((customer?.notes && customer.notes.trim().length > 0) || (customerAny.notas && customerAny.notas.trim().length > 0)) ? (
-                <div className="p-3 bg-warn/10 border border-warn/30 rounded-xl flex items-center justify-between gap-3 animate-fade-in">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-warn/20 flex items-center justify-center text-warn shrink-0 border border-warn/40">
-                      <KeyRound className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-fg flex items-center gap-1.5">
-                        <span>Acessos Remotos / Notas Salvas</span>
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-warn/20 text-warn font-semibold">
-                          IBO / Roku / Apps
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-fg-muted truncate">
-                        Códigos de ativação e dados internos cadastrados para este cliente
-                      </p>
-                    </div>
-                  </div>
+            <>
+              {/* Cópia rápida */}
+              <div className="flex flex-wrap gap-1.5">
+                {quick.map((q) => (
                   <button
+                    key={q.key}
                     type="button"
-                    onClick={() => setNotesOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-warn hover:bg-warn/90 text-black font-semibold text-xs flex items-center gap-1.5 shrink-0 shadow-md transition-all cursor-pointer hover:scale-105"
+                    disabled={!q.value}
+                    onClick={() => copy(q.value, q.key)}
+                    title={q.key === 'pass' ? 'Copiar senha' : q.value}
+                    className="h-7 px-2.5 rounded-md border border-line bg-raised text-[11px] text-fg-muted hover:text-fg hover:border-line-strong inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
                   >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Ver Códigos</span>
+                    {copiedKey === q.key ? <Check className="w-3 h-3 text-ok" /> : <Copy className="w-3 h-3" />}
+                    {copiedKey === q.key ? 'Copiado' : q.label}
                   </button>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between px-3 py-2 bg-raised border border-line rounded-xl text-xs text-fg-muted">
-                  <span className="flex items-center gap-1.5">
-                    <KeyRound className="w-3.5 h-3.5 text-fg-subtle" />
-                    <span>Nenhum código remoto cadastrado para este cliente</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setNotesOpen(true)}
-                    className="text-[11px] font-semibold text-warn hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    + Adicionar Códigos (IBO/Roku)
-                  </button>
-                </div>
-              )}
-
-              {/* Caixa de Detalhes do Cliente */}
-              <div
-                className="rounded-xl p-4 text-[12px] font-mono text-fg leading-relaxed max-h-[56vh] overflow-y-auto whitespace-pre-wrap select-text border border-line shadow-inner"
-                style={{ backgroundColor: '#14181f', color: '#E1E3EA' }}
-              >
-                {renderedContent}
+                ))}
               </div>
 
-              {/* Botões de Ação Inferiores */}
-              <div className="pt-2 border-t border-line/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              {/* Notas / códigos de app */}
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-line bg-raised">
+                <div className="min-w-0 flex items-center gap-2">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${hasNotes ? 'bg-warn' : 'bg-fg-subtle/50'}`} />
+                  <div className="min-w-0">
+                    <div className="text-xs text-fg">{hasNotes ? 'Notas e códigos de app salvos' : 'Sem notas ou códigos de app'}</div>
+                    {hasNotes && <div className="text-[11px] text-fg-muted truncate">{String(c.notes || c.notas)}</div>}
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-raised hover:bg-hover text-fg-muted hover:text-fg border border-line hover:border-line-strong transition-all cursor-pointer shadow-xs order-3 sm:order-1 text-center"
+                  onClick={() => setNotesOpen(true)}
+                  className="h-7 px-2.5 rounded-md text-[11px] text-fg-muted hover:text-fg hover:bg-hover inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                 >
-                  Fechar
+                  <FileText className="w-3.5 h-3.5" />
+                  {hasNotes ? 'Ver' : 'Adicionar'}
                 </button>
-
-                <div className="flex items-center gap-2 order-1 sm:order-2 flex-1 sm:justify-end">
-                  {/* WhatsApp */}
-                  <button
-                    type="button"
-                    onClick={handleOpenWhatsApp}
-                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-ok/15 hover:bg-ok/25 text-ok hover:text-ok font-semibold text-xs rounded-xl border border-ok/30 hover:border-ok/50 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
-                    title="Copiar dados e abrir WhatsApp do cliente"
-                  >
-                    <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-                    </svg>
-                    <span>WhatsApp</span>
-                  </button>
-
-                  {/* Copiar Texto */}
-                  <button
-                    type="button"
-                    onClick={handleCopyText}
-                    className="flex-1 sm:flex-initial px-4 py-2.5 bg-hover hover:bg-[#334155] text-white font-semibold text-xs rounded-xl border border-line-strong hover:border-line-strong flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-xs"
-                    title="Copiar texto para área de transferência"
-                  >
-                    {copied ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4 text-fg-muted" />}
-                    <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>
-                  </button>
-
-                  {/* Copiar e Fechar */}
-                  <button
-                    type="button"
-                    onClick={handleCopyAndClose}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 bg-brand hover:bg-brand text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 shadow-md"
-                    title="Copiar texto e fechar modal"
-                  >
-                    <Check className="w-4 h-4 stroke-[2.5]" />
-                    <span>Copiar e Fechar</span>
-                  </button>
-                </div>
               </div>
-            </div>
+
+              {/* Mensagem */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[11px] text-fg-subtle">Mensagem que será enviada</span>
+                  <span className="text-[11px] text-fg-subtle tabular-nums">{rendered.length} caracteres</span>
+                </div>
+                <div className="rounded-lg p-3.5 text-[12px] font-mono text-fg bg-canvas leading-relaxed max-h-[46vh] overflow-y-auto whitespace-pre-wrap break-words select-text border border-line">
+                  {rendered}
+                </div>
+                {emptyTags.length > 0 && (
+                  <div className="mt-2 flex items-start gap-2 text-[11px] text-fg-muted">
+                    <AlertTriangle className="w-3.5 h-3.5 text-warn shrink-0 mt-px" />
+                    <span>
+                      Sem valor configurado (sai em branco): <span className="font-mono text-fg">{emptyTags.join(' ')}</span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
+
+        {!isEditing && (
+          <div className="px-5 py-3.5 border-t border-line flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-9 px-4 rounded-lg text-xs text-fg-muted hover:text-fg hover:bg-hover cursor-pointer"
+            >
+              Fechar
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleWhatsApp}
+                className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg text-xs font-medium border border-line bg-raised text-fg hover:border-line-strong inline-flex items-center justify-center gap-2 cursor-pointer"
+                title="Copia a mensagem e abre o WhatsApp do cliente"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-ok" />
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => copy(rendered, 'all')}
+                className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg text-xs font-medium border border-line bg-raised text-fg hover:border-line-strong inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {copiedKey === 'all' ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'all' ? 'Copiado' : 'Copiar'}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyAndClose}
+                className="flex-1 sm:flex-initial h-9 px-4 rounded-lg text-xs font-semibold bg-brand hover:bg-brand-hover text-white inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Copiar e fechar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {notesOpen && (
-        <CustomerNotesModal
-          customer={customer}
-          isOpen={notesOpen}
-          onClose={() => setNotesOpen(false)}
-        />
-      )}
+      {notesOpen && <CustomerNotesModal customer={customer} isOpen={notesOpen} onClose={() => setNotesOpen(false)} />}
     </div>
   );
 };

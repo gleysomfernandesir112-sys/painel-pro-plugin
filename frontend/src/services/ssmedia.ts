@@ -43,6 +43,9 @@ export interface SSMediaServer {
 export interface SSMediaBouquet {
   id: string;
   name: string;
+  server_id?: string | null;
+  server_name?: string | null;
+  status?: string;
 }
 
 export interface InstalledPartnerPlugin {

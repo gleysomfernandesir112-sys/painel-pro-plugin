@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { bouquetsForServer, pickBouquetForServer } from '../../utils/bouquets';
 import { useSigmaStore } from '../../store/SigmaStore';
 import { PlaylistModal } from '../../components/modals/PlaylistModal';
 import { Customer } from '../../types';
@@ -95,11 +96,13 @@ export const CustomersAdd: React.FC = () => {
     }
   }, [servers, serverId]);
 
+  // Bouquets acompanham o Servidor: só os dele + os globais.
+  const serverBouquets = useMemo(() => bouquetsForServer(bouquets, serverId), [bouquets, serverId]);
   useEffect(() => {
-    if (bouquets.length > 0 && !bouquetId) {
-      setBouquetId(bouquets[0].id);
-    }
-  }, [bouquets, bouquetId]);
+    if (!bouquets.length) return;
+    const next = pickBouquetForServer(bouquets, serverId, bouquetId);
+    if (next !== bouquetId) setBouquetId(next);
+  }, [bouquets, serverId, bouquetId]);
 
   const selectedDuration = DURATION_OPTIONS.find((d) => d.id === selectedDurationId) || DURATION_OPTIONS[0];
   const selectedPackage = packages.find((p) => p.id === packageId);
@@ -474,7 +477,7 @@ export const CustomersAdd: React.FC = () => {
               </div>
 
               {/* Bouquet / Categorias */}
-              {bouquets.length > 0 && (
+              {serverBouquets.length > 0 && (
                 <div className="flex flex-col gap-1.5 mt-3">
                   <label className="text-xs font-medium text-fg-muted">Bouquet / Grupos</label>
                   <select
@@ -483,9 +486,9 @@ export const CustomersAdd: React.FC = () => {
                     className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs sm:text-sm text-fg outline-hidden focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all appearance-none cursor-pointer"
                   >
                     <option value="" className="bg-raised text-fg">Todos os bouquets disponíveis</option>
-                    {bouquets.map((b) => (
+                    {serverBouquets.map((b) => (
                       <option key={b.id} value={b.id} className="bg-raised text-fg">
-                        {b.name}
+                        {b.name}{!b.server_id ? ' (global)' : ''}
                       </option>
                     ))}
                   </select>
