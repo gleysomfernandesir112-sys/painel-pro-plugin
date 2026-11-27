@@ -44,7 +44,21 @@ const limitOf = (x: any): number => Number(x.connections_max || x.max_connection
 
 const fmt = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const monthLabel = () => new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+/**
+ * Ciclo de cobrança do Revendedor-Fonte: do dia 10 ao dia 9 do mês seguinte (horário de Brasília),
+ * igual ao servidor (line_monthly_usage.month_key). Ex.: em 27/11 o ciclo é 10/11 – 09/12.
+ */
+const cycleRange = (): { start: Date; end: Date } => {
+  const br = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
+  const y = br.getFullYear();
+  const m = br.getMonth() - (br.getDate() >= 10 ? 0 : 1);
+  return { start: new Date(y, m, 10), end: new Date(y, m + 1, 9) };
+};
+const ddmm = (d: Date) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const monthLabel = () => {
+  const { start, end } = cycleRange();
+  return `ciclo ${ddmm(start)} a ${ddmm(end)}`;
+};
 
 const toCents = (v: string) => Math.max(0, Math.round((Number(String(v).replace(',', '.')) || 0) * 100));
 
@@ -295,7 +309,7 @@ export const SourceResellersPage: React.FC = () => {
     const text = [
       `*Fatura Revendedor-Fonte - ${monthLabel()}*`,
       `Fonte: ${x.name || x.username} (${x.username})`,
-      `Pico de conexões no mês: ${peak}`,
+      `Pico de conexões no ciclo: ${peak}`,
       `Valor por conexão: ${fmt(price)}`,
       `*Total: ${fmt(peak * price)}*`,
       exp ? `Vencimento: ${new Date(exp).toLocaleDateString('pt-BR')}` : null,
@@ -350,7 +364,7 @@ export const SourceResellersPage: React.FC = () => {
           { label: 'Fontes', value: String(stats.total), sub: `${stats.active} ativas` },
           { label: 'Precisam de atenção', value: String(stats.attention), sub: 'vencendo, vencidas ou bloqueadas' },
           { label: 'Conexões agora', value: String(stats.liveNow), sub: 'somando todas as fontes' },
-          { label: `Previsão ${monthLabel()}`, value: fmt(stats.forecast), sub: 'pico do mês × valor (ativas)' },
+          { label: 'Previsão do ciclo', value: fmt(stats.forecast), sub: `${monthLabel()} · pico × valor (ativas)` },
         ].map((c) => (
           <div key={c.label} className="bg-raised border border-line rounded-[10px] p-3.5">
             <div className="text-[11px] uppercase tracking-wider text-fg-subtle">{c.label}</div>
@@ -403,8 +417,8 @@ export const SourceResellersPage: React.FC = () => {
               <th className="px-4 py-3">Fonte</th>
               <th className="px-4 py-3">Servidor / Bouquet</th>
               <th className="px-4 py-3">Uso agora</th>
-              <th className="px-4 py-3">Pico do mês</th>
-              <th className="px-4 py-3">Fatura do mês</th>
+              <th className="px-4 py-3">Pico do ciclo</th>
+              <th className="px-4 py-3">Fatura do ciclo</th>
               <th className="px-4 py-3">Vencimento</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Ações</th>

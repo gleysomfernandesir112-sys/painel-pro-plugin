@@ -17,6 +17,7 @@ import { ResellersAdd } from './pages/resellers/ResellersAdd';
 import { SourceResellersPage } from './pages/resellers/SourceResellersPage';
 import { CreditTransactions } from './pages/resellers/CreditTransactions';
 import { MonthlyBillingPage } from './pages/billing/MonthlyBillingPage';
+import { PaymentsSettingsPage } from './pages/billing/PaymentsSettingsPage';
 import { WhatsAppBotPage } from './pages/automation/WhatsAppBotPage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
 import { BrandSettings } from './pages/settings/BrandSettings';
@@ -66,6 +67,7 @@ export const App: React.FC = () => {
                 <Route path="resellers/add" element={<ResellersAdd />} />
                 <Route path="resellers/credit-transactions" element={<CreditTransactions />} />
                 <Route path="billing/monthly" element={<MonthlyBillingPage />} />
+                <Route path="payments" element={<PaymentsSettingsPage />} />
 
                 {/* Suite & Master Settings */}
                 <Route path="automation/whatsapp" element={<WhatsAppBotPage />} />

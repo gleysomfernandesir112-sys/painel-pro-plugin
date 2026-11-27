@@ -50,26 +50,16 @@ export const AccountSettings: React.FC = () => {
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   // Estados de PIX e templates
-  const myUserKey = (profile?.username || '').toLowerCase();
-  const [pixKey, setPixKey] = useState(() => localStorage.getItem(`sigma_pix_key_${myUserKey}`) || '');
-  const [pixName, setPixName] = useState(() => localStorage.getItem(`sigma_pix_name_${myUserKey}`) || '');
   const [resellerTemplate, setResellerTemplate] = useState(() => {
     return localStorage.getItem('sigma_reseller_template') ||
       `Olá revenda,\n\n*AVISO DE RECARGA DE CRÉDITOS*\n\nSeu login: *${profile.username}*\nSaldo atual: *${profile.credits} créditos*\n\nEvite o bloqueio dos seus clientes mantendo seu saldo em dia.`;
   });
-  const [savingPix, setSavingPix] = useState(false);
-  const [pixSuccess, setPixSuccess] = useState(false);
+  const [templateSaved, setTemplateSaved] = useState(false);
 
   // Feedback de link copiado
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Área do Cliente (plugin client-area): marca, PIX, planos e apps
-  const [caBrand, setCaBrand] = useState('');
-  const [caCity, setCaCity] = useState('SAO PAULO');
-  const [caMp, setCaMp] = useState('');
-  const [caP30, setCaP30] = useState('30.00');
-  const [caP90, setCaP90] = useState('80.00');
-  const [caCopied, setCaCopied] = useState(false);
   const [caApps, setCaApps] = useState<any[]>([]);
   const [appName, setAppName] = useState('');
   const [appPlat, setAppPlat] = useState('Android / TV Box');
@@ -78,7 +68,6 @@ export const AccountSettings: React.FC = () => {
   const [appDesc, setAppDesc] = useState('');
   const [appBusy, setAppBusy] = useState(false);
 
-  const clientAreaLink = `${window.location.origin}/p/client-area`;
 
   const addCaApp = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -141,17 +130,7 @@ export const AccountSettings: React.FC = () => {
       if (isMounted && Array.isArray(apps)) setCaApps(apps);
     }).catch(() => {});
     ssmediaService.request<any>('/api/v1/p/client-area/my-config').then((c) => {
-      if (!isMounted || !c) return;
-      if (c.pix_key) setPixKey(c.pix_key);
-      if (c.pix_name) setPixName(c.pix_name);
-      if (c.pix_city) setCaCity(c.pix_city);
-      if (c.brand_name) setCaBrand(c.brand_name);
-      if (c.mp_access_token) setCaMp(c.mp_access_token);
-      if (c.whatsapp && !whatsapp) setWhatsapp(c.whatsapp);
-      if (Array.isArray(c.plans)) {
-        if (c.plans[0]?.price_cents != null) setCaP30((Number(c.plans[0].price_cents) / 100).toFixed(2));
-        if (c.plans[1]?.price_cents != null) setCaP90((Number(c.plans[1].price_cents) / 100).toFixed(2));
-      }
+      if (isMounted && c?.whatsapp && !whatsapp) setWhatsapp(c.whatsapp);
     }).catch(() => {});
     return () => { isMounted = false; };
   }, []);
@@ -253,39 +232,12 @@ export const AccountSettings: React.FC = () => {
     }
   };
 
-  // Salvar preferências de PIX e modelos
-  const handleSavePix = async (e: React.FormEvent) => {
+  // Salvar modelo de notificação (fica no navegador)
+  const handleSaveTemplate = (e: React.FormEvent) => {
     e.preventDefault();
-    setSavingPix(true);
     localStorage.setItem('sigma_reseller_template', resellerTemplate);
-    if (myUserKey) {
-      localStorage.setItem(`sigma_pix_key_${myUserKey}`, pixKey.trim());
-      localStorage.setItem(`sigma_pix_name_${myUserKey}`, pixName.trim());
-    }
-    const planCents = (v: string, fallback: number) =>
-      Math.max(100, Math.round((Number(String(v).replace(',', '.')) || fallback) * 100));
-    try {
-      await ssmediaService.request('/api/v1/p/client-area/my-config', {
-        method: 'POST',
-        body: JSON.stringify({
-          brand_name: caBrand.trim() || name.trim(),
-          whatsapp: normalizePhoneNumber(whatsapp),
-          pix_key: pixKey.trim(),
-          pix_name: pixName.trim(),
-          pix_city: caCity.trim() || 'SAO PAULO',
-          mp_access_token: caMp.trim(),
-          plans: [
-            { label: '1 Mês (30 dias)', days: 30, price_cents: planCents(caP30, 30) },
-            { label: '3 Meses (90 dias)', days: 90, price_cents: planCents(caP90, 80) },
-          ],
-        }),
-      });
-    } catch {
-      // plugin client-area ausente: mantém só o salvamento local
-    }
-    setSavingPix(false);
-    setPixSuccess(true);
-    setTimeout(() => setPixSuccess(false), 3000);
+    setTemplateSaved(true);
+    setTimeout(() => setTemplateSaved(false), 3000);
   };
 
   const isMaster = isPanelMaster(profile.username, profile);
@@ -578,110 +530,49 @@ export const AccountSettings: React.FC = () => {
 
         {/* COLUNA 2: TEMPLATES WHATSAPP, PIX & ATALHOS DE SEGURANÇA */}
         <div className="space-y-4">
-          {/* Card: Configuração de PIX e Modelos */}
-          <div className="bg-raised border border-line rounded-[10px] p-5 space-y-4">
-            <div className="flex items-center gap-2 border-b border-line pb-3">
-              <DollarSign className="w-4 h-4 text-fg-subtle" />
-              <h2 className="text-sm font-semibold text-fg">Recebimento PIX & Cobrança</h2>
+          {/* Card: atalho para a tela de PIX & Mercado Pago */}
+          <Link
+            to="/payments"
+            className="block bg-raised border border-line rounded-[10px] p-5 hover:bg-hover transition-colors"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-fg-subtle" />
+                  PIX & Mercado Pago
+                </h2>
+                <p className="text-[11px] text-fg-muted mt-1 leading-relaxed">
+                  Chave PIX, Access Token, planos da Área do Cliente e histórico de pagamentos agora ficam numa tela própria.
+                </p>
+              </div>
+              <span className="text-xs font-semibold text-fg shrink-0">Abrir →</span>
             </div>
+          </Link>
 
-            {pixSuccess && (
-              <div className="p-3 bg-ok/15 border border-ok/30 rounded-lg text-xs text-ok flex items-center gap-2 animate-fade-in">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Preferências de PIX salvas!</span>
+          {/* Card: Modelo de notificação WhatsApp */}
+          <div className="bg-raised border border-line rounded-[10px] p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-fg">Modelo de Notificação WhatsApp</h2>
+            <form onSubmit={handleSaveTemplate} className="space-y-3">
+              <textarea
+                rows={4}
+                value={resellerTemplate}
+                onChange={(e) => setResellerTemplate(e.target.value)}
+                className="w-full bg-canvas border border-line rounded-lg p-3 text-[11px] text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono leading-relaxed resize-none"
+              />
+              <div className="flex items-center gap-3">
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-brand-hover flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  Salvar modelo
+                </button>
+                {templateSaved && (
+                  <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-ok" /> Salvo
+                  </span>
+                )}
               </div>
-            )}
-
-            <form onSubmit={handleSavePix} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-medium text-fg-muted mb-1">
-                  Chave PIX para Faturas
-                </label>
-                <input
-                  type="text"
-                  value={pixKey}
-                  onChange={(e) => setPixKey(e.target.value)}
-                  placeholder="Ex: CPF, CNPJ, E-mail ou Telefone"
-                  className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-fg-muted mb-1">
-                  Nome do Titular da Conta PIX
-                </label>
-                <input
-                  type="text"
-                  value={pixName}
-                  onChange={(e) => setPixName(e.target.value)}
-                  placeholder="Ex: João da Silva"
-                  className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg placeholder-fg-subtle focus:outline-none focus:border-brand"
-                />
-              </div>
-
-              <div className="pt-2 space-y-3.5">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs font-medium text-fg-muted mb-1">Nome da Marca (Área Cliente)</label>
-                    <input type="text" value={caBrand} onChange={(e) => setCaBrand(e.target.value)} placeholder="Ex: Minha TV" className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-fg-muted mb-1">Cidade PIX</label>
-                    <input type="text" value={caCity} onChange={(e) => setCaCity(e.target.value)} placeholder="SAO PAULO" className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs font-medium text-fg-muted mb-1">Plano 30 dias (R$)</label>
-                    <input type="number" step="0.01" min="1" value={caP30} onChange={(e) => setCaP30(e.target.value)} className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg font-mono" />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-fg-muted mb-1">Plano 90 dias (R$)</label>
-                    <input type="number" step="0.01" min="1" value={caP90} onChange={(e) => setCaP90(e.target.value)} className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg font-mono" />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-fg-muted mb-1">Access Token Mercado Pago (Opcional — PIX automático)</label>
-                  <input type="password" value={caMp} onChange={(e) => setCaMp(e.target.value)} placeholder="APP_USR-... (deixe vazio para PIX manual)" className="w-full bg-canvas border border-line rounded-lg px-3 py-2 text-xs text-fg font-mono" />
-                </div>
-                <div className="p-3 rounded-lg bg-canvas border border-line flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-fg">Link Único da Área do Cliente</div>
-                    <div className="text-[11px] tabular-nums text-fg-subtle truncate">{clientAreaLink}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(clientAreaLink);
-                      setCaCopied(true);
-                      setTimeout(() => setCaCopied(false), 2500);
-                    }}
-                    className="px-3 py-1.5 rounded-lg border border-line hover:bg-hover text-xs font-semibold text-fg shrink-0 cursor-pointer"
-                  >
-                    {caCopied ? 'Copiado!' : 'Copiar Link'}
-                  </button>
-                </div>
-                <div>
-                <label className="block text-xs font-medium text-fg-muted mb-1">
-                  Modelo de Notificação WhatsApp
-                </label>
-                <textarea
-                  rows={4}
-                  value={resellerTemplate}
-                  onChange={(e) => setResellerTemplate(e.target.value)}
-                  className="w-full bg-canvas border border-line rounded-lg p-3 text-[11px] text-fg placeholder-fg-subtle focus:outline-none focus:border-brand font-mono leading-relaxed resize-none"
-                />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingPix}
-                className="w-full py-2.5 rounded-lg text-xs font-semibold text-white bg-brand hover:bg-brand-hover transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>Salvar Dados de Cobrança</span>
-              </button>
             </form>
           </div>
 

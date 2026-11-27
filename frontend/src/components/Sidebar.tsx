@@ -15,6 +15,7 @@ import {
   UserCheck,
   Play,
   ArrowRightLeft,
+  Wallet,
 } from 'lucide-react';
 import { useSigmaStore } from '../store/SigmaStore';
 import { useBrandConfig } from '../config/appConfig';
@@ -255,6 +256,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
               <SubItem to="/resellers/credit-transactions" label="Extrato de créditos" />
             </Group>
 
+            <NavItem to="/payments" icon={Wallet} label="PIX & Mercado Pago" />
             <NavItem to="/notices" icon={BookOpen} label="Regras & Avisos" />
             <NavItem to="/support-tickets" icon={HelpCircle} label="Tickets de Suporte" />
           </div>
