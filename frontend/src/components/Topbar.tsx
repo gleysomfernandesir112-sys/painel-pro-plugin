@@ -21,8 +21,8 @@ export const Topbar: React.FC<TopbarProps> = ({ onToggleMobileMenu }) => {
     }
   };
 
-  const isUnlimited = profile?.unlimited_credits || profile?.creditos_ilimitados || profile?.credits === 'ilimitado' || profile?.role === 'admin' || profile?.username === 'Andre2056';
-  const username = profile?.username || 'Andre2056';
+  const isUnlimited = profile?.unlimited_credits || profile?.creditos_ilimitados || profile?.credits === 'ilimitado' || profile?.role === 'admin';
+  const username = profile?.username || '';
   const initials = username.substring(0, 2).toUpperCase();
 
   const iconBtn = 'inline-flex items-center justify-center w-8 h-8 rounded-md text-fg-subtle hover:text-fg hover:bg-tint/[0.06] transition-colors cursor-pointer disabled:opacity-50';

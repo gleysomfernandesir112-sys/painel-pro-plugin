@@ -417,8 +417,8 @@ export const apiService = {
     return {
       success: true,
       account: {
-        username: me?.username || me?.email || 'Andre2056',
-        name: meta.name || me?.display_name || me?.username || 'Andre2056',
+        username: me?.username || me?.email || '',
+        name: meta.name || me?.display_name || me?.username || '',
         email: meta.email || me?.email || '',
         whatsapp: meta.whatsapp || '',
         pix_key: meta.pix_key || '',

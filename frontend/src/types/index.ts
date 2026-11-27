@@ -133,6 +133,12 @@ export interface LiveConnection {
   player?: string;
   duration?: string;
   server?: string;
+  line_id?: string;
+  channel_name?: string;
+  started_at?: string;
+  last_heartbeat_at?: string;
+  protocol?: string;
+  bytes_sent?: number;
 }
 
 export interface Notice {

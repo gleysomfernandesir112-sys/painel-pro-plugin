@@ -135,34 +135,6 @@ export const GlobalBillingSettingsModal: React.FC<GlobalBillingSettingsModalProp
             </div>
           </div>
 
-          {/* Tabela Progressiva Oficial TV FAST PRO (1 Crédito por Cliente) */}
-          <div className="p-3.5 bg-panel border border-brand/30 rounded-xl space-y-2.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-fg flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5 text-ok" />
-                <span>Tabela Progressiva Oficial • TV FAST PRO (1 Crédito por Cliente)</span>
-              </label>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-ok/15 text-ok">Pacotes IPTV Inclusos</span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="p-2 rounded-lg bg-raised border border-line">
-                <div className="text-[10px] font-semibold text-fg-muted uppercase">1 a 10 Créditos</div>
-                <div className="text-sm font-semibold font-mono text-fg mt-0.5">R$ 15,00 <span className="text-[10px] font-normal text-fg-muted">/cr</span></div>
-              </div>
-              <div className="p-2 rounded-lg bg-raised border border-brand/30">
-                <div className="text-[10px] font-semibold text-brand uppercase">11 a 20 Créditos</div>
-                <div className="text-sm font-semibold tabular-nums text-brand mt-0.5">R$ 13,00 <span className="text-[10px] font-normal text-fg-muted">/cr</span></div>
-              </div>
-              <div className="p-2 rounded-lg bg-raised border border-ok/30">
-                <div className="text-[10px] font-semibold text-ok uppercase">21 a 50+ Créditos</div>
-                <div className="text-sm font-semibold tabular-nums text-ok mt-0.5">R$ 12,00 <span className="text-[10px] font-normal text-fg-muted">/cr</span></div>
-              </div>
-            </div>
-            <p className="text-[11px] text-fg-muted">
-              Todos os <strong>bouquets e servidores do painel</strong> já estão embutidos no valor de <strong>1 crédito por cliente</strong> (R$ 0,00 adicional por app).
-            </p>
-          </div>
-
           {/* Dia de Vencimento Padrão */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-fg flex items-center gap-1.5">

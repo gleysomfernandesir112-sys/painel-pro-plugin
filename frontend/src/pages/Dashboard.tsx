@@ -54,7 +54,7 @@ export const Dashboard: React.FC = () => {
   const directResellers = filteredResellers.filter(r => isDirectReseller(r, profile));
   const resellerInvoicesRevenue = directResellers.reduce((acc, r) => acc + (calculateResellerInvoice ? calculateResellerInvoice(r.username).total_amount : 0), 0);
 
-  const isUnlimited = profile?.unlimited_credits || profile?.creditos_ilimitados || profile?.credits === 'ilimitado' || profile?.role === 'admin' || profile?.username === 'Andre2056';
+  const isUnlimited = profile?.unlimited_credits || profile?.creditos_ilimitados || profile?.credits === 'ilimitado' || profile?.role === 'admin';
 
   return (
     <div className="space-y-4 text-fg-muted text-xs font-sans select-none">

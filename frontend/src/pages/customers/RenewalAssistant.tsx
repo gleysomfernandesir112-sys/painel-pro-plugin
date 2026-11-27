@@ -441,7 +441,7 @@ export const RenewalAssistant: React.FC = () => {
           <div className="mt-3 pt-2 border-t border-line text-[10px] text-fg-muted flex items-center justify-between">
             <span>Taxa de Renovação:</span>
             <strong className="text-fg font-mono">
-              {baseCustomers.length > 0 ? Math.round((categorized.renewedList.length / baseCustomers.length) * 100) : 100}%
+              {baseCustomers.length > 0 ? Math.round((categorized.renewedList.length / baseCustomers.length) * 100) : '—'}{baseCustomers.length > 0 ? '%' : ''}
             </strong>
           </div>
         </div>
@@ -463,53 +463,6 @@ export const RenewalAssistant: React.FC = () => {
           <div className="mt-3 pt-2 border-t border-line text-[10px] text-fg-muted flex items-center justify-between">
             <span>Base ativa calculada:</span>
             <strong className="text-fg">{baseCustomers.filter(c => c.status === 'ACTIVE').length} clientes</strong>
-          </div>
-        </div>
-      </div>
-
-            {/* Grid de Pacotes de Recarga Oficiais */}
-      <div className="bg-raised border border-line rounded-[10px] p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-line gap-1.5">
-          <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-            <Coins className="w-3.5 h-3.5 text-warn" /> Tabela de Recarga de Créditos (Revendedores)
-          </span>
-          <span className="text-[11px] text-fg-muted">DNS Exclusivo: <strong className="text-brand tabular-nums">dnspro.tv-fast.com</strong> (Mín. 2 cr / 70 dias)</span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
-          <div className="p-2.5 bg-canvas border border-line rounded-lg">
-            <span className="text-[10px] text-fg-muted block">3 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 33,00</span>
-            <span className="text-[9px] text-fg-subtle block">R$ 11,00/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-line rounded-lg">
-            <span className="text-[10px] text-fg-muted block">5 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 52,50</span>
-            <span className="text-[9px] text-fg-subtle block">R$ 10,50/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-brand/40 bg-brand/5 rounded-lg">
-            <span className="text-[10px] text-brand font-medium block">10 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 100,00</span>
-            <span className="text-[9px] text-brand/80 block">R$ 10,00/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-line rounded-lg">
-            <span className="text-[10px] text-fg-muted block">20 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 190,00</span>
-            <span className="text-[9px] text-fg-subtle block">R$ 9,50/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-line rounded-lg">
-            <span className="text-[10px] text-ok font-medium block">30 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 270,00</span>
-            <span className="text-[9px] text-fg-subtle block">R$ 9,00/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-ok/40 bg-ok/5 rounded-lg">
-            <span className="text-[10px] text-ok font-medium block">50 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 425,00</span>
-            <span className="text-[9px] text-ok/80 block">R$ 8,50/cr</span>
-          </div>
-          <div className="p-2.5 bg-canvas border border-brand/40 bg-brand/5 rounded-lg col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-brand font-medium block">100 Créditos</span>
-            <span className="font-semibold font-mono text-fg text-sm">R$ 800,00</span>
-            <span className="text-[9px] text-brand/80 block">R$ 8,00/cr</span>
           </div>
         </div>
       </div>

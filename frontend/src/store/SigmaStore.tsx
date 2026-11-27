@@ -70,6 +70,8 @@ interface SigmaStoreContextType {
   loginWithCredentials: (username: string, password: string, remember?: boolean) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
   refreshLiveData: () => Promise<void>;
+  refreshSessions: () => Promise<void>;
+  sessionsUpdatedAt: number | null;
   createCustomer: (payload: {
     customer_name: string;
     package_id?: string;
@@ -213,23 +215,23 @@ function mapLineToCustomer(
     whatsapp: (line as any).customer_phone || meta.whatsapp || '',
     phone: (line as any).customer_phone || (meta as any).phone || meta.whatsapp || '',
     status,
-    created_at: line.created_at || new Date().toISOString(),
+    created_at: line.created_at || '',
     expires_at: formattedExpiry,
     expiresAt: validUntil,
     expiration: formattedExpiry,
     exp_date: formattedExpiry,
     vencimento: formattedExpiry,
-    server: line.server_name || 'Padrão',
+    server: line.server_name || '',
     server_id: line.server_id,
     server_name: line.server_name,
     server_lock: (line as any).server_lock === true,
     balance_server_ids: Array.isArray((line as any).balance_server_ids) ? (line as any).balance_server_ids.map(String) : [],
     bouquet_id: (line as any).bouquet_id,
     bouquet_name: (line as any).bouquet_name,
-    package: line.package_name || 'Padrão',
+    package: line.package_name || '',
     package_id: line.package_id,
     package_name: line.package_name,
-    packageName: line.package_name || 'Padrão',
+    packageName: line.package_name || '',
     credit_cost: (line as any).package_credit_cost_cents != null ? Number((line as any).package_credit_cost_cents) / 100 : 1,
     package_default_duration_days: Number((line as any).package_default_duration_days || 30),
     package_max_concurrent_sessions: Number((line as any).package_max_concurrent_sessions || 1),
@@ -298,22 +300,22 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [liveError, setLiveError] = useState<string | null>(null);
   const [profile, setProfile] = useState<UserProfile>(() => {
 
-    const savedUser = typeof window !== 'undefined' ? (localStorage.getItem('sigma_session_user') || 'Andre2056') : 'Andre2056';
+    const savedUser = typeof window !== 'undefined' ? (localStorage.getItem('sigma_session_user') || '') : '';
     return {
       id: 'session',
       username: savedUser,
       name: savedUser,
-      email: savedUser,
-      role: 'admin',
+      email: '',
+      role: '',
       status: 'active',
       nivel: 0,
-      creditos: 999999,
-      creditos_ilimitados: true,
-      unlimited_credits: true,
-      credits: 'ilimitado',
-      is_master: true,
-      is_franchise_master: true,
-      permissions: ['wallets.adjust', 'resellers.create'],
+      creditos: 0,
+      credits: 0,
+      creditos_ilimitados: false,
+      unlimited_credits: false,
+      is_master: false,
+      is_franchise_master: false,
+      permissions: [],
     };
   });
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -350,6 +352,44 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [invoicePayments, setInvoicePayments] = useState<Record<string, { status: 'PENDING' | 'PAID'; paid_at?: string }>>(() =>
     readJson<Record<string, { status: 'PENDING' | 'PAID'; paid_at?: string }>>('sigma_invoice_payments', {})
   );
+
+  const [sessionsUpdatedAt, setSessionsUpdatedAt] = useState<number | null>(null);
+  const fetchSessions = useCallback(async () => {
+    const sessData = await ssmediaService.request<any>('/api/v1/sessions');
+    const items = Array.isArray(sessData) ? sessData : (Array.isArray(sessData?.items) ? sessData.items : []);
+    setLiveConnections(
+      items
+        .filter((s: any) => !s.status || s.status === 'active')
+        .map((s: any) => {
+          const title = s.stream_name || s.channel_name || s.title || '';
+          const ip = s.client_ip || s.ip || '';
+          const started = s.started_at || s.created_at || '';
+          return {
+            id: String(s.id || s.session_id || Math.random()),
+            line_id: s.line_id ? String(s.line_id) : undefined,
+            username: s.username || s.line_username || '',
+            channel_name: title,
+            stream_title: title,
+            type: s.content_type || s.item_type || 'live',
+            ip: ip === '—' ? '' : ip,
+            ip_address: ip === '—' ? '' : ip,
+            started_at: started,
+            connected_at: started,
+            last_heartbeat_at: s.last_heartbeat_at || '',
+            protocol: s.protocol || '',
+            bytes_sent: Number(s.bytes_sent || 0),
+            user_agent: s.user_agent || '',
+            country: s.country || '',
+          } as any;
+        })
+    );
+    setSessionsUpdatedAt(Date.now());
+  }, []);
+
+  const refreshSessions = useCallback(async () => {
+    if (!ssmediaService.hasToken()) return;
+    await fetchSessions();
+  }, [fetchSessions]);
 
   const loadAll = useCallback(async (meUser?: SSMediaUser) => {
     setIsLoadingLive(true);
@@ -423,18 +463,7 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         };
       });
       setResellers(mappedResellers);
-      ssmediaService.request<any>('/api/v1/sessions').then((sessData) => {
-        const items = Array.isArray(sessData) ? sessData : (Array.isArray(sessData?.items) ? sessData.items : []);
-        setLiveConnections(items.map((s: any) => ({
-          id: String(s.id || s.session_id || Math.random()),
-          username: s.username || s.line_username || 'cliente',
-          channel_name: s.stream_name || s.channel_name || s.title || 'Canal ao Vivo',
-          type: s.content_type || 'live',
-          ip: s.client_ip || s.ip || '—',
-          started_at: s.started_at || s.created_at || new Date().toISOString(),
-          user_agent: s.user_agent || 'IPTV Player',
-        })));
-      }).catch(() => {});
+      fetchSessions().catch(() => {});
       setIsAuthenticated(true);
     } catch (err: any) {
       const status = err?.status || 0;
@@ -448,7 +477,7 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     } finally {
       setIsLoadingLive(false);
     }
-  }, []);
+  }, [fetchSessions]);
 
   useEffect(() => {
     if (ssmediaService.hasToken()) {
@@ -669,7 +698,7 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             name: target.name || target.username,
             deletedAt: new Date().toISOString(),
             deleted_at: new Date().toLocaleString('pt-BR'),
-            server: target.server || 'Padrão',
+            server: target.server || '',
             connections: target.max_connections || 1,
             reason,
           },
@@ -777,7 +806,7 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const fetchHierarchy = useCallback(async (): Promise<HierarchyResponse | null> => {
-    const rootUser = profile?.username || 'Andre2056';
+    const rootUser = profile?.username || '';
     const directClients = customers.filter((c: any) => !c.owner_is_reseller);
     const activeDirect = directClients.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL');
     const sub_revendas = resellers.map((r: any) => {
@@ -841,9 +870,7 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [profile, customers, resellers]);
 
   const disconnectLiveConnection = async (id: string, _username: string) => {
-    try {
-      await ssmediaService.request(`/api/v1/sessions/${encodeURIComponent(id)}/terminate`, { method: 'POST' });
-    } catch {}
+    await ssmediaService.request(`/api/v1/sessions/${encodeURIComponent(id)}/terminate`, { method: 'POST' });
     setLiveConnections((prev) => prev.filter((c) => String(c.id) !== String(id)));
     return { success: true, message: 'Conexão encerrada com sucesso.' };
   };
@@ -1061,6 +1088,8 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         loginWithCredentials,
         logout,
         refreshLiveData,
+        refreshSessions,
+        sessionsUpdatedAt,
         createCustomer,
         createQuickTest,
         updateCustomer,

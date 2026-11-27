@@ -158,13 +158,14 @@ export function findEmptyTags(tpl: string, map: Record<string, string>): string[
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function fmtDateTime(v: any): string {
-  const d = v ? new Date(v) : new Date();
+  if (!v) return '';
+  const d = new Date(v);
   if (isNaN(d.getTime())) return String(v);
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 function fmtExpiry(v: any): string {
-  if (!v) return 'Em breve';
+  if (!v) return '';
   const d = new Date(v);
   if (isNaN(d.getTime())) {
     const s = String(v);
@@ -192,18 +193,19 @@ export function buildPlaceholderMap(customer: any, profile?: any): Record<string
   })();
   const u = c.username || '';
   const p = c.password || c.senha_usuario || c.secret_plain || '';
-  const price = Number(c.price ?? c.subscription_value ?? c.monthly_cost ?? 0);
+  const rawPrice = c.price ?? c.subscription_value ?? c.monthly_cost;
+  const price = rawPrice === undefined || rawPrice === null || rawPrice === '' ? NaN : Number(rawPrice);
   const notes = c.notes || c.notas || '';
   const full = (out: string) => `${serverUrl}/get.php?username=${u}&password=${p}&type=m3u_plus&output=${out}`;
   return {
     '{usuario}': u,
     '{senha}': p,
-    '{plano}': c.package_name || c.packageName || c.plano || c.package || 'PLANO COMPLETO (1 Tela)',
-    '{preco_plano}': `R$ ${price.toFixed(2).replace('.', ',')}`,
-    '{link_pagamento}': c.payment_link || c.checkout_url || (c.id ? `${serverUrl}/checkout/${c.id}` : `${serverUrl}/checkout`),
+    '{plano}': c.package_name || c.packageName || c.plano || c.package || '',
+    '{preco_plano}': Number.isFinite(price) ? `R$ ${price.toFixed(2).replace('.', ',')}` : '',
+    '{link_pagamento}': c.payment_link || c.checkout_url || '',
     '{criado_em}': fmtDateTime(c.created_at || c.criado_em),
     '{vencimento}': fmtExpiry(c.vencimento || c.expires_at || c.expiresAt || c.expiration || c.exp_date),
-    '{conexoes}': String(c.connections || c.max_connections || c.conexoes || 1),
+    '{conexoes}': String(c.connections || c.max_connections || c.conexoes || ''),
     '{servidor}': serverUrl,
     '{url_xciptv}': serverUrl,
     '{url_smarters}': serverUrl,
@@ -217,7 +219,7 @@ export function buildPlaceholderMap(customer: any, profile?: any): Record<string
     '{link_curto_hls}': `${serverUrl}/p/${u}/${p}/hls`,
     '{link_ssiptv}': `${serverUrl}/p/${u}/${p}/ssiptv`,
     '{link_cloudy}': full('hls'),
-    '{webplayer_url}': APP_CONFIG.webPlayerUrl || `${serverUrl}/webplayer`,
+    '{webplayer_url}': APP_CONFIG.webPlayerUrl || '',
     '{loja_app_url}': APP_CONFIG.appStoreUrl || '',
     '{apk_atmos_p}': APP_CONFIG.primaryApkUrl || '',
     '{apk_atmos_ibo}': APP_CONFIG.secondaryApkUrl || '',

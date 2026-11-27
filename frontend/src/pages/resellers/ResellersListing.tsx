@@ -33,7 +33,6 @@ import { ResellerPricingModal } from '../../components/modals/ResellerPricingMod
 import { ResellerInvoiceModal } from '../../components/modals/ResellerInvoiceModal';
 import { BulkResellerCreditsModal } from '../../components/modals/BulkResellerCreditsModal';
 import { HierarchyTree } from '../../components/hierarchy/HierarchyTree';
-import { fastCdnApi } from '../../services/fastcdn';
 import { ssmediaService } from '../../services/ssmedia';
 import { useBrandConfig, getThemeStyle } from '../../config/appConfig';
 
@@ -115,8 +114,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
   };
 
   // API Key Generator State
-  const [generatedKey, setGeneratedKey] = useState<{ reseller: string; key: string } | null>(null);
-  const [copied, setCopied] = useState(false);
   const [copiedLoginId, setCopiedLoginId] = useState<string | null>(null);
 
   const copyResellerLoginData = (r: any, e?: React.MouseEvent) => {
@@ -284,25 +281,7 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
     }
   };
 
-  const handleGenerateApiKey = async (reseller: Reseller) => {
-    try {
-      const res = await fastCdnApi.gerarChaveSubRevenda(reseller.username);
-      setGeneratedKey({
-        reseller: reseller.username,
-        key: res.chave_api || res.token || `fcdn_live_${Math.random().toString(36).substring(2, 15)}`
-      });
-      setActionMenuOpenId(null);
-    } catch (err: any) {
-      alert(err.message || 'Erro ao gerar chave de API para a sub-revenda.');
-    }
-  };
 
-  const copyKey = () => {
-    if (!generatedKey) return;
-    navigator.clipboard.writeText(generatedKey.key);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <div className="space-y-6 select-none" onClick={() => setActionMenuOpenId(null)}>
@@ -373,38 +352,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
         </div>
       </div>
 
-      {/* API Key Notification Banner */}
-      {generatedKey && (
-        <div className="p-4 bg-brand/10 border border-brand/30 rounded-2xl space-y-2 animate-fade-in">
-          <div className="flex items-center justify-between text-xs font-semibold text-brand">
-            <span className="flex items-center gap-2">
-              <Key className="w-4 h-4" />
-              <span>Chave de API gerada para {generatedKey.reseller}</span>
-            </span>
-            <button onClick={() => setGeneratedKey(null)} className="text-fg-muted hover:text-fg">
-              Fechar
-            </button>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              readOnly
-              value={generatedKey.key}
-              className="flex-1 bg-canvas border border-line rounded-xl px-3 py-1.5 text-xs text-fg font-mono"
-            />
-            <button
-              onClick={copyKey}
-              className="px-3 py-1.5 bg-brand text-white text-xs font-semibold rounded-xl flex items-center gap-1"
-            >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copiado!' : 'Copiar'}</span>
-            </button>
-          </div>
-          <p className="text-[11px] text-fg-muted">
-            Envie esta chave para seu parceiro configurar no WhatsAuto, WhatsApp Bot ou sistema de cobrança.
-          </p>
-        </div>
-      )}
 
       {/* View Content: Tree vs Cards vs Table */}
       {viewMode === 'tree' ? (
@@ -657,16 +604,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                 </Link>
                                 <button
                                   onClick={() => {
-                                    setApiKeysTarget(r);
-                                    setActionMenuOpenId(null);
-                                  }}
-                                  className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
-                                >
-                                  <Key className="w-3.5 h-3.5 text-ok" />
-                                  <span>Gerenciar Chaves API</span>
-                                </button>
-                                <button
-                                  onClick={() => {
                                     setCreditTarget(r);
                                     setActionMenuOpenId(null);
                                   }}
@@ -809,13 +746,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                           >
                             <Coins className="w-3 h-3" />
                             <span>Créditos</span>
-                          </button>
-                          <button
-                            onClick={() => setApiKeysTarget(r)}
-                            className="flex-1 py-1.5 rounded-lg bg-brand/15 text-brand hover:bg-brand hover:text-fg border border-brand/30 text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer"
-                          >
-                            <Key className="w-3 h-3" />
-                            <span>Chaves API</span>
                           </button>
                         </div>
                       </div>
@@ -986,14 +916,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                   <span>Créditos</span>
                                 </button>
 
-                                <button
-                                  onClick={() => setApiKeysTarget(r)}
-                                  className="px-2.5 py-1 rounded bg-brand/15 text-brand hover:bg-brand hover:text-fg border border-brand/30 text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer"
-                                  title="Chaves de API para Bots"
-                                >
-                                  <Key className="w-3 h-3" />
-                                  <span>Chaves API</span>
-                                </button>
 
                                 <button
                                   onClick={() => setDeleteTarget(r)}
@@ -1021,16 +943,6 @@ export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter 
                                         <span>Ver Clientes ({totalClients})</span>
                                       </Link>
 
-                                      <button
-                                        onClick={() => {
-                                          setApiKeysTarget(r);
-                                          setActionMenuOpenId(null);
-                                        }}
-                                        className="w-full px-3 py-2 text-xs text-fg-muted hover:text-fg hover:bg-hover flex items-center gap-2 cursor-pointer"
-                                      >
-                                        <Key className="w-3.5 h-3.5 text-brand" />
-                                        <span>Chaves de API Bots</span>
-                                      </button>
 
                                       <button
                                         onClick={() => {

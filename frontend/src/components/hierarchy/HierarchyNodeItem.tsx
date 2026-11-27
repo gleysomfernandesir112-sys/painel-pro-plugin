@@ -235,14 +235,6 @@ export const HierarchyNodeItem: React.FC<HierarchyNodeItemProps> = ({
                   <span className="hidden md:inline">Créditos</span>
                 </button>
 
-                <button
-                  onClick={() => onManageApiKeys(node)}
-                  className="px-2.5 py-1.5 rounded-xl bg-brand/15 hover:bg-brand text-brand hover:text-fg border border-brand/30 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer"
-                  title="Gerenciar Chaves de API para bots"
-                >
-                  <Key className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">Chaves API</span>
-                </button>
 
                 <button
                   onClick={() => onToggleBlock(node)}

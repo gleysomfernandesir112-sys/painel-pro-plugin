@@ -25,7 +25,6 @@ import { CustomDomainPage } from './pages/settings/CustomDomainPage';
 import { AccountSettings } from './pages/AccountSettings';
 import { AccountSecurity } from './pages/AccountSecurity';
 import { ActiveSessions } from './pages/ActiveSessions';
-import { SupportTickets } from './pages/SupportTickets';
 import { ClientModalTemplateEditor } from './pages/settings/ClientModalTemplateEditor';
 import { APP_CONFIG, applyBrandStyles } from './config/appConfig';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -71,7 +70,7 @@ export const App: React.FC = () => {
 
                 {/* Suite & Master Settings */}
                 <Route path="automation/whatsapp" element={<WhatsAppBotPage />} />
-                <Route path="support-tickets" element={<SupportTickets />} />
+                <Route path="support-tickets" element={<Navigate to="/dashboard" replace />} />
                 <Route path="integrations" element={<Navigate to="/dashboard" replace />} />
                 <Route path="notices" element={<AnnouncementsPage />} />
                 <Route path="settings/brand" element={<Navigate to="/dashboard" replace />} />

@@ -33,7 +33,7 @@ export const CustomersStatistics: React.FC = () => {
 
     const byPackage = new Map<string, number>();
     for (const c of customers) {
-      const key = c.package_name || c.package || 'Padrão';
+      const key = c.package_name || c.package || 'Sem plano';
       byPackage.set(key, (byPackage.get(key) || 0) + 1);
     }
 

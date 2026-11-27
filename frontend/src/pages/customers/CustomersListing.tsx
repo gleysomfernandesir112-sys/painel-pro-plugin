@@ -1626,7 +1626,7 @@ export const CustomersListing: React.FC = () => {
                           isDirectCustomer(c, profile) ? (
                             <span className="px-2 py-0.5 rounded bg-canvas text-fg text-[10px] font-semibold border border-line inline-flex items-center gap-1 tabular-nums" title="Cliente Direto">
                               <ShieldCheck className="w-3 h-3" style={{ color: APP_CONFIG.primaryColor }} />
-                              <span>{profile?.username || 'Andre2056'}</span>
+                              <span>{profile?.username || ''}</span>
                             </span>
                           ) : (
                             <button
@@ -1760,7 +1760,7 @@ export const CustomersListing: React.FC = () => {
                       <span className="text-fg-muted">Pacote:</span>
                       <span className="text-fg font-semibold flex items-center gap-1 text-[11px]">
                         <Tv className="w-3 h-3 text-brand shrink-0" />
-                        {c.package_name || c.package || 'Padrão'}
+                        {c.package_name || c.package || 'Sem plano'}
                       </span>
                     </div>
                     {c.whatsapp && (
@@ -2036,7 +2036,7 @@ export const CustomersListing: React.FC = () => {
                           <div className="flex flex-col gap-0.5">
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-fg">
                               <Tv className="w-3 h-3 text-brand shrink-0" />
-                              {c.package_name || c.package || 'Padrão'}
+                              {c.package_name || c.package || 'Sem plano'}
                             </span>
                             {(c.server_name || c.server) && (
                               <span className="text-[10px] text-fg-subtle tabular-nums">

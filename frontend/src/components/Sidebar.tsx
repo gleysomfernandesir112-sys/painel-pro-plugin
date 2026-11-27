@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
 
   const isMaster = isPanelMaster(profile?.username, profile);
   const isUnlimited = profile?.unlimited_credits || profile?.creditos_ilimitados || profile?.credits === 'ilimitado' || isMaster;
-  const username = profile?.username || 'Andre2056';
+  const username = profile?.username || '';
   const initial = username.charAt(0).toUpperCase();
   const canSeeSources = perms.includes('admins.view') || perms.includes('plugins.manage') || perms.includes('credits.adjust') || profile?.role === 'admin';
 
@@ -258,7 +258,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
 
             <NavItem to="/payments" icon={Wallet} label="PIX & Mercado Pago" />
             <NavItem to="/notices" icon={BookOpen} label="Regras & Avisos" />
-            <NavItem to="/support-tickets" icon={HelpCircle} label="Tickets de Suporte" />
           </div>
 
           {isMaster && (

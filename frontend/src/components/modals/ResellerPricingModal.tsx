@@ -260,7 +260,7 @@ export const ResellerPricingModal: React.FC<ResellerPricingModalProps> = ({
               </button>
             </div>
             <p className="text-[10px] text-fg-muted">
-              Clique em uma faixa acima ou defina um valor personalizado por cliente (mínimo oficial: R$ 12,00/crédito).
+              Clique em um atalho acima ou digite o valor por cliente.
             </p>
           </div>
 
