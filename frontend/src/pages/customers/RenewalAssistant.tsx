@@ -114,8 +114,11 @@ export const RenewalAssistant: React.FC = () => {
 
   // Auxiliar para custo em créditos de cada cliente
   const getCreditCost = (c: any): number => {
-    // REGRA OFICIAL FAST PRO: Renovação subsequente é sempre 0,5 créditos / mês
-    return 0.5;
+    // Custo do pacote proporcional às telas do cliente.
+    const cost = Number(c?.credit_cost ?? 1);
+    const screens = Math.max(1, Number(c?.max_connections || c?.connections_max || 1));
+    const pkgScreens = Math.max(1, Number(c?.package_max_concurrent_sessions || 1));
+    return Math.round(((cost * screens) / pkgScreens) * 100) / 100;
   };
 
   // Auxiliar para nome do App parceiro

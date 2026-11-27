@@ -41,7 +41,7 @@ export const BulkChangePackageModal: React.FC<BulkChangePackageModalProps> = ({
         setPackages(list);
       }
     }).catch(() => {});
-  }, []);
+  }, [storePackages, storeBouquets]);
 
   if (!isOpen || selectedCustomers.length === 0) return null;
 

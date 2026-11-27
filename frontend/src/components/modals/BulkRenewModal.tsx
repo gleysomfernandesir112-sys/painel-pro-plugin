@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Customer } from '../../types';
 import { useSigmaStore } from '../../store/SigmaStore';
-import { calculateRenewalCredits, RENEWAL_PLANS } from '../../utils/renewalPlans';
+import { RENEWAL_PLANS } from '../../utils/renewalPlans';
 import {
   CalendarPlus,
   X,
@@ -34,7 +34,7 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
   onClose,
   onComplete
 }) => {
-  const { profile, renewCustomer, refreshLiveData } = useSigmaStore();
+  const { profile, renewCustomer, refreshLiveData, packages } = useSigmaStore();
   const totalScreens = selectedCustomers.reduce((acc, c) => acc + ((c as any).connections_max || c.max_connections || 1), 0);
   const [months, setMonths] = useState(1);
   const [isExecuting, setIsExecuting] = useState(false);
@@ -62,8 +62,22 @@ export const BulkRenewModal: React.FC<BulkRenewModalProps> = ({
   const currentCredits = isUnlimited ? Infinity : Number(profile?.credits || 0);
 
   // Custo por cliente conforme tabela oficial de descontos (1m=1, 3m=2.7, 6m=5.5, 12m=10)
-  const costPerClient = calculateRenewalCredits(months);
-  const totalCost = Math.round(selectedCustomers.length * costPerClient * 10) / 10;
+  // Custo por cliente: pacote com a mesma duração (custo x telas / telas do pacote) ou o
+  // custo do pacote atual proporcional à duração.
+  const totalCost = Math.round(selectedCustomers.reduce((acc, cust: any) => {
+    const days = Math.max(1, Math.round(months * 30));
+    const screens = Math.max(1, Number(cust.connections_max || cust.max_connections || 1));
+    const match = ((packages || []) as any[]).find((p) => Number(p.default_duration_days) === days);
+    if (match) {
+      const pkgScreens = Math.max(1, Number(match.max_concurrent_sessions || 1));
+      return acc + (Number(match.credit_cost_cents ?? 100) / 100) * screens / pkgScreens;
+    }
+    const base = Number(cust.credit_cost ?? 1);
+    const baseDays = Math.max(1, Number(cust.package_default_duration_days || 30));
+    const pkgScreens = Math.max(1, Number(cust.package_max_concurrent_sessions || 1));
+    const periods = Math.max(1, Math.round(days / baseDays));
+    return acc + base * periods * screens / pkgScreens;
+  }, 0) * 100) / 100;
   const hasEnoughCredits = isUnlimited || currentCredits >= totalCost;
   const remainingCredits = isUnlimited
     ? '∞ Ilimitado'

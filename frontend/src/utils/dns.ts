@@ -20,29 +20,20 @@ export function getPluginSettings(): Record<string, any> {
  */
 export function getResolvedDnsDomain(): string {
   const settings = getPluginSettings();
-  const explicit = (
+  const dns = (
     settings.dns_server ||
     settings.default_dns ||
     settings.server_dns ||
+    APP_CONFIG.defaultDns ||
     ''
   ).trim();
 
-  if (explicit && !explicit.includes('fastcdn.fit')) {
-    return explicit.replace(/^https?:\/\//i, '').replace(/\/+.*$/, '');
+  if (dns) {
+    return dns.replace(/^https?:\/\//i, '').replace(/\/+.*$/, '');
   }
 
-  if (
-    typeof window !== 'undefined' &&
-    window.location?.hostname &&
-    !window.location.hostname.includes('localhost') &&
-    !window.location.hostname.includes('127.0.0.1')
-  ) {
+  if (typeof window !== 'undefined' && window.location?.hostname) {
     return window.location.hostname;
-  }
-
-  const fallback = (APP_CONFIG.defaultDns || '').trim();
-  if (fallback && !fallback.includes('fastcdn.fit')) {
-    return fallback.replace(/^https?:\/\//i, '').replace(/\/+.*$/, '');
   }
 
   return 'dnspro.tv-fast.com';
@@ -54,18 +45,19 @@ export function getResolvedDnsDomain(): string {
  */
 export function getResolvedDnsBaseUrl(): string {
   const settings = getPluginSettings();
-  const explicit = (
+  const dns = (
     settings.dns_server ||
     settings.default_dns ||
     settings.server_dns ||
+    APP_CONFIG.defaultDns ||
     ''
   ).trim();
 
-  if (explicit && !explicit.includes('fastcdn.fit')) {
-    if (explicit.startsWith('http://') || explicit.startsWith('https://')) {
-      return explicit.replace(/\/+$/, '');
+  if (dns) {
+    if (dns.startsWith('http://') || dns.startsWith('https://')) {
+      return dns.replace(/\/+$/, '');
     }
-    return `http://${explicit.replace(/\/+$/, '')}`;
+    return `http://${dns.replace(/\/+$/, '')}`;
   }
 
   if (
@@ -76,14 +68,6 @@ export function getResolvedDnsBaseUrl(): string {
     !window.location.hostname.includes('127.0.0.1')
   ) {
     return window.location.origin;
-  }
-
-  const fallback = (APP_CONFIG.defaultDns || '').trim();
-  if (fallback && !fallback.includes('fastcdn.fit')) {
-    if (fallback.startsWith('http://') || fallback.startsWith('https://')) {
-      return fallback.replace(/\/+$/, '');
-    }
-    return `http://${fallback.replace(/\/+$/, '')}`;
   }
 
   return 'http://dnspro.tv-fast.com';

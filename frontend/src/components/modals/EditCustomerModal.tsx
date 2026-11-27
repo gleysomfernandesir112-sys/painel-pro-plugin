@@ -20,8 +20,7 @@ import {
   RefreshCw,
   DollarSign,
   ArrowRightLeft,
-  Loader2,
-  Lock
+  Loader2
 } from 'lucide-react';
 
 interface EditCustomerModalProps {
@@ -35,7 +34,7 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
   isOpen,
   onClose
 }) => {
-  const { profile, updateCustomer, refreshLiveData, packages: storePackages, bouquets: storeBouquets, servers } = useSigmaStore();
+  const { profile, updateCustomer, refreshLiveData, packages: storePackages, bouquets: storeBouquets, servers: srvList = [] } = useSigmaStore();
   const isMaster = isPanelMaster(profile?.username, profile);
   const maxAllowedScreens = isMaster ? 9999 : 5;
 
@@ -52,6 +51,8 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
   const [selectedBouquet, setSelectedBouquet] = useState(APP_CONFIG.defaultBouquetId);
   const [notes, setNotes] = useState('');
   const [subscriptionValue, setSubscriptionValue] = useState<number>(0);
+  const [serverId, setServerId] = useState('');
+  const [adjustDays, setAdjustDays] = useState(0);
   const [serverLock, setServerLock] = useState(false);
   const [balanceServerIds, setBalanceServerIds] = useState<string[]>([]);
 
@@ -69,22 +70,29 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
       setPassword('');
       setWhatsapp(customer.whatsapp || '');
       setConnections(customer.connections_max || customer.max_connections || customer.connections_count || 1);
-      setSelectedBouquet(customer.package_id || customer.package || APP_CONFIG.defaultBouquetId);
+      setSelectedBouquet((customer as any).bouquet_id ? String((customer as any).bouquet_id) : '');
       setNotes(customer.notes || '');
       setSubscriptionValue(Number((customer as any).subscription_value) || 0);
-      setServerLock(Boolean(customer.server_lock));
-      setBalanceServerIds(customer.balance_server_ids || []);
+      setServerId(customer.server_id ? String(customer.server_id) : '');
+      setAdjustDays(0);
+      setServerLock(customer.server_lock === true);
+      setBalanceServerIds(Array.isArray(customer.balance_server_ids) ? customer.balance_server_ids.map(String) : []);
       setStatusMsg(null);
     }
   }, [customer]);
 
   useEffect(() => {
-    Promise.resolve((storePackages.length ? storePackages : storeBouquets).map(p => ({ id: String(p.id), nome: p.name, descricao: 'Bouquet SSMedia' }))).then((list: FastCdnLista[]) => {
+    // Bouquets do Servidor escolhido (ou globais); sem bouquets, cai para os pacotes.
+    Promise.resolve(
+      ((storeBouquets.length ? storeBouquets : storePackages) as any[])
+        .filter((b) => !serverId || !b.server_id || String(b.server_id) === String(serverId))
+        .map(p => ({ id: String(p.id), nome: p.name, descricao: 'Bouquet SSMedia' }))
+    ).then((list: FastCdnLista[]) => {
       if (Array.isArray(list) && list.length > 0) {
         setBouquets(list);
       }
     }).catch(() => {});
-  }, [storePackages, storeBouquets]);
+  }, [serverId, storeBouquets]);
 
   if (!isOpen || !customer) return null;
 
@@ -128,11 +136,16 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
     setStatusMsg(null);
 
     try {
+      const srvObj = (srvList as any[]).find((x) => String(x.id) === serverId);
       const updates: Partial<Customer> = {
         name: name.trim(),
         whatsapp: normalizePhoneNumber(whatsapp),
         connections_max: Math.min(maxAllowedScreens, Math.max(1, Number(connections) || 1)),
         max_connections: Math.min(maxAllowedScreens, Math.max(1, Number(connections) || 1)),
+        server_id: serverId || null,
+        server: srvObj?.name || customer.server,
+        server_name: srvObj?.name || customer.server_name,
+        bouquet_id: (storeBouquets as any[]).some((b) => String(b.id) === String(selectedBouquet)) ? String(selectedBouquet) : undefined,
         package_id: selectedBouquet,
         package_name: bouquets.find(b => b.id === selectedBouquet)?.nome || selectedBouquet,
         package: selectedBouquet,
@@ -140,17 +153,15 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
         subscription_value: subscriptionValue || 0
       } as any;
 
+      if (isMaster && Number(adjustDays) !== 0) (updates as any).adjust_days = Math.trunc(Number(adjustDays));
+      if (isMaster) {
+        const nextIds = balanceServerIds.filter((x) => x !== String(serverId || ''));
+        const origIds = Array.isArray(customer.balance_server_ids) ? customer.balance_server_ids.map(String) : [];
+        if (serverLock !== (customer.server_lock === true)) updates.server_lock = serverLock;
+        if ([...nextIds].sort().join() !== [...origIds].sort().join()) updates.balance_server_ids = nextIds;
+      }
       if (password && password.trim().length >= 3) {
         updates.password = password.trim();
-      }
-
-      if (isMaster) {
-        const origIds = [...(customer.balance_server_ids || [])].sort().join(',');
-        const nextIds = serverLock ? [] : balanceServerIds.filter((sid) => sid !== customer.server_id);
-        if (serverLock !== Boolean(customer.server_lock) || nextIds.slice().sort().join(',') !== origIds) {
-          updates.server_lock = serverLock;
-          updates.balance_server_ids = nextIds;
-        }
       }
 
       const res = await updateCustomer(customer.id, updates);
@@ -356,6 +367,102 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
             </div>
           </div>
 
+          {/* Servidor */}
+          {srvList.length > 0 && (
+            <div>
+              <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5">Servidor</label>
+              <select
+                value={serverId}
+                onChange={(ev) => {
+                  const nextSrv = ev.target.value;
+                  setServerId(nextSrv);
+                  const bqMatch = (storeBouquets as any[]).find((b) => String(b.server_id || '') === nextSrv);
+                  if (bqMatch) setSelectedBouquet(String(bqMatch.id));
+                }}
+                className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-[#243041] rounded-xl text-xs text-white focus:outline-none focus:border-[#3b82f6]"
+              >
+                {!serverId && <option value="">Selecionar servidor...</option>}
+                {srvList.map((sv: any) => (
+                  <option key={sv.id} value={String(sv.id)}>{sv.name}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Servidor fixo / "Trocar só para" (só admin) */}
+          {isMaster && srvList.length > 0 && (
+            <div className="p-3 rounded-xl border border-[#243041] bg-[#0b0d10] space-y-2">
+              <label className="flex items-center justify-between gap-3 cursor-pointer text-xs">
+                <span className="flex flex-col">
+                  <span className="font-semibold text-[#e8edf5]">Servidor fixo</span>
+                  <span className="text-[10px] text-[#6b7a90]">Nunca trocar este cliente de Servidor, mesmo lotado.</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={serverLock}
+                  onChange={(ev) => setServerLock(ev.target.checked)}
+                  className="w-4 h-4 accent-[#3b82f6] cursor-pointer"
+                />
+              </label>
+              {!serverLock && (
+                <div className="pt-2 border-t border-[#243041] space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#9aa8bc]">Trocar só para</div>
+                  <div className="text-[10px] text-[#6b7a90]">Nenhum marcado = qualquer Servidor compatível.</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(srvList as any[])
+                      .filter((sv) => String(sv.id) !== String(serverId || '') && !sv.merged_into_server_id)
+                      .map((sv) => {
+                        const on = balanceServerIds.includes(String(sv.id));
+                        return (
+                          <button
+                            key={sv.id}
+                            type="button"
+                            onClick={() => setBalanceServerIds((prev) => (on ? prev.filter((x) => x !== String(sv.id)) : [...prev, String(sv.id)]))}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] border transition-all ${on ? 'bg-[#3b82f6]/15 border-[#3b82f6] text-white' : 'bg-[#14181f] border-[#243041] text-[#9aa8bc] hover:text-white'}`}
+                          >
+                            {sv.name}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Ajustar validade (só admin) */}
+          {isMaster && (
+            <div className="p-3 rounded-xl border border-[#243041] bg-[#14181f]/60 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#9aa8bc]">Ajustar Validade (dias)</span>
+                <span className="text-[11px] text-[#6b7a90] font-mono">Atual: {(customer as any).vencimento || '-'}</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {([[-15, '-15d'], [-5, '-5d'], [-1, '-1d'], [1, '+1d'], [5, '+5d'], [15, '+15d'], [30, '+30d']] as [number, string][]).map(([dVal, dLbl]) => (
+                  <button
+                    key={dLbl}
+                    type="button"
+                    onClick={() => setAdjustDays((prev) => Number(prev || 0) + dVal)}
+                    className={`px-2 py-1 rounded-lg border text-[11px] font-mono cursor-pointer ${dVal < 0 ? 'border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'}`}
+                  >
+                    {dLbl}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  value={adjustDays}
+                  onChange={(ev) => setAdjustDays(parseInt(ev.target.value || '0', 10) || 0)}
+                  className="w-28 px-3 py-1.5 bg-[#0b0d10] border border-[#243041] rounded-lg text-xs text-white font-mono focus:outline-none focus:border-[#3b82f6]"
+                />
+                <span className="text-[11px] text-[#6b7a90]">
+                  {adjustDays === 0 ? 'Sem alteração (não altera créditos)' : adjustDays > 0 ? `+${adjustDays} dia(s) sem gastar créditos` : `${adjustDays} dia(s) sem devolver créditos`}
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Pacote / Bouquet */}
           <div>
             <label className="block text-xs font-semibold text-[#9aa8bc] mb-1.5 flex items-center gap-1">
@@ -420,58 +527,6 @@ export const EditCustomerModal: React.FC<EditCustomerModalProps> = ({
             />
             <p className="text-[10px] text-[#6b7a90] mt-1">Valor mensal que este cliente paga. Usado no cálculo de receita.</p>
           </div>
-
-          {/* Servidor fixo / balanceamento (só admin) */}
-          {isMaster && (
-            <div className="p-3.5 rounded-xl border border-[#243041] bg-[#0b0d10] space-y-2.5">
-              <label className="flex items-center justify-between gap-3 cursor-pointer">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                  <Lock className="w-3.5 h-3.5 text-[#9aa8bc]" />
-                  Servidor fixo
-                </span>
-                <input
-                  type="checkbox"
-                  checked={serverLock}
-                  onChange={(e) => setServerLock(e.target.checked)}
-                  className="w-4 h-4 accent-[#3b82f6] cursor-pointer"
-                />
-              </label>
-              <p className="text-[10px] text-[#6b7a90]">
-                {serverLock
-                  ? 'O balanceador nunca troca este cliente de Servidor, mesmo com ele lotado.'
-                  : 'Se o Servidor lotar, o SSMedia pode trocar o cliente para outro Servidor com vaga.'}
-              </p>
-              {!serverLock && servers.length > 1 && (
-                <div>
-                  <div className="text-[11px] font-semibold text-[#9aa8bc] mb-1">
-                    Trocar só para{' '}
-                    <span className="font-normal text-[#6b7a90]">
-                      {balanceServerIds.length === 0 ? '(nenhum marcado = qualquer Servidor)' : `(${balanceServerIds.length} marcado(s))`}
-                    </span>
-                  </div>
-                  <div className="max-h-28 overflow-y-auto space-y-1">
-                    {servers
-                      .filter((srv) => String(srv.id) !== String(customer.server_id))
-                      .map((srv) => (
-                        <label key={srv.id} className="flex items-center gap-2 text-xs text-[#c8d2e0] cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={balanceServerIds.includes(String(srv.id))}
-                            onChange={(e) =>
-                              setBalanceServerIds((prev) =>
-                                e.target.checked ? [...prev, String(srv.id)] : prev.filter((x) => x !== String(srv.id))
-                              )
-                            }
-                            className="w-3.5 h-3.5 accent-[#3b82f6] cursor-pointer"
-                          />
-                          {srv.name}
-                        </label>
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Feedback message */}
           {statusMsg && (

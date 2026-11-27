@@ -28,6 +28,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   const { profile, logout } = useSigmaStore();
+  const perms: string[] = (profile as any)?.permissions || [];
   const brand = useBrandConfig();
   const navigate = useNavigate();
   const location = useLocation();
@@ -350,8 +351,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                     }`
                   }
                 >
-                  <span>• Lista de Revendas</span>
+                  <span>• Revendas Pré-pagas</span>
                 </NavLink>
+
+                <NavLink
+                  to="/resellers/postpaid"
+                  onClick={handleLinkClick}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#8a929b] hover:bg-[#181c22] hover:text-white'
+                    }`
+                  }
+                >
+                  <span>• Revendas Pós-pagas</span>
+                </NavLink>
+
+                {(perms.includes('admins.view') || perms.includes('plugins.manage') || perms.includes('credits.adjust') || profile?.role === 'admin') && (
+                  <NavLink
+                    to="/resellers/source"
+                    onClick={handleLinkClick}
+                  className={({ isActive }) =>
+                      `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                        isActive ? 'bg-[#1e293b] text-white font-bold border border-[#334155]' : 'text-[#8a929b] hover:bg-[#181c22] hover:text-white'
+                      }`
+                    }
+                  >
+                    <span>• Revendedor-Fonte</span>
+                  </NavLink>
+                )}
 
                 <NavLink
                   to="/resellers/add"

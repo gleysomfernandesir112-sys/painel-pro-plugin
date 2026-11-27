@@ -55,7 +55,7 @@ export const QuickTestModal: React.FC<QuickTestModalProps> = ({ isOpen, onClose,
       const lineObj = (res.line as any)?.line || res.line;
       const username = lineObj.username || '';
       const password = (res.line as any)?.initial_secret || lineObj.secret_plain || lineObj.password || '';
-      const serverBase = getResolvedDnsBaseUrl();
+      const serverBase = String(lineObj.delivery_base_url || '').trim().replace(/\/+$/, '') || getResolvedDnsBaseUrl();
       const m3u = `${serverBase}/get.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&type=m3u_plus&output=ts`;
       setCreatedM3u(m3u);
       setCustomerName('');

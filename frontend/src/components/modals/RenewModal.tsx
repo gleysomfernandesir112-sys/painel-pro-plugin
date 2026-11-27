@@ -19,7 +19,24 @@ const PLANS = [
 ];
 
 export const RenewModal: React.FC<RenewModalProps> = ({ isOpen = true, onClose, customer }) => {
-  const { renewCustomer } = useSigmaStore();
+  const { renewCustomer, packages } = useSigmaStore();
+
+  // Créditos da renovação: pacote com a mesma duração (custo x telas / telas do pacote) ou,
+  // sem pacote equivalente, o custo do pacote atual proporcional à duração.
+  const calcRenewCredits = (days: number) => {
+    const c = customer as any;
+    const screens = Math.max(1, Number(c?.max_connections || c?.connections_max || 1));
+    const match = ((packages || []) as any[]).find((p) => Number(p.default_duration_days) === Number(days));
+    if (match) {
+      const pkgScreens = Math.max(1, Number(match.max_concurrent_sessions || 1));
+      return Math.round(((Number(match.credit_cost_cents ?? 100) / 100) * screens / pkgScreens) * 100) / 100;
+    }
+    const base = Number(c?.credit_cost ?? 1);
+    const baseDays = Math.max(1, Number(c?.package_default_duration_days || 30));
+    const pkgScreens = Math.max(1, Number(c?.package_max_concurrent_sessions || 1));
+    const periods = Math.max(1, Math.round(days / baseDays));
+    return Math.round((base * periods * screens / pkgScreens) * 100) / 100;
+  };
   const [selectedDays, setSelectedDays] = useState<number>(30);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +105,7 @@ export const RenewModal: React.FC<RenewModalProps> = ({ isOpen = true, onClose, 
                       : 'bg-[#161822] border-[#232634] text-[#9aa8bc] hover:border-[#334155]'
                   }`}
                 >
-                  <span className="text-xs font-semibold">{plan.label}</span>
+                  <span className="text-xs font-semibold">{plan.label} · {calcRenewCredits(plan.days)} crédito(s)</span>
                   {active && <CheckCircle2 className="w-4 h-4 text-[#009EF7]" />}
                 </button>
               );

@@ -205,6 +205,7 @@ function mapLineToCustomer(
 
   return {
     id: String(line.id),
+    delivery_base_url: serverBase,
     username: line.username,
     password: line.secret_plain || '',
     senha_usuario: line.secret_plain || '',
@@ -221,15 +222,23 @@ function mapLineToCustomer(
     server: line.server_name || 'Padrão',
     server_id: line.server_id,
     server_name: line.server_name,
-    server_lock: Boolean((line as any).server_lock),
+    server_lock: (line as any).server_lock === true,
     balance_server_ids: Array.isArray((line as any).balance_server_ids) ? (line as any).balance_server_ids.map(String) : [],
+    bouquet_id: (line as any).bouquet_id,
+    bouquet_name: (line as any).bouquet_name,
     package: line.package_name || 'Padrão',
     package_id: line.package_id,
     package_name: line.package_name,
     packageName: line.package_name || 'Padrão',
+    credit_cost: (line as any).package_credit_cost_cents != null ? Number((line as any).package_credit_cost_cents) / 100 : 1,
+    package_default_duration_days: Number((line as any).package_default_duration_days || 30),
+    package_max_concurrent_sessions: Number((line as any).package_max_concurrent_sessions || 1),
     max_connections: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
     connections: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
     connections_max: Number((line as any).max_concurrent_sessions ?? line.max_connections ?? (meta as any).max_connections ?? 1),
+    unit_price_cents: (line as any).unit_price_cents != null ? Number((line as any).unit_price_cents) : null,
+    is_source_billing: Boolean((line as any).is_source_billing || Number((line as any).max_concurrent_sessions ?? line.max_connections ?? 1) >= 50),
+    current_month_peak_connections: Number((line as any).current_month_peak_connections || 0),
     active_connections: Number((line as any).active_connections || 0),
     connections_count: Number((line as any).active_connections || 0),
     reseller_id: String((line as any).owner_user_id || 'self'),
@@ -250,6 +259,8 @@ function mapLineToCustomer(
   } as any;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function mapResellerItem(r: any): Reseller {
   const balanceCents = Number(r.balance_cents ?? r.wallet_balance_cents ?? 0);
   const creditsVal = Number((balanceCents / 100).toFixed(2));
@@ -264,6 +275,12 @@ function mapResellerItem(r: any): Reseller {
     creditos: creditsVal,
     creditos_ilimitados: Boolean(r.unlimited_credits),
     unlimited_credits: Boolean(r.unlimited_credits),
+    user_id: r.user_id ? String(r.user_id) : undefined,
+    billing_mode: r.billing_mode || 'prepaid',
+    postpaid_price_per_screen_cents: Number(r.postpaid_price_per_screen_cents || 0),
+    billing_screens_included: Number(r.billing_screens_included) === 2 ? 2 : 1,
+    active_billable_amount_cents: Number(r.active_billable_amount_cents || 0),
+    active_screens_count: Number(r.active_screens_count || 0),
     created_at: r.created_at || new Date().toISOString(),
     subresellers_count: Number(r.subresellers_count || 0),
     customers_count: Number(r.customers_count || r.lines_count || 0),
@@ -544,18 +561,23 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     if (updates.notes !== undefined) patchPayload.notes = updates.notes;
     if (updates.status !== undefined) patchPayload.status = updates.status;
     if (updates.max_connections !== undefined || (updates as any).connections_max !== undefined) {
-      patchPayload.max_connections = Number((updates as any).connections_max ?? updates.max_connections ?? 1);
+      patchPayload.max_concurrent_sessions = Number((updates as any).connections_max ?? updates.max_connections ?? 1);
     }
-    const newSecret = String(updates.password ?? '').trim();
-    if (newSecret) patchPayload.secret = newSecret;
+    if (updates.password !== undefined && String(updates.password).trim().length >= 3) {
+      patchPayload.secret = String(updates.password).trim();
+    }
+    if ((updates as any).server_id !== undefined) patchPayload.server_id = (updates as any).server_id || null;
     const bouquetId = (updates as any).bouquet_id;
-    if (bouquetId && bouquets.some((b) => String(b.id) === String(bouquetId))) {
-      patchPayload.bouquet_id = String(bouquetId);
+    if (bouquetId !== undefined && (!bouquetId || UUID_RE.test(String(bouquetId)))) {
+      patchPayload.bouquet_id = bouquetId || null;
     }
     if (updates.server_lock !== undefined) patchPayload.server_lock = Boolean(updates.server_lock);
     if (updates.balance_server_ids !== undefined) {
       patchPayload.balance_server_ids = patchPayload.server_lock ? [] : Array.from(new Set(updates.balance_server_ids));
     }
+    const adjustDays = Number((updates as any).adjust_days || 0);
+    if (adjustDays !== 0) patchPayload.adjust_days = adjustDays;
+    if ((updates as any).valid_until) patchPayload.valid_until = (updates as any).valid_until;
 
     if (Object.keys(patchPayload).length > 0) {
       try {
@@ -698,6 +720,9 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     display_name: string;
     password: string;
     initial_credits?: number;
+    billing_mode?: 'prepaid' | 'postpaid';
+    postpaid_price_per_screen_cents?: number;
+    billing_screens_included?: number;
   }) => {
     try {
       const data = await ssmediaService.createReseller({
@@ -705,7 +730,10 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         display_name: payload.display_name,
         password: payload.password,
         is_master: true,
-        initial_credits_cents: Math.round((Number(payload.initial_credits) || 0) * 100),
+        initial_credits_cents: payload.billing_mode === 'postpaid' ? 0 : Math.round((Number(payload.initial_credits) || 0) * 100),
+        billing_mode: payload.billing_mode || 'prepaid',
+        postpaid_price_per_screen_cents: Number(payload.postpaid_price_per_screen_cents || 0),
+        billing_screens_included: Number(payload.billing_screens_included) === 2 ? 2 : 1,
       });
       await refreshLiveData();
       return { success: true, message: 'Revendedor criado com sucesso!', data };
@@ -830,6 +858,8 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       display_name,
       password,
       initial_credits,
+      billing_mode: resPayload.billing_mode || 'prepaid',
+      postpaid_price_per_screen_cents: Number(resPayload.postpaid_price_per_screen_cents || 0),
     });
   };
 
@@ -913,8 +943,23 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const map = readJson<Record<string, number>>('sigma_customer_prices', {});
     map[username.toLowerCase()] = Number(price) || 0;
     localStorage.setItem('sigma_customer_prices', JSON.stringify(map));
+    const numVal = Number(price) || 0;
+    const unitCents = Math.max(0, Math.round(numVal * 100));
+    const targetLine = customers.find((c) => (c.username || '').toLowerCase() === username.toLowerCase());
+    if (targetLine?.id) {
+      ssmediaService
+        .request(`/api/v1/lines/${encodeURIComponent(targetLine.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ unit_price_cents: unitCents }),
+        })
+        .catch(() => {});
+    }
     setCustomers((prev) =>
-      prev.map((c) => (c.username.toLowerCase() === username.toLowerCase() ? { ...c, subscription_value: price, price } : c))
+      prev.map((c) =>
+        c.username.toLowerCase() === username.toLowerCase()
+          ? ({ ...c, subscription_value: numVal, price: numVal, unit_price_cents: unitCents } as any)
+          : c
+      )
     );
   };
 
@@ -929,14 +974,29 @@ export const SigmaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       price_per_extra_screen: globalBillingSettings.default_price_per_extra_screen || 3,
       due_day: globalBillingSettings.default_due_day || 10,
     };
-    const rClients = customers.filter((c: any) =>
-      (reseller && String(c.owner_user_id || '') === String(reseller.id)) ||
-      (c.dono || '').toLowerCase() === uKey
-    );
-    const activeClients = rClients.filter((c) => c.status === 'ACTIVE' || c.status === 'TRIAL');
+    const r = reseller as any;
+    const activeClients = customers
+      .filter((c: any) =>
+        (r && String(c.owner_user_id || '') === String(r.user_id || r.id)) ||
+        (c.dono || '').toLowerCase() === uKey
+      )
+      .filter((c: any) =>
+        (c.status === 'ACTIVE' || c.status === 'active') &&
+        (!c.valid_until || new Date(c.valid_until).getTime() > Date.now())
+      );
     const directClientsCount = activeClients.length;
-    const pricePerClient = Number(pricing.price_per_client || 6);
-    const subtotalClients = Number((directClientsCount * pricePerClient).toFixed(2));
+    const hasScreenPrice = Boolean(r && Number(r.postpaid_price_per_screen_cents || 0) > 0);
+    const screensIncluded = r && Number(r.billing_screens_included) === 2 ? 2 : 1;
+    const pricePerClient = hasScreenPrice ? Number(r.postpaid_price_per_screen_cents) / 100 : Number(pricing.price_per_client || 6);
+    const subtotalClients = hasScreenPrice
+      ? (r.active_billable_amount_cents > 0
+        ? Number((Number(r.active_billable_amount_cents) / 100).toFixed(2))
+        : Number(activeClients.reduce((acc: number, c: any) => {
+          const screens = Math.max(1, Number(c.connections_max || c.max_connections || 1));
+          const units = screensIncluded === 2 ? Math.ceil(screens / 2) : screens;
+          return acc + units * pricePerClient;
+        }, 0).toFixed(2)))
+      : Number((directClientsCount * pricePerClient).toFixed(2));
     const paymentKey = `${mKey}_${uKey}`;
     const payment = invoicePayments[paymentKey];
     return {

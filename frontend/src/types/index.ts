@@ -1,6 +1,7 @@
 export interface Customer {
   id: string;
   username: string;
+  delivery_base_url?: string;
   senha_usuario?: string;
   password?: string;
   name?: string;

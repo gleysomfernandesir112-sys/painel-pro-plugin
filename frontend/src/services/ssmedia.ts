@@ -64,7 +64,10 @@ export interface SSMediaWallet {
 
 export interface SSMediaSDK {
   token: () => string | null;
-  refreshToken?: () => Promise<string | null>;
+  /** Devolve o refresh token salvo (string), não renova. */
+  refreshToken?: () => string | null;
+  setToken?: (token: string) => void;
+  setRefreshToken?: (token: string) => void;
   login: (username: string, password: string) => Promise<any>;
   me: () => Promise<SSMediaUser>;
   logout: () => void;
@@ -89,32 +92,56 @@ export const ssmediaService = {
         localStorage.getItem('ssmedia.token') ||
         localStorage.getItem('ssmedia_jwt') ||
         localStorage.getItem('ssmedia.refresh_token') ||
-        localStorage.getItem('ssmedia_saved_creds')
+        localStorage.getItem('ssmedia_plugin_refresh')
       );
     } catch {
       return false;
     }
   },
 
+  /**
+   * Renova o access token com o refresh token do SDK (POST /api/v1/auth/refresh).
+   * Uma renovação por vez, compartilhada entre chamadas paralelas (window.__ppRf).
+   * Não usa senha salva: o painel não guarda senha no navegador.
+   */
   async tryRecoverSession(): Promise<boolean> {
+    let sdk: SSMediaSDK;
     try {
-      const sdk = getSDK();
-      if (typeof sdk.refreshToken === 'function') {
-        const tok = await sdk.refreshToken();
-        if (tok) return true;
-      }
-    } catch {}
-    try {
-      const savedRaw = localStorage.getItem('ssmedia_saved_creds');
-      if (savedRaw) {
-        const saved = JSON.parse(savedRaw);
-        if (saved?.u && saved?.p) {
-          await getSDK().login(saved.u, saved.p);
-          return true;
+      sdk = getSDK();
+    } catch {
+      return false;
+    }
+    if (typeof sdk.refreshToken !== 'function') return false;
+    const before = sdk.token();
+    const w = window as any;
+    if (!w.__ppRf) {
+      w.__ppRf = (async () => {
+        const rf = sdk.refreshToken!();
+        if (!rf) return false;
+        const rs = await fetch('/api/v1/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: rf }),
+        }).catch(() => null);
+        if (rs && rs.ok) {
+          const d = await rs.json().catch(() => ({}));
+          if (d && d.access_token) {
+            sdk.setToken?.(d.access_token);
+            if (d.refresh_token) sdk.setRefreshToken?.(d.refresh_token);
+            return true;
+          }
         }
-      }
-    } catch {}
-    return false;
+        // Outra aba pode ter girado o refresh token nesse meio tempo.
+        return sdk.refreshToken!() !== rf && !!sdk.token();
+      })()
+        .catch(() => false)
+        .finally(() => {
+          w.__ppRf = null;
+        });
+    }
+    if (await w.__ppRf) return true;
+    const after = sdk.token();
+    return !!after && after !== before;
   },
 
   async login(username: string, password: string): Promise<SSMediaUser> {
@@ -294,8 +321,11 @@ export const ssmediaService = {
 
   async updateLine(id: string, payload: Record<string, any>): Promise<any> {
     const body = { ...payload };
-    if (body.max_connections !== undefined && body.max_concurrent_sessions === undefined) {
-      body.max_concurrent_sessions = Number(body.max_connections);
+    if (body.max_connections !== undefined) {
+      if (body.max_concurrent_sessions === undefined) {
+        body.max_concurrent_sessions = Number(body.max_connections);
+      }
+      delete body.max_connections;
     }
     return await this.request(`/api/v1/lines/${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -363,6 +393,7 @@ export const ssmediaService = {
     password: string;
     is_master?: boolean;
     initial_credits_cents?: number;
+    [key: string]: any;
   }): Promise<any> {
     return await this.request('/api/v1/resellers', {
       method: 'POST',
@@ -370,6 +401,13 @@ export const ssmediaService = {
         is_master: true,
         ...payload,
       }),
+    });
+  },
+
+  async updateResellerBilling(id: string, payload: Record<string, any>): Promise<any> {
+    return await this.request(`/api/v1/resellers/${encodeURIComponent(id)}/billing`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     });
   },
 };

@@ -34,6 +34,9 @@ export const ResellersAdd: React.FC = () => {
   const [whatsapp, setWhatsapp] = useState('');
   const [creditos, setCreditos] = useState<number>(10);
   const [notas, setNotas] = useState('');
+  const [billingMode, setBillingMode] = useState<'prepaid' | 'postpaid'>('prepaid');
+  const [postpaidPrice, setPostpaidPrice] = useState('10.00');
+  const [postpaidScreens, setPostpaidScreens] = useState<1 | 2>(1);
 
   // States
   const [loading, setLoading] = useState(false);
@@ -94,7 +97,7 @@ export const ResellersAdd: React.FC = () => {
       setError('A quantidade de créditos não pode ser negativa.');
       return;
     }
-    if (!isUnlimited && creditos > userCreditsNum) {
+    if (billingMode !== 'postpaid' && !isUnlimited && creditos > userCreditsNum) {
       setError(`Saldo insuficiente para transferir ${creditos} créditos (você possui ${userCreditsNum} créditos).`);
       return;
     }
@@ -103,13 +106,17 @@ export const ResellersAdd: React.FC = () => {
 
     try {
       const cleanWhatsapp = normalizePhoneNumber(whatsapp);
+      const postpaidCents = Math.round((Number(String(postpaidPrice).replace(',', '.')) || 0) * 100);
       const res = await addReseller({
         username: cleanUser,
         password: cleanPass,
         name: nomeUsuario.trim() || cleanUser,
-        credits: creditos,
+        credits: billingMode === 'postpaid' ? 0 : creditos,
+        billing_mode: billingMode,
+        postpaid_price_per_screen_cents: postpaidCents,
+        billing_screens_included: postpaidScreens === 2 ? 2 : 1,
         whatsapp: cleanWhatsapp,
-        notes: notas.trim() || 'Revenda Exclusiva por Créditos'
+        notes: notas.trim() || (billingMode === 'postpaid' ? 'Revenda Pós-paga (Mensalista)' : 'Revenda Exclusiva por Créditos')
       });
 
       if (!res.success) {
@@ -143,7 +150,7 @@ export const ResellersAdd: React.FC = () => {
   };
 
   const copyInstructionsToClipboard = () => {
-    const text = `Olá, ${createdSuccess?.name || 'Parceiro'}! Seu acesso de revendedor foi criado com sucesso.\n\n🌐 *Painel PRO:* https://painel-pro.tv-fast.com\n👤 *Usuário:* ${createdSuccess?.username}\n🔑 *Senha:* ${createdSuccess?.password}\n🪙 *Saldo Inicial:* ${createdSuccess?.credits} créditos\n\n📌 *Regras de Consumo do Painel:*\n• Testes / Criação de cliente: 0 créditos (Gratuito)\n• Renovação com App Smart TV (IPTV): 1 crédito / mês\n• Renovação Somente IPTV: 0,5 crédito / mês\n• Limite de telas: 1 tela por cliente\n\nBoas vendas! Qualquer dúvida, estamos à disposição.`;
+    const text = `Olá, ${createdSuccess?.name || 'Parceiro'}! Seu acesso de revendedor foi criado com sucesso.\n\n🌐 *Painel PRO:* https://painel-pro.tv-fast.com\n👤 *Usuário:* ${createdSuccess?.username}\n🔑 *Senha:* ${createdSuccess?.password}\n🪙 *Saldo Inicial:* ${createdSuccess?.credits} créditos\n\n📌 *Regras de Consumo do Painel:*\n• Testes / Criação de cliente: 0 créditos (Gratuito)\n• Renovação com App Smart TV (IPTV): 1 crédito / mês\n• Renovação Somente IPTV: 1 crédito / mês (conforme pacote)\n• Limite de telas: 1 tela por cliente\n\nBoas vendas! Qualquer dúvida, estamos à disposição.`;
     navigator.clipboard?.writeText(text);
     setCopiedInstructions(true);
     setTimeout(() => setCopiedInstructions(false), 2500);
@@ -271,6 +278,52 @@ export const ResellersAdd: React.FC = () => {
               </div>
             </section>
 
+            {/* Modalidade de Cobrança */}
+            <section className="bg-[#14181f] border border-[#243041] rounded-[10px] p-4 sm:p-5">
+              <div className="text-[11px] font-semibold text-[#9aa8bc] tracking-wider uppercase mb-3.5 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-[6px] bg-[#1a1f29] border border-[#243041] grid place-items-center text-[11px] text-[#6b7a90] font-mono">
+                  ★
+                </span>
+                <span>Modalidade de Cobrança</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-medium text-[#9aa8bc]">Tipo de Revenda</label>
+                  <select
+                    value={billingMode}
+                    onChange={(ev) => setBillingMode(ev.target.value === 'postpaid' ? 'postpaid' : 'prepaid')}
+                    className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#e8edf5] outline-hidden focus:border-[#3b82f6]"
+                  >
+                    <option value="prepaid">Pré-pago (Créditos)</option>
+                    <option value="postpaid">Pós-pago (Mensalista por tela)</option>
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-medium text-[#9aa8bc]">Valor Cobrado (R$)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={postpaidPrice}
+                    onChange={(ev) => setPostpaidPrice(ev.target.value)}
+                    placeholder="10.00"
+                    className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#e8edf5] font-mono outline-hidden focus:border-[#3b82f6]"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-medium text-[#9aa8bc]">Regra por Telas</label>
+                  <select
+                    value={String(postpaidScreens)}
+                    onChange={(ev) => setPostpaidScreens(Number(ev.target.value) === 2 ? 2 : 1)}
+                    className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#e8edf5] outline-hidden focus:border-[#3b82f6]"
+                  >
+                    <option value="1">Valor por 1 tela</option>
+                    <option value="2">Valor por até 2 telas</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
             {/* 2. Identificação & Contato */}
             <section className="bg-[#14181f] border border-[#243041] rounded-[10px] p-4 sm:p-5">
               <div className="text-[11px] font-semibold text-[#9aa8bc] tracking-wider uppercase mb-3.5 flex items-center gap-2">
@@ -382,7 +435,7 @@ export const ResellersAdd: React.FC = () => {
                   </p>
                   <div className="pt-1 text-[11px] text-[#6b7a90] border-t border-[#243041]/60 flex flex-col sm:flex-row sm:gap-4 gap-1">
                     <span></span>
-                    <span>• Somente IPTV (M3U): <strong>0,5 crédito / mês</strong></span>
+                    <span>• Somente IPTV (M3U): <strong>1 crédito / mês (conforme pacote)</strong></span>
                   </div>
                 </div>
               </div>
@@ -526,7 +579,7 @@ export const ResellersAdd: React.FC = () => {
                   <div className="pt-1 border-t border-[#243041]/60 text-[11px] flex flex-col gap-1">
                     <span>• Testes de clientes: <strong>0 créditos</strong></span>
                     <span>• Renovação com App Smart TV: <strong>1 crédito/mês</strong></span>
-                    <span>• Renovação Somente IPTV: <strong>0,5 crédito/mês</strong></span>
+                    <span>• Renovação Somente IPTV: <strong>1 crédito/mês (conforme pacote)</strong></span>
                   </div>
                 </div>
               </div>

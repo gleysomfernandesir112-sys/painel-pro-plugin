@@ -14,6 +14,7 @@ import { CustomersMigration } from './pages/customers/CustomersMigration';
 import { CustomersDeleted } from './pages/customers/CustomersDeleted';
 import { ResellersListing } from './pages/resellers/ResellersListing';
 import { ResellersAdd } from './pages/resellers/ResellersAdd';
+import { SourceResellersPage } from './pages/resellers/SourceResellersPage';
 import { CreditTransactions } from './pages/resellers/CreditTransactions';
 import { MonthlyBillingPage } from './pages/billing/MonthlyBillingPage';
 import { WhatsAppBotPage } from './pages/automation/WhatsAppBotPage';
@@ -59,7 +60,9 @@ export const App: React.FC = () => {
                 <Route path="renewals" element={<RenewalAssistant />} />
 
                 {/* Resellers & Billing */}
-                <Route path="resellers" element={<ResellersListing />} />
+                <Route path="resellers" element={<ResellersListing billingFilter="prepaid" />} />
+                <Route path="resellers/postpaid" element={<ResellersListing billingFilter="postpaid" />} />
+                <Route path="resellers/source" element={<SourceResellersPage />} />
                 <Route path="resellers/add" element={<ResellersAdd />} />
                 <Route path="resellers/credit-transactions" element={<CreditTransactions />} />
                 <Route path="billing/monthly" element={<MonthlyBillingPage />} />

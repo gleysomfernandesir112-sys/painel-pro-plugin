@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ssmediaService } from '../../services/ssmedia';
 import { RefreshCw, X } from 'lucide-react';
 import { Customer } from '../../types';
 
@@ -23,16 +24,10 @@ export const CustomerDiagnosticModal: React.FC<CustomerDiagnosticModalProps> = (
     setLoading(true);
     setMessage(null);
     try {
-      const token = localStorage.getItem('sigma_session_token') || '';
-      const res = await fetch('/api/v1/customers/diagnose', {
+      const json: any = await ssmediaService.request('/api/v1/customers/diagnose', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify({ username: customer.username })
       });
-      const json = await res.json();
       if (json.success) {
         setData(json);
       } else {
@@ -60,16 +55,10 @@ export const CustomerDiagnosticModal: React.FC<CustomerDiagnosticModalProps> = (
     setActionLoading('resync');
     setMessage(null);
     try {
-      const token = localStorage.getItem('sigma_session_token') || '';
-      const res = await fetch('/api/v1/customers/resync-playlist', {
+      const json: any = await ssmediaService.request('/api/v1/customers/resync-playlist', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify({ username: customer.username })
       });
-      const json = await res.json();
       if (json.success) {
         setMessage('Lista sincronizada com sucesso');
         fetchDiagnosis();
@@ -87,16 +76,10 @@ export const CustomerDiagnosticModal: React.FC<CustomerDiagnosticModalProps> = (
     setActionLoading('disconnect');
     setMessage(null);
     try {
-      const token = localStorage.getItem('sigma_session_token') || '';
-      const res = await fetch('/api/v1/customers/kill-connection', {
+      const json: any = await ssmediaService.request('/api/v1/customers/kill-connection', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify({ username: customer.username })
       });
-      const json = await res.json();
       if (json.success) {
         setMessage('Conexao finalizada com sucesso');
         fetchDiagnosis();

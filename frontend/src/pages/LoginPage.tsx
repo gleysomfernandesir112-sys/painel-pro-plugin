@@ -57,12 +57,8 @@ export const LoginPage: React.FC = () => {
       return saved?.u || localStorage.getItem('sigma_session_user') || '';
     } catch { return ''; }
   });
-  const [password, setPassword] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('ssmedia_saved_creds') || 'null');
-      return saved?.p || '';
-    } catch { return ''; }
-  });
+  // A senha nunca é lembrada: o gerenciador de senhas do navegador cuida disso.
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +101,7 @@ export const LoginPage: React.FC = () => {
     if (result.success) {
       try {
         if (rememberMe) {
-          localStorage.setItem('ssmedia_saved_creds', JSON.stringify({ u: username.trim(), p: password }));
+          localStorage.setItem('ssmedia_saved_creds', JSON.stringify({ u: username.trim() }));
         } else {
           localStorage.removeItem('ssmedia_saved_creds');
         }

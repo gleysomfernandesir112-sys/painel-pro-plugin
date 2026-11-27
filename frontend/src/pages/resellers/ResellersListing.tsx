@@ -34,6 +34,7 @@ import { ResellerInvoiceModal } from '../../components/modals/ResellerInvoiceMod
 import { BulkResellerCreditsModal } from '../../components/modals/BulkResellerCreditsModal';
 import { HierarchyTree } from '../../components/hierarchy/HierarchyTree';
 import { fastCdnApi } from '../../services/fastcdn';
+import { ssmediaService } from '../../services/ssmedia';
 import { useBrandConfig, getThemeStyle } from '../../config/appConfig';
 
 export const isResellerUnlimited = (r: any): boolean => {
@@ -48,9 +49,11 @@ export const isResellerUnlimited = (r: any): boolean => {
   return false;
 };
 
-export const ResellersListing: React.FC = () => {
+export type ResellerBillingFilter = 'all' | 'prepaid' | 'postpaid';
+
+export const ResellersListing: React.FC<{ billingFilter?: ResellerBillingFilter }> = ({ billingFilter = 'all' }) => {
   const {
-    resellers,
+    resellers: rawResellers,
     customers,
     profile,
     hierarchyData,
@@ -61,6 +64,17 @@ export const ResellersListing: React.FC = () => {
     isLoadingLive,
     calculateResellerInvoice
   } = useSigmaStore();
+  const resellers = useMemo(
+    () =>
+      (rawResellers || []).filter((r: any) =>
+        billingFilter === 'postpaid'
+          ? r.billing_mode === 'postpaid'
+          : billingFilter === 'prepaid'
+            ? r.billing_mode !== 'postpaid'
+            : true,
+      ),
+    [rawResellers, billingFilter],
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [creditFilter, setCreditFilter] = useState<'ALL' | 'UNLIMITED' | 'WITH_CREDITS' | 'ZERO_CREDITS'>('ALL');
   const [creditTarget, setCreditTarget] = useState<any | null>(null);
@@ -126,6 +140,67 @@ export const ResellersListing: React.FC = () => {
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Valores / Modalidade (pré-pago x pós-pago) da revenda
+  const [billEdit, setBillEdit] = useState<any | null>(null);
+  const [billMode, setBillMode] = useState<'prepaid' | 'postpaid'>('prepaid');
+  const [billPrice, setBillPrice] = useState('10.00');
+  const [billScreens, setBillScreens] = useState<1 | 2>(1);
+  const [billSaving, setBillSaving] = useState(false);
+
+  const openBillEdit = (r: any) => {
+    setBillEdit(r);
+    setBillMode(r.billing_mode === 'postpaid' ? 'postpaid' : 'prepaid');
+    setBillPrice((Number(r.postpaid_price_per_screen_cents || 0) / 100).toFixed(2));
+    setBillScreens(Number(r.billing_screens_included) === 2 ? 2 : 1);
+  };
+
+  const copyInvoice = (r: any, ev?: React.MouseEvent) => {
+    if (ev) ev.stopPropagation();
+    const inv: any = calculateResellerInvoice(r.username || r.id);
+    const activeClients = Number(r.active_clients_count ?? inv.total_clients ?? 0);
+    const unit =
+      Number(r.postpaid_price_per_screen_cents || 0) > 0
+        ? Number(r.postpaid_price_per_screen_cents) / 100
+        : Number(inv.price_per_client || 0);
+    const total =
+      Number(r.active_billable_amount_cents || 0) > 0
+        ? Number(r.active_billable_amount_cents) / 100
+        : Number(inv.total_amount || 0);
+    const rule = Number(r.billing_screens_included) === 2 ? 'até 2 telas' : '1 tela';
+    const owner = String(profile?.username || '').toLowerCase();
+    const pixKey = localStorage.getItem(`sigma_pix_key_${owner}`) || '';
+    const pixName = localStorage.getItem(`sigma_pix_name_${owner}`) || '';
+    const text =
+      `*FATURA — ${r.name || r.username}*\n\n` +
+      `👥 *Clientes ativos:* ${activeClients}\n` +
+      `💰 *Valor:* R$ ${unit.toFixed(2).replace('.', ',')} (${rule})\n` +
+      `🧾 *TOTAL A PAGAR:* *R$ ${total.toFixed(2).replace('.', ',')}*` +
+      (pixKey ? `\n\n🔑 *Chave PIX:* ${pixKey}${pixName ? ` (${pixName})` : ''}` : '') +
+      `\n\nEnvie o comprovante após o pagamento!`;
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text);
+    showToast(`Fatura de ${r.name || r.username} copiada!`);
+  };
+
+  const saveBillEdit = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!billEdit) return;
+    setBillSaving(true);
+    try {
+      await ssmediaService.updateResellerBilling(billEdit.id, {
+        billing_mode: billMode,
+        postpaid_price_per_screen_cents: Math.round((Number(String(billPrice).replace(',', '.')) || 0) * 100),
+        billing_screens_included: billScreens === 2 ? 2 : 1,
+      });
+      setBillEdit(null);
+      await refreshLiveData();
+      showToast('Valores da revenda atualizados!');
+    } catch (err: any) {
+      showToast(err?.message || 'Erro ao atualizar valores');
+    } finally {
+      setBillSaving(false);
+    }
   };
 
   // Contagens para filtros rápidos
@@ -330,7 +405,21 @@ export const ResellersListing: React.FC = () => {
       {/* View Content: Tree vs Cards vs Table */}
       {viewMode === 'tree' ? (
         <HierarchyTree
-          data={hierarchyData}
+          data={(() => {
+            const h: any = hierarchyData;
+            if (!h || !h.arvore || billingFilter === 'all') return hierarchyData;
+            const ids = new Set(resellers.map((x: any) => String(x.id)));
+            const names = new Set(resellers.map((x: any) => String(x.username || '').toLowerCase()));
+            return {
+              ...h,
+              arvore: {
+                ...h.arvore,
+                sub_revendas: (h.arvore.sub_revendas || []).filter(
+                  (sr: any) => ids.has(String(sr.id)) || names.has(String(sr.username || '').toLowerCase()),
+                ),
+              },
+            };
+          })()}
           fallbackResellers={resellers}
           fallbackProfile={profile}
           isLoading={isLoadingLive}
@@ -582,6 +671,16 @@ export const ResellersListing: React.FC = () => {
                                   <Coins className="w-3.5 h-3.5 text-[#f59e0b]" />
                                   <span>Recarregar Créditos</span>
                                 </button>
+                                <button
+                                  onClick={() => {
+                                    openBillEdit(r);
+                                    setActionMenuOpenId(null);
+                                  }}
+                                  className="w-full px-3 py-2 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#14181f] flex items-center gap-2 cursor-pointer"
+                                >
+                                  <DollarSign className="w-3.5 h-3.5 text-[#22c55e]" />
+                                  <span>Valores / Modalidade</span>
+                                </button>
                                 
                                 
                                 <button
@@ -690,6 +789,15 @@ export const ResellersListing: React.FC = () => {
                                 <span>Copiar Login</span>
                               </>
                             )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(ev) => copyInvoice(r, ev)}
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                            title="Copiar fatura para WhatsApp"
+                          >
+                            <DollarSign className="w-3 h-3" />
+                            <span>Copiar Fatura</span>
                           </button>
                           <button
                             onClick={() => setCreditTarget(r)}
@@ -852,6 +960,15 @@ export const ResellersListing: React.FC = () => {
                                     </>
                                   )}
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={(ev) => copyInvoice(r, ev)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                                  title="Copiar fatura para WhatsApp"
+                                >
+                                  <DollarSign className="w-3 h-3" />
+                                  <span>Copiar Fatura</span>
+                                </button>
                                 
 
                                 
@@ -909,6 +1026,17 @@ export const ResellersListing: React.FC = () => {
                                       >
                                         <Key className="w-3.5 h-3.5 text-[#3b82f6]" />
                                         <span>Chaves de API Bots</span>
+                                      </button>
+
+                                      <button
+                                        onClick={() => {
+                                          openBillEdit(r);
+                                          setActionMenuOpenId(null);
+                                        }}
+                                        className="w-full px-3 py-1.5 text-xs text-[#9aa8bc] hover:text-white hover:bg-[#14181f] flex items-center gap-2 cursor-pointer"
+                                      >
+                                        <DollarSign className="w-3.5 h-3.5 text-[#22c55e]" />
+                                        <span>Valores / Modalidade</span>
                                       </button>
 
                                       <button
@@ -1144,6 +1272,61 @@ export const ResellersListing: React.FC = () => {
           showToast('Recarga em massa finalizada com sucesso!');
         }}
       />
+      {billEdit && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setBillEdit(null)}>
+          <form
+            onSubmit={saveBillEdit}
+            onClick={(ev) => ev.stopPropagation()}
+            className="w-full max-w-md bg-[#111319] border border-[#243041] rounded-2xl p-5 space-y-4"
+          >
+            <h3 className="text-sm font-bold text-white">Valores &amp; Modalidade — {billEdit.name || billEdit.username}</h3>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs text-[#9aa8bc]">Modalidade</label>
+              <select
+                value={billMode}
+                onChange={(ev) => setBillMode(ev.target.value === 'postpaid' ? 'postpaid' : 'prepaid')}
+                className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs text-white"
+              >
+                <option value="prepaid">Pré-pago (Créditos)</option>
+                <option value="postpaid">Pós-pago (Mensalista)</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-[#9aa8bc]">Valor Cobrado (R$)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  value={billPrice}
+                  onChange={(ev) => setBillPrice(ev.target.value)}
+                  className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs text-white font-mono"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs text-[#9aa8bc]">Regra por Telas</label>
+                <select
+                  value={String(billScreens)}
+                  onChange={(ev) => setBillScreens(Number(ev.target.value) === 2 ? 2 : 1)}
+                  className="bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs text-white"
+                >
+                  <option value="1">Valor por 1 tela</option>
+                  <option value="2">Valor por até 2 telas</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setBillEdit(null)} className="px-3 py-2 text-xs rounded-lg bg-[#1a1f29] text-[#9aa8bc]">
+                Cancelar
+              </button>
+              <button type="submit" disabled={billSaving} className="px-4 py-2 text-xs font-bold rounded-lg bg-[#3b82f6] text-white disabled:opacity-50">
+                {billSaving ? 'Salvando...' : 'Salvar'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

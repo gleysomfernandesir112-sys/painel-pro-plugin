@@ -2405,7 +2405,7 @@ export const CustomersListing: React.FC = () => {
           <div
             className="fixed z-[9999] w-56 bg-[#111827] border border-[#374151] rounded-xl shadow-2xl py-1 text-xs text-[#cbd5e1] font-sans animate-in fade-in zoom-in-95 duration-100"
             style={{
-              top: `${Math.min(menuAnchor.y + 4, window.innerHeight - 340)}px`,
+              top: `${Math.max(12, Math.min(menuAnchor.y + 4, window.innerHeight - 480))}px`,
               left: `${Math.max(16, menuAnchor.x - 224)}px`
             }}
             onClick={(e) => e.stopPropagation()}

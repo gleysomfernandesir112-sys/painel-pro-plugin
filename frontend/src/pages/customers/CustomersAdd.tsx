@@ -25,6 +25,8 @@ const DURATION_OPTIONS = [
   { id: '7d', label: '7 dias', hours: 168, days: 7, isTrial: true },
   { id: '30d', label: '30 dias (Mensal)', hours: 720, days: 30, isTrial: false },
   { id: '90d', label: '90 dias (Trimestral)', hours: 2160, days: 90, isTrial: false },
+  { id: '180d', label: '6 Meses (180 dias)', hours: 4320, days: 180, isTrial: false },
+  { id: '365d', label: '1 Ano (365 dias)', hours: 8760, days: 365, isTrial: false },
 ];
 
 export const CustomersAdd: React.FC = () => {
@@ -143,16 +145,21 @@ export const CustomersAdd: React.FC = () => {
       const line = (res.line as any)?.line || res.line;
       const username = line?.username || loginUsuario.trim();
       const password = (res.line as any)?.initial_secret || line?.secret_plain || senhaUsuario.trim();
-      const serverBase = getResolvedDnsBaseUrl();
+      const serverBase =
+        String(line?.delivery_base_url || (res.line as any)?.delivery_base_url || '')
+          .trim()
+          .replace(/\/+$/, '') || getResolvedDnsBaseUrl();
       const expDate = new Date();
       if (selectedDuration.days > 0) {
         expDate.setDate(expDate.getDate() + selectedDuration.days);
       } else {
         expDate.setHours(expDate.getHours() + selectedDuration.hours);
       }
+      (window as any).__ssmediaLastCreatedDeliveryDns = serverBase;
 
       const newCust: Customer = {
         id: line?.id || username,
+        delivery_base_url: serverBase,
         username: username,
         password: password,
         senha_usuario: password,
@@ -191,7 +198,10 @@ export const CustomersAdd: React.FC = () => {
   };
 
   const generateInstructions = () => {
-    const serverBase = getResolvedDnsBaseUrl();
+    const serverBase =
+      String((window as any).__ssmediaLastCreatedDeliveryDns || '')
+        .trim()
+        .replace(/\/+$/, '') || getResolvedDnsBaseUrl();
     const m3uLink = `${serverBase}/get.php?username=${loginUsuario}&password=${senhaUsuario}&type=m3u_plus&output=ts`;
     const smartLink = `${serverBase}/p/${loginUsuario}/${senhaUsuario}/smart.m3u8`;
 
@@ -415,13 +425,22 @@ export const CustomersAdd: React.FC = () => {
                   <label className="text-xs font-medium text-[#9aa8bc]">Pacote de canais</label>
                   <select
                     value={packageId}
-                    onChange={(e) => setPackageId(e.target.value)}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setPackageId(id);
+                      const pk: any = packages.find((p) => p.id === id);
+                      if (pk) {
+                        const d = Number(pk.default_duration_days || 30);
+                        const match = DURATION_OPTIONS.find((o) => !o.isTrial && o.days === d);
+                        if (match) setSelectedDurationId(match.id);
+                      }
+                    }}
                     className="w-full bg-[#0b0d10] border border-[#243041] rounded-lg px-3 py-2 text-xs sm:text-sm text-[#e8edf5] outline-hidden focus:border-[#3b82f6] focus:ring-2 focus:ring-[#3b82f6]/20 transition-all appearance-none cursor-pointer"
                   >
                     {packages.length > 0 ? (
                       packages.map((pkg) => (
                         <option key={pkg.id} value={pkg.id} className="bg-[#14181f] text-[#e8edf5]">
-                          {pkg.name}
+                          {pkg.name} ({(((pkg as any).credit_cost_cents ?? 100) / 100).toFixed(2).replace('.00', '')} créd.)
                         </option>
                       ))
                     ) : (
@@ -564,7 +583,17 @@ export const CustomersAdd: React.FC = () => {
             <div className="flex justify-between items-center py-2 border-b border-[#243041]/70 text-xs">
               <span className="text-[#9aa8bc]">Custo agora</span>
               <span className={`font-semibold text-right ${selectedDuration.isTrial ? 'text-[#22c55e]' : 'text-[#3b82f6]'}`}>
-                {selectedDuration.isTrial ? '0 créditos (Grátis)' : '1 crédito'}
+                {selectedDuration.isTrial
+                  ? '0 créditos (Grátis)'
+                  : `${
+                      Math.round(
+                        ((((selectedPackage as any)?.credit_cost_cents ?? 100) / 100) *
+                          Math.max(1, Math.round((selectedDuration.days || 30) / ((selectedPackage as any)?.default_duration_days || 30))) *
+                          Math.max(1, screensCount)) /
+                          Math.max(1, (selectedPackage as any)?.max_concurrent_sessions || 1) *
+                          100,
+                      ) / 100
+                    } crédito(s)`}
               </span>
             </div>
 
@@ -715,7 +744,7 @@ export const CustomersAdd: React.FC = () => {
                   className="px-3.5 py-2 rounded-lg bg-[#22c55e]/15 hover:bg-[#22c55e]/25 text-[#22c55e] border border-[#22c55e]/30 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.074-1.115-.06-.274-.087-.63-.223-1.09-.425-1.964-.863-3.232-2.855-3.329-2.986-.096-.13-7.96-1.06 7.96-1.06.002 0 .804-1.066.804-1.066s.181-.24.32-.423c.139-.183.186-.312.279-.516.093-.204.047-.384-.023-.523-.07-.139-.628-1.512-.86-2.072-.226-.547-.457-.472-.628-.481-.162-.008-.348-.01-.534-.01-.186 0-.488.07-.744.348-.256.279-.976.954-.976 2.326s1 2.697 1.139 2.883c.14.186 1.968 3.006 4.77 4.215.666.288 1.187.46 1.593.589.67.213 1.28.183 1.762.111.538-.08 1.65-.674 1.883-1.326.233-.652.233-1.21.163-1.326-.07-.116-.256-.186-.535-.325z" />
+                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
                   </svg>
                   <span>Abrir WhatsApp</span>
                 </button>

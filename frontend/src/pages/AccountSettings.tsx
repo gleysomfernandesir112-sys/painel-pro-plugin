@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSigmaStore } from '../store/SigmaStore';
 import { useBrandConfig } from '../config/appConfig';
 import { apiService } from '../services/apiService';
+import { ssmediaService } from '../services/ssmedia';
 import { APP_CONFIG } from '../config/appConfig';
 import { isPanelMaster } from '../utils/panelAuth';
 import { normalizePhoneNumber, handlePhoneInputChange, handlePhoneInputPaste, handlePhoneInputBlur } from '../utils/phone';
@@ -63,6 +64,59 @@ export const AccountSettings: React.FC = () => {
   // Feedback de link copiado
   const [copiedLink, setCopiedLink] = useState(false);
 
+  // Área do Cliente (plugin client-area): marca, PIX, planos e apps
+  const [caBrand, setCaBrand] = useState('');
+  const [caCity, setCaCity] = useState('SAO PAULO');
+  const [caMp, setCaMp] = useState('');
+  const [caP30, setCaP30] = useState('30.00');
+  const [caP90, setCaP90] = useState('80.00');
+  const [caCopied, setCaCopied] = useState(false);
+  const [caApps, setCaApps] = useState<any[]>([]);
+  const [appName, setAppName] = useState('');
+  const [appPlat, setAppPlat] = useState('Android / TV Box');
+  const [appCode, setAppCode] = useState('');
+  const [appUrl, setAppUrl] = useState('');
+  const [appDesc, setAppDesc] = useState('');
+  const [appBusy, setAppBusy] = useState(false);
+
+  const clientAreaLink = `${window.location.origin}/p/client-area`;
+
+  const addCaApp = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!appName.trim()) return;
+    setAppBusy(true);
+    try {
+      const created = await ssmediaService.request('/api/v1/p/client-area/apps', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: appName.trim(),
+          platform: appPlat.trim(),
+          downloader_code: appCode.trim(),
+          download_url: appUrl.trim(),
+          description: appDesc.trim(),
+        }),
+      });
+      setCaApps((prev) => [...prev, created]);
+      setAppName('');
+      setAppCode('');
+      setAppUrl('');
+      setAppDesc('');
+    } catch {
+      // mantém o formulário preenchido para nova tentativa
+    } finally {
+      setAppBusy(false);
+    }
+  };
+
+  const delCaApp = async (id: string) => {
+    try {
+      await ssmediaService.request(`/api/v1/p/client-area/apps/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      setCaApps((prev) => prev.filter((x) => x.id !== id));
+    } catch {
+      // ignora: app continua listado
+    }
+  };
+
   // Sincroniza dados iniciais com o perfil atual
   useEffect(() => {
     if (profile) {
@@ -84,10 +138,26 @@ export const AccountSettings: React.FC = () => {
         });
       }
     }).catch(() => {});
+    ssmediaService.request<any[]>('/api/v1/p/client-area/apps').then((apps) => {
+      if (isMounted && Array.isArray(apps)) setCaApps(apps);
+    }).catch(() => {});
+    ssmediaService.request<any>('/api/v1/p/client-area/my-config').then((c) => {
+      if (!isMounted || !c) return;
+      if (c.pix_key) setPixKey(c.pix_key);
+      if (c.pix_name) setPixName(c.pix_name);
+      if (c.pix_city) setCaCity(c.pix_city);
+      if (c.brand_name) setCaBrand(c.brand_name);
+      if (c.mp_access_token) setCaMp(c.mp_access_token);
+      if (c.whatsapp && !whatsapp) setWhatsapp(c.whatsapp);
+      if (Array.isArray(c.plans)) {
+        if (c.plans[0]?.price_cents != null) setCaP30((Number(c.plans[0].price_cents) / 100).toFixed(2));
+        if (c.plans[1]?.price_cents != null) setCaP90((Number(c.plans[1].price_cents) / 100).toFixed(2));
+      }
+    }).catch(() => {});
     return () => { isMounted = false; };
   }, []);
 
-  const referralLink = `${APP_CONFIG.panelUrl}/#/cs/${profile.username || 'revendedor'}`;
+  const referralLink = `${window.location.origin}/p/client-area?ref=${encodeURIComponent(profile.username || 'revendedor')}`;
 
   const handleCopyReferral = () => {
     navigator.clipboard.writeText(referralLink);
@@ -185,13 +255,34 @@ export const AccountSettings: React.FC = () => {
   };
 
   // Salvar preferências de PIX e modelos
-  const handleSavePix = (e: React.FormEvent) => {
+  const handleSavePix = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingPix(true);
     localStorage.setItem('sigma_reseller_template', resellerTemplate);
     if (myUserKey) {
       localStorage.setItem(`sigma_pix_key_${myUserKey}`, pixKey.trim());
       localStorage.setItem(`sigma_pix_name_${myUserKey}`, pixName.trim());
+    }
+    const planCents = (v: string, fallback: number) =>
+      Math.max(100, Math.round((Number(String(v).replace(',', '.')) || fallback) * 100));
+    try {
+      await ssmediaService.request('/api/v1/p/client-area/my-config', {
+        method: 'POST',
+        body: JSON.stringify({
+          brand_name: caBrand.trim() || name.trim(),
+          whatsapp: normalizePhoneNumber(whatsapp),
+          pix_key: pixKey.trim(),
+          pix_name: pixName.trim(),
+          pix_city: caCity.trim() || 'SAO PAULO',
+          mp_access_token: caMp.trim(),
+          plans: [
+            { label: '1 Mês (30 dias)', days: 30, price_cents: planCents(caP30, 30) },
+            { label: '3 Meses (90 dias)', days: 90, price_cents: planCents(caP90, 80) },
+          ],
+        }),
+      });
+    } catch {
+      // plugin client-area ausente: mantém só o salvamento local
     }
     setSavingPix(false);
     setPixSuccess(true);
@@ -540,7 +631,49 @@ export const AccountSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-3.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Nome da Marca (Área Cliente)</label>
+                    <input type="text" value={caBrand} onChange={(e) => setCaBrand(e.target.value)} placeholder="Ex: Minha TV" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Cidade PIX</label>
+                    <input type="text" value={caCity} onChange={(e) => setCaCity(e.target.value)} placeholder="SAO PAULO" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Plano 30 dias (R$)</label>
+                    <input type="number" step="0.01" min="1" value={caP30} onChange={(e) => setCaP30(e.target.value)} className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Plano 90 dias (R$)</label>
+                    <input type="number" step="0.01" min="1" value={caP90} onChange={(e) => setCaP90(e.target.value)} className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#9aa8bc] mb-1">Access Token Mercado Pago (Opcional — PIX automático)</label>
+                  <input type="password" value={caMp} onChange={(e) => setCaMp(e.target.value)} placeholder="APP_USR-... (deixe vazio para PIX manual)" className="w-full bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+                </div>
+                <div className="p-3 rounded-xl bg-[#0F1014] border border-[#243041] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold text-white">Link Único da Área do Cliente</div>
+                    <div className="text-[11px] font-mono text-blue-400 truncate">{clientAreaLink}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(clientAreaLink);
+                      setCaCopied(true);
+                      setTimeout(() => setCaCopied(false), 2500);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#1e293b] text-xs font-semibold text-white shrink-0"
+                  >
+                    {caCopied ? 'Copiado!' : 'Copiar Link'}
+                  </button>
+                </div>
+                <div>
                 <label className="block text-xs font-medium text-[#9aa8bc] mb-1">
                   Modelo de Notificação WhatsApp
                 </label>
@@ -550,6 +683,7 @@ export const AccountSettings: React.FC = () => {
                   onChange={(e) => setResellerTemplate(e.target.value)}
                   className="w-full bg-[#0F1014] border border-[#243041] rounded-xl p-3 text-[11px] text-white placeholder-[#6b7a90] focus:outline-none focus:border-[#3b82f6] font-mono leading-relaxed resize-none"
                 />
+                </div>
               </div>
 
               <button
@@ -599,6 +733,42 @@ export const AccountSettings: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {isMaster && (
+        <div className="bg-[#0b0d10] border border-[#1a1f29] rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-white">Apps da Área do Cliente (Apenas Admin)</h3>
+            <p className="text-xs text-[#6b7a90]">
+              Cadastre aqui os aplicativos que aparecerão para os clientes de todos os revendedores na Área do Cliente.
+            </p>
+          </div>
+          <form onSubmit={addCaApp} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <input required placeholder="Nome do App" value={appName} onChange={(e) => setAppName(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+            <input placeholder="Plataforma (ex: Android)" value={appPlat} onChange={(e) => setAppPlat(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+            <input placeholder="Código Downloader" value={appCode} onChange={(e) => setAppCode(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white font-mono" />
+            <input placeholder="Link de Download (URL)" value={appUrl} onChange={(e) => setAppUrl(e.target.value)} className="bg-[#0F1014] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white" />
+            <button type="submit" disabled={appBusy} className="px-3 py-2 rounded-xl bg-[#3b82f6] text-xs font-bold text-white disabled:opacity-50">
+              {appBusy ? 'Salvando...' : '+ Adicionar App'}
+            </button>
+          </form>
+          {caApps.length > 0 && (
+            <div className="divide-y divide-[#1a1f29]">
+              {caApps.map((a) => (
+                <div key={a.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="font-bold text-white">{a.name}</span>{' '}
+                    <span className="text-[#6b7a90]">{`(${a.platform})`}</span>
+                    {a.downloader_code && <span className="ml-2 font-mono text-emerald-400">Cód: {a.downloader_code}</span>}
+                  </div>
+                  <button type="button" onClick={() => delCaApp(a.id)} className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 text-[11px]">
+                    Remover
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -16,42 +16,7 @@ import {
   Smartphone
 } from 'lucide-react';
 
-const IBOSOL_APPS = [
-  { id: 13, name: 'IBOXX Player (Padrão)' },
-  { id: 1, name: 'IBO Pro Player' },
-  { id: 22, name: 'IBO Play' },
-  { id: 3, name: 'BOB Player' },
-  { id: 15, name: 'BOB Pro' },
-  { id: 16, name: 'BOB Premium' },
-  { id: 4, name: 'MAC Player' },
-  { id: 14, name: 'Duplex Play' },
-  { id: 10, name: 'IBOSS Player' },
-  { id: 11, name: 'King4K Player' },
-  { id: 12, name: 'IBO STB' },
-  { id: 9, name: 'Family Player' },
-  { id: 17, name: 'IBOSOL Player' },
-  { id: 18, name: 'Flixnet' },
-  { id: 19, name: 'SmartOne Pro' },
-  { id: 2, name: 'ABE Player TV' },
-  { id: 5, name: 'Virginia Player' },
-  { id: 6, name: 'All Player' },
-  { id: 7, name: 'Hush Play' },
-  { id: 8, name: 'KTN Player' },
-  { id: 20, name: 'IBO VPN Player' },
-  { id: 21, name: 'CR Player' },
-  { id: 24, name: 'HQ Player' },
-  { id: 25, name: 'Messi TV' }
-];
-
-const GERENCIA_APPS = [
-  { id: '10', name: 'IBO REVENDA' },
-  { id: '21', name: 'Gerencia Max' },
-  { id: '13', name: 'FACILITA' },
-  { id: '17', name: 'TV ROKU - GPC PRO' },
-  { id: '18', name: 'GPC PRO ANDROID' },
-  { id: '22', name: 'IBONEW' },
-  { id: 'megatv', name: 'MegaTV (Smart TV & MSX)' }
-];
+type PartnerApp = { id: number | string; name: string };
 
 interface PartnerPluginModalProps {
   customer: Customer | null;
@@ -90,7 +55,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
     }
   }, [initialPlugin, hasIbosolPlaylistPlugin, hasGerenciaAppPlugin, hasMaxPlayerPlugin, isOpen]);
 
-  const defaultDns = getResolvedDnsDomain() || 'fastcdn.fit';
+  const defaultDns = getResolvedDnsDomain() || window.location.host;
 
   // Common MAC state
   const existingMac =
@@ -102,6 +67,9 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
   // IBOSOL Playlist state
   const [iboAppId, setIboAppId] = useState<number>(13);
+  const [iboApps, setIboApps] = useState<PartnerApp[]>([]);
+  const [iboAppsLoading, setIboAppsLoading] = useState(false);
+  const [iboAppsError, setIboAppsError] = useState<string | null>(null);
   const [iboPlaylistName, setIboPlaylistName] = useState<string>('TV FAST PRO');
   const [iboPlaylistType, setIboPlaylistType] = useState<'xc' | 'url'>('xc');
   const [iboDns, setIboDns] = useState<string>(`http://${defaultDns}`);
@@ -109,7 +77,10 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
   const [detectingMac, setDetectingMac] = useState(false);
 
   // GerenciaApp state
-  const [gerAppId, setGerAppId] = useState<string>('10');
+  const [gerAppId, setGerAppId] = useState<string>('');
+  const [gerApps, setGerApps] = useState<PartnerApp[]>([]);
+  const [gerAppsLoading, setGerAppsLoading] = useState(false);
+  const [gerAppsError, setGerAppsError] = useState<string | null>(null);
   const [gerDns, setGerDns] = useState<string>(`http://${defaultDns}`);
   const [gerListTitle, setGerListTitle] = useState<string>('FAST TV');
   const [gerExpiresAt, setGerExpiresAt] = useState<string>(() => {
@@ -124,6 +95,55 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
 
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Catálogos de apps vêm dos próprios plugins (sem lista fixa no painel).
+  useEffect(() => {
+    if (!isOpen || !hasIbosolPlaylistPlugin || activeTab !== 'ibosol-playlist') return;
+    let cancelled = false;
+    setIboAppsLoading(true);
+    setIboAppsError(null);
+    ssmediaService
+      .callPlugin('ibosol-playlist', 'catalog', {})
+      .then((r: any) => {
+        if (cancelled) return;
+        const list: PartnerApp[] = Array.isArray(r?.apps) ? r.apps : [];
+        setIboApps(list);
+        if (list.length > 0 && !list.some((x) => Number(x.id) === Number(iboAppId))) setIboAppId(Number(list[0].id));
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        setIboApps([]);
+        setIboAppsError(err?.message || 'Falha ao carregar aplicativos IBOSOL.');
+      })
+      .finally(() => {
+        if (!cancelled) setIboAppsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isOpen, hasIbosolPlaylistPlugin, activeTab]);
+
+  useEffect(() => {
+    if (!isOpen || !hasGerenciaAppPlugin || activeTab !== 'gerenciaapp') return;
+    let cancelled = false;
+    setGerAppsLoading(true);
+    setGerAppsError(null);
+    ssmediaService
+      .callPlugin('gerenciaapp', 'apps', {})
+      .then((r: any) => {
+        if (cancelled) return;
+        const list: PartnerApp[] = Array.isArray(r?.apps) ? r.apps : [];
+        setGerApps(list);
+        if (list.length > 0 && !list.some((x) => String(x.id) === String(gerAppId))) setGerAppId(String(list[0].id));
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        setGerApps([]);
+        setGerAppsError(err?.message || 'Falha ao carregar aplicativos do GerenciaApp.');
+      })
+      .finally(() => {
+        if (!cancelled) setGerAppsLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [isOpen, hasGerenciaAppPlugin, activeTab]);
 
   useEffect(() => {
     if (!customer) return;
@@ -180,7 +200,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
           : null);
       if (found && found.app_id) {
         setIboAppId(Number(found.app_id));
-        const appObj = IBOSOL_APPS.find((a) => a.id === Number(found.app_id));
+        const appObj = iboApps.find((a) => Number(a.id) === Number(found.app_id));
         setFeedback({
           ok: true,
           text: `Aplicativo detectado: ${appObj?.name || `App #${found.app_id}`} (Status: ${found.status || 'Registrado'})`
@@ -224,7 +244,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
         pin: iboPin
       });
 
-      const appName = IBOSOL_APPS.find((a) => a.id === iboAppId)?.name || 'IBOSOL';
+      const appName = iboApps.find((a) => Number(a.id) === Number(iboAppId))?.name || 'IBOSOL';
       await updateCustomer(customer.id, {
         partnerApp: { appId: String(iboAppId), appName, mac } as any,
         partner_app: { appId: String(iboAppId), appName, mac } as any
@@ -260,7 +280,7 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
         listTitle: gerListTitle
       });
 
-      const appName = GERENCIA_APPS.find((a) => a.id === gerAppId)?.name || 'GerenciaApp';
+      const appName = gerApps.find((a) => String(a.id) === String(gerAppId))?.name || 'GerenciaApp';
       await updateCustomer(customer.id, {
         partnerApp: { appId: gerAppId, appName, mac } as any,
         partner_app: { appId: gerAppId, appName, mac } as any
@@ -416,15 +436,23 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                   </label>
                   <select
                     value={iboAppId}
+                    disabled={iboAppsLoading || iboApps.length === 0}
                     onChange={(e) => setIboAppId(Number(e.target.value))}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6] disabled:opacity-60"
                   >
-                    {IBOSOL_APPS.map((app) => (
-                      <option key={app.id} value={app.id}>
-                        {app.name}
-                      </option>
-                    ))}
+                    {iboAppsLoading ? (
+                      <option value="">Carregando aplicativos...</option>
+                    ) : iboApps.length === 0 ? (
+                      <option value="">Nenhum aplicativo disponível</option>
+                    ) : (
+                      iboApps.map((app) => (
+                        <option key={app.id} value={app.id}>
+                          {app.name}
+                        </option>
+                      ))
+                    )}
                   </select>
+                  {iboAppsError && <p className="mt-1 text-[10px] text-amber-400">{iboAppsError}</p>}
                 </div>
 
                 <div>
@@ -511,15 +539,23 @@ export const PartnerPluginModal: React.FC<PartnerPluginModalProps> = ({
                   </label>
                   <select
                     value={gerAppId}
+                    disabled={gerAppsLoading || gerApps.length === 0}
                     onChange={(e) => setGerAppId(e.target.value)}
-                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6]"
+                    className="w-full bg-[#0b0d10] border border-[#243041] rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-[#3b82f6] disabled:opacity-60"
                   >
-                    {GERENCIA_APPS.map((app) => (
-                      <option key={app.id} value={app.id}>
-                        {app.name}
-                      </option>
-                    ))}
+                    {gerAppsLoading ? (
+                      <option value="">Carregando aplicativos...</option>
+                    ) : gerApps.length === 0 ? (
+                      <option value="">Nenhum aplicativo disponível</option>
+                    ) : (
+                      gerApps.map((app) => (
+                        <option key={String(app.id)} value={String(app.id)}>
+                          {app.name}
+                        </option>
+                      ))
+                    )}
                   </select>
+                  {gerAppsError && <p className="mt-1 text-[10px] text-amber-400">{gerAppsError}</p>}
                 </div>
 
                 <div>
