@@ -15,6 +15,8 @@ function adjustDropdowns(): void {
   const els = document.querySelectorAll<HTMLElement>('.absolute.z-50, .absolute.z-40, .fixed.z-50, .fixed.z-40');
   els.forEach((el) => {
     if (!el.offsetParent && el.offsetHeight === 0 && getComputedStyle(el).position !== 'fixed') return;
+    // Barra lateral, overlays e afins não são dropdowns.
+    if (el.matches('aside[data-sidebar], [data-no-flip]')) return;
     if (el.dataset.ssFlipChecked === '2') return;
     el.dataset.ssFlipChecked = '2';
     const cs = getComputedStyle(el);

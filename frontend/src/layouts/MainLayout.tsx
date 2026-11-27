@@ -24,7 +24,7 @@ export const MainLayout: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-canvas">
+      <div className="flex-1 flex flex-col min-w-0 bg-canvas md:pl-[248px]">
         {/* Topbar ALWAYS visible, exactly like Image 2 */}
         <Topbar onToggleMobileMenu={() => setMobileMenuOpen(prev => !prev)} />
         

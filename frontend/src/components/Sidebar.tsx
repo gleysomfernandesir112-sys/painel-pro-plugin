@@ -139,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
 
       <aside
         data-sidebar="sigma"
-        className={`fixed md:sticky top-0 inset-y-0 left-0 z-50 flex flex-col w-[248px] h-screen shrink-0 border-r border-line bg-sidebar transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col w-[248px] shrink-0 border-r border-line bg-sidebar transition-transform duration-200 ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
